@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { AdminAppShell } from "@/components/layout/AdminAppShell";
 
 type Factor = { id: string; friendly_name?: string; status?: string };
 type MfaMode = "loading" | "enroll" | "challenge" | "done" | "error";
@@ -131,12 +130,11 @@ export function MfaPage() {
   const activeStep = mode === "challenge" || mode === "enroll" ? 2 : mode === "done" ? 3 : 1;
 
   return (
-    <AdminAppShell mfaMode>
-    <div className="relative min-h-[calc(100dvh-64px)] overflow-hidden bg-[radial-gradient(ellipse_at_top,#e8f1ff_0%,#f5f8ff_48%,#f8fafc_100%)] font-sans text-slate-900">
+    <div className="relative min-h-dvh overflow-hidden bg-[radial-gradient(ellipse_at_top,#e8f1ff_0%,#f5f8ff_48%,#f8fafc_100%)] font-sans text-slate-900">
       <div aria-hidden="true" className="pointer-events-none absolute -right-28 top-40 h-96 w-96 rounded-full border-[36px] border-blue-100/50" />
       <div aria-hidden="true" className="pointer-events-none absolute -left-32 bottom-12 h-80 w-80 rounded-full border-[28px] border-blue-100/40" />
 
-      <main className="relative mx-auto flex min-h-[calc(100dvh-100px)] w-full max-w-6xl flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-6xl flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
         <section className="overflow-hidden rounded-2xl border border-white/80 bg-white/95 shadow-[0_20px_60px_rgba(15,45,90,0.13)] backdrop-blur">
           <div className="px-5 pb-5 pt-7 text-center sm:px-10 sm:pt-8">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 text-3xl text-white shadow-lg shadow-blue-900/20">✓</div>
@@ -238,6 +236,5 @@ export function MfaPage() {
 
       </main>
     </div>
-    </AdminAppShell>
   );
 }
