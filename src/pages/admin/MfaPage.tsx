@@ -135,6 +135,11 @@ export function MfaPage() {
       <div aria-hidden="true" className="pointer-events-none absolute -left-32 bottom-12 h-80 w-80 rounded-full border-[28px] border-blue-100/40" />
 
       <main className="relative mx-auto flex min-h-dvh w-full max-w-6xl flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+        <header className="mb-6 text-center">
+          <img src="/social-engagement-logo.png" alt="งานพันธกิจเพื่อสังคม" className="mx-auto h-14 w-14 object-contain sm:h-16 sm:w-16" width="64" height="64" />
+          <p className="mt-2 text-sm font-extrabold tracking-wide text-[#082f67]">MAHIDOL LAMPANG</p>
+          <p className="mt-0.5 text-xs font-medium text-slate-500">SOCIAL ENGAGEMENT · ADMIN SECURITY</p>
+        </header>
         <section className="overflow-hidden rounded-2xl border border-white/80 bg-white/95 shadow-[0_20px_60px_rgba(15,45,90,0.13)] backdrop-blur">
           <div className="px-5 pb-5 pt-7 text-center sm:px-10 sm:pt-8">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 text-3xl text-white shadow-lg shadow-blue-900/20">✓</div>
@@ -233,7 +238,9 @@ export function MfaPage() {
             </div>
           </div>
         </section>
-
+        <footer className="mt-5 text-center text-[11px] leading-5 text-slate-500">
+          © 2026 งานพันธกิจเพื่อสังคม คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล
+        </footer>
       </main>
     </div>
   );
