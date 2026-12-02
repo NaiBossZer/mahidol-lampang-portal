@@ -27,10 +27,14 @@ async function handle({ request, env }: Context): Promise<Response> {
   };
 
   if (request.method === "GET") {
-    const response = await fetch(`${url}/auth/v1/factors`, { headers });
+    const response = await fetch(`${url}/auth/v1/user`, { headers });
     const result = await response.json().catch(() => ({})) as Record<string, unknown>;
-    if (!response.ok) return json({ success: false, error: "ไม่สามารถอ่านข้อมูล 2FA ได้" }, response.status);
-    const factors = Array.isArray(result.all) ? result.all : [];
+    if (!response.ok) {
+      return json({ success: false, error: String(result.msg ?? result.message ?? result.error_description ?? "ไม่สามารถอ่านข้อมูล 2FA ได้") }, response.status);
+    }
+    // Supabase Auth returns the user's MFA factors from GET /user.
+    // POST /factors is for enrolling a factor; it is not the List Factors API.
+    const factors = Array.isArray(result.factors) ? result.factors : [];
     return json({
       success: true,
       data: {
