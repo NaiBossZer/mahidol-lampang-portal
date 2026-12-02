@@ -59,10 +59,10 @@ async function handle({ request, env }: Context): Promise<Response> {
     const response = await fetch(`${url}/auth/v1/factors`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ factor_type: "totp", friendly_name: "SOCIAL ENGAGEMENT @ MULP", issuer: "SOCIAL ENGAGEMENT @ MULP" }),
+      body: JSON.stringify({ factor_type: "totp", friendly_name: "SOCIAL ENGAGEMENT @ MULP", issuer: "https://mahidol-lampang-portal.pages.dev" }),
     });
     const result = await response.json().catch(() => ({})) as Record<string, unknown>;
-    if (!response.ok) return json({ success: false, error: String(result.message ?? "เริ่มลงทะเบียน Authenticator ไม่สำเร็จ") }, response.status);
+    if (!response.ok) return json({ success: false, error: String(result.msg ?? result.message ?? result.error_description ?? result.error ?? "เริ่มลงทะเบียน Authenticator ไม่สำเร็จ") }, response.status);
     const totp = result.totp as Record<string, unknown> | undefined;
     return json({
       success: true,
