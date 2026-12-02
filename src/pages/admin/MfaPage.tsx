@@ -60,11 +60,16 @@ export function MfaPage() {
         data?: { factors?: Factor[] };
       };
       if (!factorsResponse.ok) throw new Error("ไม่สามารถตรวจสอบอุปกรณ์ Authenticator ได้");
-      const verifiedFactor = (factorsBody.data?.factors ?? []).find((factor) => factor.status === "verified");
+      // Reuse an existing TOTP factor, including an unverified enrollment.
+      // An unverified factor must be challenged and verified; enrolling again
+      // with the same friendly name causes Supabase to return HTTP 422.
+      const existingFactor = (factorsBody.data?.factors ?? []).find(
+        (factor) => factor.status === "verified" || factor.status === "unverified",
+      );
 
-      if (verifiedFactor) {
-        setFactorId(verifiedFactor.id);
-        const challenge = await postMfa({ action: "challenge", factorId: verifiedFactor.id });
+      if (existingFactor) {
+        setFactorId(existingFactor.id);
+        const challenge = await postMfa({ action: "challenge", factorId: existingFactor.id });
         if (!challenge.id) throw new Error("ไม่สามารถสร้างคำขอยืนยันรหัสได้");
         setChallengeId(challenge.id);
         setMode("challenge");
