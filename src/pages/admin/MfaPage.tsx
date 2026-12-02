@@ -182,7 +182,7 @@ export function MfaPage() {
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#082f67] text-sm font-extrabold text-white">1</span>
                   <div>
                     <h2 className="font-extrabold text-[#082f67]">Scan QR Code / สแกน QR Code</h2>
-                    <p className="mt-0.5 text-xs text-slate-500">Connect your authenticator app / เชื่อมต่อแอปยืนยันตัวตน</p>
+                    <p className="mt-0.5 text-xs text-slate-500">Connect your authenticator app. / เชื่อมต่อแอปยืนยันตัวตนของคุณ</p>
                   </div>
                 </div>
                 <div className="mx-auto mt-5 flex min-h-[230px] max-w-[270px] items-center justify-center rounded-xl border border-slate-100 bg-white p-3 shadow-sm">
@@ -211,10 +211,10 @@ export function MfaPage() {
                   <p className="mt-1 text-sm leading-6 text-slate-600">เปิดแอป Google Authenticator หรือ Microsoft Authenticator แล้วกรอกรหัส 6 หลัก</p>
                 </div>
                 <form onSubmit={handleVerify} className="mt-6">
-                  <label htmlFor="totp-code" className="block text-center text-sm font-bold text-[#082f67]">Verification code / รหัสยืนยัน 6 หลัก</label>
+                  <label htmlFor="totp-code" className="block text-center text-sm font-bold text-[#082f67]">6-Digit Verification Code / รหัสยืนยัน 6 หลัก</label>
                   <input id="totp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required value={code} onChange={(event) => { setCode(event.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-center font-mono text-2xl tracking-[0.55em] text-[#082f67] outline-none transition placeholder:text-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" placeholder="000000" />
                   <button type="submit" disabled={busy || code.length !== 6} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0a4389] to-[#0759b4] px-5 py-3.5 text-sm font-extrabold text-white shadow-md shadow-blue-900/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">{busy ? "Verifying... / กำลังตรวจสอบ..." : "Verify and continue / ยืนยันและดำเนินการต่อ"} <span aria-hidden="true">›</span></button>
-                  <p className="mt-3 text-center text-xs text-slate-500">Your code refreshes every 30 seconds / รหัสจะเปลี่ยนทุก 30 วินาที</p>
+                  <p className="mt-3 text-center text-xs text-slate-500">Your code refreshes every 30 seconds. / รหัสจะเปลี่ยนทุก 30 วินาที</p>
                 </form>
               </section>
             </div>
@@ -251,7 +251,7 @@ export function MfaPage() {
         <footer className="mt-6 flex flex-col items-center justify-center gap-2 text-center text-xs text-[#315783] sm:flex-row sm:gap-4 sm:text-sm">
           <span className="font-bold">Mahidol University · Lampang</span>
           <span className="hidden h-4 w-px bg-blue-300 sm:block" />
-          <span>Secure access for administrators / ระบบรักษาความปลอดภัยสำหรับผู้ดูแลระบบ</span>
+          <span>Secure access for administrators · ระบบรักษาความปลอดภัยสำหรับผู้ดูแลระบบ</span>
         </footer>
         <div className="mt-4 text-center">
           <RouterLink to="/login" className="text-xs font-semibold text-slate-500 transition hover:text-[#123b63]">← Back to sign in / กลับหน้าเข้าสู่ระบบ</RouterLink>
