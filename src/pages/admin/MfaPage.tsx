@@ -87,7 +87,7 @@ export function MfaPage() {
 
   const handleVerify = async (event: FormEvent) => {
     event.preventDefault();
-    if (!/^\\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(code)) {
       setError("กรุณากรอกรหัส 6 หลักจากแอป Authenticator");
       return;
     }
@@ -151,7 +151,7 @@ export function MfaPage() {
           {(mode === "enroll" || mode === "challenge") && (
             <form onSubmit={handleVerify} className="mt-5 space-y-3">
               <label htmlFor="totp-code" className="block text-left text-sm font-semibold text-ink">รหัสยืนยัน 6 หลัก</label>
-              <input id="totp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required value={code} onChange={(event) => { setCode(event.target.value.replace(/\\D/g, "").slice(0, 6)); setError(""); }} className="w-full rounded-xl border border-input px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-brand-navy outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15" placeholder="000000" />
+              <input id="totp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required value={code} onChange={(event) => { setCode(event.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} className="w-full rounded-xl border border-input px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-brand-navy outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15" placeholder="000000" />
               <button type="submit" disabled={busy || code.length !== 6} className="w-full rounded-xl bg-brand-navy py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{busy ? "กำลังตรวจสอบ..." : mode === "enroll" ? "ยืนยันและเปิดใช้งาน 2FA" : "ยืนยันรหัสและเข้าสู่ระบบ"}</button>
             </form>
           )}
