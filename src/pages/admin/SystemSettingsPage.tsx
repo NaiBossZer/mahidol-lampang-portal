@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { RefreshCw, Save, ServerCog } from "lucide-react";
+import { RefreshCw, Save, ServerCog, ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 type System = {
   system_key: string;
@@ -83,6 +84,7 @@ export function SystemSettingsPage() {
           รีเฟรช
         </button>
       </div>
+      <Link to="/admin/security/mfa-reset" className="mt-5 flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm font-semibold text-blue-900 hover:bg-blue-100"><ShieldCheck className="h-5 w-5 shrink-0" /><span><span className="block">รีเซ็ตอุปกรณ์ Authenticator</span><span className="mt-0.5 block text-xs font-normal text-blue-800">สำหรับ SUPER_ADMIN เพื่อช่วยเหลือบัญชีผู้ดูแลที่สูญเสียอุปกรณ์ 2FA</span></span></Link>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {loading ? (
           <div className="rounded-2xl border bg-white p-8 text-sm text-slate-500">กำลังโหลด...</div>
