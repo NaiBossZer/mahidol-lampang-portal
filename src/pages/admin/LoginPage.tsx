@@ -40,7 +40,7 @@ export function LoginPage() {
         cache: "no-store",
       });
       const sessionBody = (await sessionResponse.json().catch(() => ({}))) as {
-        data?: { authorized?: boolean; role?: string };
+        data?: { authorized?: boolean; mfaRequired?: boolean; role?: string };
       };
 
       if (!sessionResponse.ok || !sessionBody.data?.authorized || !sessionBody.data.role) {
@@ -55,7 +55,7 @@ export function LoginPage() {
       }
 
       sessionStorage.setItem("dashboard_auth", "true");
-      navigate(redirect, { replace: true });
+      navigate(sessionBody.data.mfaRequired ? `/mfa?redirect=${encodeURIComponent(redirect)}` : redirect, { replace: true });
     } catch {
       setError("ไม่สามารถเชื่อมต่อระบบยืนยันตัวตนได้");
     } finally {
