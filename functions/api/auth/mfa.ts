@@ -124,11 +124,17 @@ async function handle({ request, env }: Context): Promise<Response> {
       return json({ success: false, error: "ยืนยัน 2FA แล้ว แต่ไม่สามารถต่ออายุ session ได้ กรุณาเข้าสู่ระบบใหม่" }, 502);
     }
 
-    const responseHeaders = new Headers();
+    const responseHeaders = new Headers({
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, private",
+    });
     for (const cookie of cookieHeaders(accessToken, refreshToken, Number.isFinite(expiresIn) ? expiresIn : 28800)) {
       responseHeaders.append("Set-Cookie", cookie);
     }
-    return json({ success: true, data: { verified: true } }, 200, Object.fromEntries(responseHeaders.entries()));
+    return new Response(JSON.stringify({ success: true, data: { verified: true } }), {
+      status: 200,
+      headers: responseHeaders,
+    });
   }
 
   if (action === "unenroll") {
