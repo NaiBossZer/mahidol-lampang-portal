@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link as RouterLink, useNavigate, useSearchParams } from "react-router-dom";
 
 type Factor = { id: string; friendly_name?: string; status?: string };
@@ -20,7 +20,7 @@ export function MfaPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const postMfa = async (body: Record<string, string>) => {
+  const postMfa = useCallback(async (body: Record<string, string>) => {
     const response = await fetch("/api/auth/mfa", {
       method: "POST",
       credentials: "include",
@@ -34,9 +34,9 @@ export function MfaPage() {
     };
     if (!response.ok) throw new Error(result.error ?? "ดำเนินการ 2FA ไม่สำเร็จ");
     return result.data ?? {};
-  };
+  }, []);
 
-  const start = async () => {
+  const start = useCallback(async () => {
     setMode("loading");
     setError("");
     try {
@@ -79,11 +79,11 @@ export function MfaPage() {
       setError(cause instanceof Error ? cause.message : "เกิดข้อผิดพลาดในการตั้งค่า 2FA");
       setMode("error");
     }
-  };
+  }, [navigate, postMfa, redirect]);
 
   useEffect(() => {
     void start();
-  }, []);
+  }, [start]);
 
   const handleVerify = async (event: FormEvent) => {
     event.preventDefault();
