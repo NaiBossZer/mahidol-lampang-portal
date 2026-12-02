@@ -127,9 +127,8 @@ export function MfaPage() {
       <main className="mx-auto flex min-h-[84dvh] w-full max-w-[880px] flex-col justify-center">
         <header className="mb-7 text-center">
           <img src="/social-engagement-logo.png" alt="งานพันธกิจเพื่อสังคม" className="mx-auto h-[68px] w-[68px] object-contain" />
-          <p className="mt-3 text-xs font-bold tracking-[0.16em] text-[#64748b]">MAHIDOL UNIVERSITY · LAMPANG</p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#123b63]">ยืนยันตัวตนสองชั้น</h1>
-          <p className="mt-2 text-sm text-slate-500">เพิ่มความปลอดภัยให้บัญชีผู้ดูแลระบบของคุณ</p>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#123b63]">Two-Factor Authentication</h1>
+          <p className="mt-2 text-sm text-slate-500">Add an extra layer of security to your administrator account.</p>
         </header>
 
         <div className="mb-5 flex items-center justify-center gap-2 text-xs font-semibold sm:gap-4">
@@ -202,7 +201,6 @@ export function MfaPage() {
 
         <footer className="mt-5 text-center">
           <RouterLink to="/login" className="text-sm font-semibold text-slate-500 transition hover:text-[#123b63]">← กลับหน้าเข้าสู่ระบบ</RouterLink>
-          <p className="mt-3 text-[11px] text-slate-400">ระบบรักษาความปลอดภัยสำหรับผู้ดูแลระบบ · Mahidol University</p>
         </footer>
       </main>
     </div>
