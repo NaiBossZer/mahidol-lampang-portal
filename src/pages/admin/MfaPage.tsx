@@ -152,8 +152,6 @@ export function MfaPage() {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 text-3xl text-white shadow-lg shadow-blue-900/20">✓</div>
             <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#082f67] sm:text-3xl">Two-Factor Authentication</h1>
             <p className="mt-1 text-lg font-bold text-[#16477f]">การยืนยันตัวตนแบบสองขั้นตอน</p>
-            <p className="mt-2 text-sm text-slate-600">Add an extra layer of security to your account.</p>
-            <p className="text-sm text-slate-600">เพิ่มความปลอดภัยให้บัญชีผู้ใช้งานอีกหนึ่งขั้น</p>
           </div>
 
           <div className="mx-auto flex max-w-3xl items-center justify-center px-5 pb-6 sm:px-10">
