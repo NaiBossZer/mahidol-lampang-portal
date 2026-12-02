@@ -87,8 +87,8 @@ async function handle({ request, env }: Context): Promise<Response> {
 
   if (action === "verify") {
     const challengeId = typeof body?.challengeId === "string" ? body.challengeId : "";
-    const code = typeof body?.code === "string" ? body.code.replace(/\\s/g, "") : "";
-    if (!challengeId || !/^\\d{6}$/.test(code)) {
+    const code = typeof body?.code === "string" ? body.code.replace(/\s/g, "") : "";
+    if (!challengeId || !/^\d{6}$/.test(code)) {
       return json({ success: false, error: "กรุณากรอกรหัส Authenticator 6 หลัก" }, 400);
     }
 
