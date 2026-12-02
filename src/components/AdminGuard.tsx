@@ -8,7 +8,7 @@ type AdminAuth = {
   email: string | null;
   permissions: AdminPermission[];
 };
-const AdminAuthContext = createContext<AdminAuth | null>(null);
+export const AdminAuthContext = createContext<AdminAuth | null>(null);
 
 async function fetchSession() {
   let response = await fetch("/api/auth/me", {
