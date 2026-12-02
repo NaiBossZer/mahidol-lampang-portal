@@ -1,4 +1,4 @@
-import { getSupabaseUser, isAdminRole, json, permissionsForRole, supabaseConfig } from "./_shared";
+import { getSupabaseUserForMfa, isAdminRole, json, permissionsForRole, supabaseConfig } from "./_shared";
 
 type PagesContext = { request: Request; env: Record<string, unknown> };
 
@@ -7,7 +7,7 @@ async function handleGet({ request, env }: PagesContext): Promise<Response> {
     return json({ error: "Supabase Auth is not configured" }, 503);
   }
 
-  const user = await getSupabaseUser(request, env);
+  const user = await getSupabaseUserForMfa(request, env);
   if (!user) return json({ success: false, data: { authenticated: false } }, 401);
 
   const roleValue = user.app_metadata?.role;
@@ -20,6 +20,8 @@ async function handleGet({ request, env }: PagesContext): Promise<Response> {
     data: {
       authenticated: true,
       authorized: true,
+      mfaRequired: user.aal !== "aal2",
+      aal: user.aal,
       user: { id: user.id, email: user.email ?? null },
       role: roleValue,
       permissions: permissionsForRole(roleValue),

@@ -8,7 +8,7 @@ type AdminAuth = {
   email: string | null;
   permissions: AdminPermission[];
 };
-const AdminAuthContext = createContext<AdminAuth | null>(null);
+export const AdminAuthContext = createContext<AdminAuth | null>(null);
 
 async function fetchSession() {
   let response = await fetch("/api/auth/me", {
@@ -33,6 +33,7 @@ async function fetchSession() {
   const body = (await response.json().catch(() => ({}))) as {
     data?: {
       authorized?: boolean;
+      mfaRequired?: boolean;
       role?: AdminRole;
       permissions?: AdminPermission[];
       user?: { id?: string; email?: string | null };
@@ -49,14 +50,18 @@ export function useAdminAuth(): AdminAuth {
 export function AdminGuard({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [auth, setAuth] = useState<AdminAuth | null>(null);
-  const [state, setState] = useState<"loading" | "denied">("loading");
+  const [state, setState] = useState<"loading" | "denied" | "mfa">("loading");
 
   useEffect(() => {
     let active = true;
     fetchSession().then(({ response, body }) => {
         if (!active) return;
         const user = body.data?.user;
-        if (response.ok && body.data?.authorized && body.data.role && user?.id) {
+        if (response.ok && body.data?.authorized && user?.id && body.data.role) {
+          if (body.data.mfaRequired) {
+            setState("mfa");
+            return;
+          }
           setAuth({
             userId: user.id,
             role: body.data.role,
@@ -79,6 +84,8 @@ export function AdminGuard({ children }: { children: ReactNode }) {
         กำลังตรวจสอบสิทธิ์...
       </div>
     );
+  if (state === "mfa")
+    return <Navigate to={`/mfa?redirect=${encodeURIComponent(location.pathname)}`} replace />;
   if (!auth)
     return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
   return <AdminAuthContext.Provider value={auth}>{children}</AdminAuthContext.Provider>;
