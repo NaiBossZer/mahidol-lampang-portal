@@ -59,7 +59,7 @@ async function handle({ request, env }: Context): Promise<Response> {
     const response = await fetch(`${url}/auth/v1/factors`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ factor_type: "totp", friendly_name: "Authenticator" }),
+      body: JSON.stringify({ factor_type: "totp", friendly_name: "Mahidol Lampang Admin", issuer: "Mahidol Lampang" }),
     });
     const result = await response.json().catch(() => ({})) as Record<string, unknown>;
     if (!response.ok) return json({ success: false, error: String(result.message ?? "เริ่มลงทะเบียน Authenticator ไม่สำเร็จ") }, response.status);
