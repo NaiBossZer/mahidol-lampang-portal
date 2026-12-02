@@ -1,8 +1,9 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useContext, useMemo, useState, type ReactNode } from "react";
 import { Activity, BarChart3, Bell, Bot, ChevronDown, ExternalLink, FileText, FolderOpen, LogOut, Menu, Search, ShieldCheck, Sparkles, Users, X, Zap } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAdminAuth } from "../AdminGuard";
+import { AdminAuthContext } from "../AdminGuard";
 import type { AdminPermission } from "@/auth/permissions";
 
 type NavItem = { to: string; label: string; icon: typeof Activity; permission: AdminPermission; badge?: string; external?: boolean };
@@ -28,6 +29,7 @@ const adminUtilityItems: readonly NavItem[] = [
 ];
 const PATH_TITLE_MAP: Record<string, { group: string; title: string }> = {
   "/dashboard": { group: "รายงานผลสัมฤทธิ์ & สถิติ", title: "ภาพรวมสถิติ (Executive Dashboard)" },
+  "/mfa": { group: "ระบบรักษาความปลอดภัย", title: "Two-Factor Authentication" },
   "/admin": { group: "ระบบหลังบ้าน", title: "Central Admin" },
   "/admin/activities": { group: "บริหารกิจกรรม & Survey", title: "รายการกิจกรรมโครงการ" },
   "/admin/activity-registrations": { group: "บริหารกิจกรรม & Survey", title: "ลงทะเบียนผู้เข้าร่วม" },
@@ -42,10 +44,11 @@ const PATH_TITLE_MAP: Record<string, { group: string; title: string }> = {
 const ROLE_DISPLAY_MAP: Record<string, string> = { SUPER_ADMIN: "Super Admin", CONTENT_ADMIN: "Content Admin", OPERATIONS_ADMIN: "Operations Admin", FACILITY_ADMIN: "Facility Admin" };
 function isItemActive(pathname: string, item: NavItem) { const basePath = item.to.split("?")[0]; if (basePath === "/dashboard") return pathname === "/dashboard"; if (basePath === "/admin") return pathname === "/admin"; return pathname === basePath || pathname.startsWith(`${basePath}/`); }
 
-export function AdminAppShell({ children }: { children: ReactNode }) {
-  const location = useLocation(); const navigate = useNavigate(); const { role, permissions } = useAdminAuth();
+export function AdminAppShell({ children, mfaMode = false }: { children: ReactNode; mfaMode?: boolean }) {
+  const location = useLocation(); const navigate = useNavigate(); const auth = useContext(AdminAuthContext); const role = auth?.role ?? null; const permissions = auth?.permissions ?? [];
+  if (!auth && !mfaMode) throw new Error("AdminAppShell must be used inside AdminGuard unless mfaMode is enabled");
   const [mobileOpen, setMobileOpen] = useState(false); const [sidebarCollapsed, setSidebarCollapsed] = useState(false); const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ "ai-studio": true, activities: true });
-  const hasPermission = (permission: AdminPermission) => role === "SUPER_ADMIN" || permissions.includes(permission);
+  const hasPermission = (permission: AdminPermission) => mfaMode || role === "SUPER_ADMIN" || permissions.includes(permission);
   const visibleOverview = useMemo(() => hasPermission(overviewItem.permission), [role, permissions]);
   const visibleGroups = useMemo(() => navGroups.map((g) => ({ ...g, items: g.items.filter((i) => hasPermission(i.permission)) })).filter((g) => g.items.length > 0), [role, permissions]);
   const visibleFacility = useMemo(() => hasPermission(facilityItem.permission), [role, permissions]);
@@ -53,7 +56,7 @@ export function AdminAppShell({ children }: { children: ReactNode }) {
   const isGroupOpen = (group: NavGroup) => Boolean(openGroups[group.id] ?? group.items.some((i) => isItemActive(location.pathname, i)));
   const toggleGroup = (id: string) => setOpenGroups((current) => ({ ...current, [id]: !(current[id] ?? false) }));
   const currentBreadcrumb = PATH_TITLE_MAP[location.pathname] ?? { group: "ระบบหลังบ้าน", title: "Central Admin" };
-  const roleText = (role && ROLE_DISPLAY_MAP[role]) ?? role ?? "Staff";
+  const roleText = (role && ROLE_DISPLAY_MAP[role]) ?? role ?? (mfaMode ? "กำลังยืนยันตัวตน" : "Staff");
   async function logout() { try { await fetch("/api/auth/logout", { method: "POST", headers: { Accept: "application/json" } }); } finally { sessionStorage.removeItem("dashboard_auth"); navigate("/login", { replace: true }); } }
   const contentOffsetClass = location.pathname === "/dashboard" ? (sidebarCollapsed ? "" : "lg:ml-[var(--admin-sidebar-width)]") : "";
   return <div className={cn("admin-app-shell min-h-screen font-sans text-slate-900", location.pathname === "/dashboard" ? "admin-dashboard-shell" : "admin-modern-shell", sidebarCollapsed && "admin-sidebar-collapsed")}>
