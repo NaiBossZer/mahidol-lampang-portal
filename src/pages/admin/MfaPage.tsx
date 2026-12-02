@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link as RouterLink, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { AdminAppShell } from "@/components/layout/AdminAppShell";
 
 type Factor = { id: string; friendly_name?: string; status?: string };
 type MfaMode = "loading" | "enroll" | "challenge" | "done" | "error";
@@ -125,26 +126,10 @@ export function MfaPage() {
   const activeStep = mode === "challenge" || mode === "enroll" ? 2 : mode === "done" ? 3 : 1;
 
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-[radial-gradient(ellipse_at_top,#e8f1ff_0%,#f5f8ff_48%,#f8fafc_100%)] font-sans text-slate-900">
+    <AdminAppShell mfaMode>
+    <div className="relative min-h-[calc(100dvh-64px)] overflow-hidden bg-[radial-gradient(ellipse_at_top,#e8f1ff_0%,#f5f8ff_48%,#f8fafc_100%)] font-sans text-slate-900">
       <div aria-hidden="true" className="pointer-events-none absolute -right-28 top-40 h-96 w-96 rounded-full border-[36px] border-blue-100/50" />
       <div aria-hidden="true" className="pointer-events-none absolute -left-32 bottom-12 h-80 w-80 rounded-full border-[28px] border-blue-100/40" />
-
-      <header className="relative overflow-hidden border-b-[3px] border-[#e8bd43] bg-[#082f67] text-white shadow-lg">
-        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(115deg,transparent_43%,rgba(41,112,190,.24)_43%,rgba(41,112,190,.24)_57%,transparent_57%)]" />
-        <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <div className="flex min-w-0 items-center gap-4">
-            <img src="/social-engagement-logo.png" alt="Mahidol University" className="h-12 w-12 shrink-0 rounded-full bg-white object-contain p-1 sm:h-14 sm:w-14" />
-            <div className="min-w-0 border-l border-white/40 pl-4">
-              <p className="truncate text-base font-extrabold tracking-wide sm:text-xl">MAHIDOL LAMPANG</p>
-              <p className="truncate text-xs font-medium text-blue-100 sm:text-sm">มหาวิทยาลัยมหิดล วิทยาเขตลำปาง</p>
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-2 text-right">
-            <span className="grid h-9 w-9 place-items-center rounded-full border border-white/50 bg-white/10 text-lg" aria-hidden="true">♙</span>
-            <span className="hidden text-xs font-bold tracking-wide sm:block">SECURE ADMIN PORTAL</span>
-          </div>
-        </div>
-      </header>
 
       <main className="relative mx-auto flex min-h-[calc(100dvh-100px)] w-full max-w-6xl flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
         <section className="overflow-hidden rounded-2xl border border-white/80 bg-white/95 shadow-[0_20px_60px_rgba(15,45,90,0.13)] backdrop-blur">
@@ -246,15 +231,8 @@ export function MfaPage() {
           </div>
         </section>
 
-        <footer className="mt-6 flex flex-col items-center justify-center gap-2 text-center text-xs text-[#315783] sm:flex-row sm:gap-4 sm:text-sm">
-          <span className="font-bold">Mahidol University · Lampang</span>
-          <span className="hidden h-4 w-px bg-blue-300 sm:block" />
-          <span>Secure access for administrators · ระบบรักษาความปลอดภัยสำหรับผู้ดูแลระบบ</span>
-        </footer>
-        <div className="mt-4 text-center">
-          <RouterLink to="/login" className="text-xs font-semibold text-slate-500 transition hover:text-[#123b63]">← Back to sign in / กลับหน้าเข้าสู่ระบบ</RouterLink>
-        </div>
       </main>
     </div>
+    </AdminAppShell>
   );
 }
