@@ -122,86 +122,140 @@ export function MfaPage() {
     ? qrCode
     : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrCode)}`;
 
+  const activeStep = mode === "challenge" || mode === "enroll" ? 2 : mode === "done" ? 3 : 1;
+
   return (
-    <div className="min-h-dvh bg-[#f4f6f9] px-4 py-8 font-sans text-slate-800 sm:px-6">
-      <main className="mx-auto flex min-h-[84dvh] w-full max-w-[880px] flex-col justify-center">
-        <header className="mb-7 text-center">
-          <img src="/social-engagement-logo.png" alt="งานพันธกิจเพื่อสังคม" className="mx-auto h-[68px] w-[68px] object-contain" />
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#123b63]">Two-Factor Authentication</h1>
-          <p className="mt-2 text-sm text-slate-500">Scan the QR Code using your authenticator app, then enter the 6-digit code.</p>
-        </header>
+    <div className="relative min-h-dvh overflow-hidden bg-[radial-gradient(ellipse_at_top,#e8f1ff_0%,#f5f8ff_48%,#f8fafc_100%)] font-sans text-slate-900">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-28 top-40 h-96 w-96 rounded-full border-[36px] border-blue-100/50" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-32 bottom-12 h-80 w-80 rounded-full border-[28px] border-blue-100/40" />
 
-        <div className="mb-5 flex items-center justify-center gap-2 text-xs font-semibold sm:gap-4">
-          <span className="flex items-center gap-2 text-[#123b63]"><span className="grid h-7 w-7 place-items-center rounded-full bg-[#123b63] text-white">1</span> เข้าสู่ระบบ</span>
-          <span className="h-px w-8 bg-slate-300 sm:w-16" />
-          <span className={`flex items-center gap-2 ${mode === "challenge" || mode === "enroll" ? "text-[#123b63]" : "text-slate-400"}`}><span className={`grid h-7 w-7 place-items-center rounded-full ${mode === "challenge" || mode === "enroll" ? "bg-[#123b63] text-white" : "bg-slate-200 text-slate-500"}`}>2</span> ยืนยัน 2FA</span>
-          <span className="h-px w-8 bg-slate-300 sm:w-16" />
-          <span className="flex items-center gap-2 text-slate-400"><span className="grid h-7 w-7 place-items-center rounded-full bg-slate-200">3</span> เสร็จสิ้น</span>
-        </div>
-
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,41,68,0.08)]">
-          <div className="border-b border-slate-100 px-6 py-5 sm:px-8">
-            <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eaf1f8] text-xl text-[#123b63]">🔐</span>
-              <div>
-                <h2 className="text-lg font-bold text-[#123b63]">{mode === "challenge" ? "ยืนยันรหัสจากแอป Authenticator" : "ตั้งค่าแอป Authenticator"}</h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">{mode === "challenge" ? "เปิดแอป Authenticator บนอุปกรณ์ของคุณ แล้วกรอกรหัสที่แสดงอยู่" : "เชื่อมต่อแอป Authenticator กับบัญชีผู้ดูแลระบบ ใช้เวลาเพียงครู่เดียว"}</p>
-              </div>
+      <header className="relative overflow-hidden border-b-[3px] border-[#e8bd43] bg-[#082f67] text-white shadow-lg">
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(115deg,transparent_43%,rgba(41,112,190,.24)_43%,rgba(41,112,190,.24)_57%,transparent_57%)]" />
+        <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <div className="flex min-w-0 items-center gap-4">
+            <img src="/social-engagement-logo.png" alt="Mahidol University" className="h-12 w-12 shrink-0 rounded-full bg-white object-contain p-1 sm:h-14 sm:w-14" />
+            <div className="min-w-0 border-l border-white/40 pl-4">
+              <p className="truncate text-base font-extrabold tracking-wide sm:text-xl">MAHIDOL LAMPANG</p>
+              <p className="truncate text-xs font-medium text-blue-100 sm:text-sm">มหาวิทยาลัยมหิดล วิทยาเขตลำปาง</p>
             </div>
           </div>
+          <div className="flex shrink-0 items-center gap-2 text-right">
+            <span className="grid h-9 w-9 place-items-center rounded-full border border-white/50 bg-white/10 text-lg" aria-hidden="true">♙</span>
+            <span className="hidden text-xs font-bold tracking-wide sm:block">SECURE ADMIN PORTAL</span>
+          </div>
+        </div>
+      </header>
 
-          {mode === "loading" && <p className="px-6 py-16 text-center text-sm text-slate-500">กำลังตรวจสอบการยืนยันตัวตน...</p>}
+      <main className="relative mx-auto flex min-h-[calc(100dvh-100px)] w-full max-w-6xl flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+        <section className="overflow-hidden rounded-2xl border border-white/80 bg-white/95 shadow-[0_20px_60px_rgba(15,45,90,0.13)] backdrop-blur">
+          <div className="px-5 pb-5 pt-7 text-center sm:px-10 sm:pt-8">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 text-3xl text-white shadow-lg shadow-blue-900/20">✓</div>
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#082f67] sm:text-3xl">Two-Factor Authentication</h1>
+            <p className="mt-1 text-lg font-bold text-[#16477f]">การยืนยันตัวตนแบบสองขั้นตอน</p>
+            <p className="mt-2 text-sm text-slate-600">Add an extra layer of security to your account.</p>
+            <p className="text-sm text-slate-600">เพิ่มความปลอดภัยให้บัญชีผู้ใช้งานอีกหนึ่งขั้น</p>
+          </div>
+
+          <div className="mx-auto flex max-w-3xl items-center justify-center px-5 pb-6 sm:px-10">
+            {[
+              { n: 1, en: "Sign in", th: "เข้าสู่ระบบ" },
+              { n: 2, en: mode === "challenge" ? "Verify" : "Set up", th: mode === "challenge" ? "ยืนยันตัวตน" : "ตั้งค่า" },
+              { n: 3, en: "Complete", th: "เสร็จสิ้น" },
+            ].map((step, index) => (
+              <div className="flex min-w-0 flex-1 items-center last:flex-none" key={step.n}>
+                <div className={`flex min-w-0 flex-col items-center text-center ${activeStep >= step.n ? "text-[#0b56a5]" : "text-slate-400"}`}>
+                  <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-extrabold ${activeStep >= step.n ? "bg-[#1264c0] text-white shadow-md shadow-blue-900/20" : "bg-slate-200 text-slate-500"}`}>{step.n}</span>
+                  <span className="mt-1 text-xs font-bold sm:text-sm">{step.en}</span>
+                  <span className="text-[11px] sm:text-xs">{step.th}</span>
+                </div>
+                {index < 2 && <span className={`mx-2 mb-7 h-[2px] flex-1 sm:mx-5 ${activeStep > step.n ? "bg-[#1264c0]" : "bg-slate-200"}`} />}
+              </div>
+            ))}
+          </div>
+
+          {mode === "loading" && <div className="px-6 py-20 text-center text-sm text-slate-500">กำลังตรวจสอบการยืนยันตัวตน... / Checking authentication status...</div>}
 
           {mode === "enroll" && (
-            <div className="grid gap-7 p-6 sm:grid-cols-[minmax(230px,0.9fr)_1.1fr] sm:gap-9 sm:p-8">
-              <div className="flex flex-col items-center">
-                <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <div className="grid gap-5 px-5 pb-6 sm:grid-cols-2 sm:px-8 sm:pb-8">
+              <section className="rounded-2xl border border-blue-100 bg-[#fbfdff] p-5 sm:p-6">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#082f67] text-sm font-extrabold text-white">1</span>
+                  <div>
+                    <h2 className="font-extrabold text-[#082f67]">Scan QR Code / สแกน QR Code</h2>
+                    <p className="mt-0.5 text-xs text-slate-500">Connect your authenticator app / เชื่อมต่อแอปยืนยันตัวตน</p>
+                  </div>
+                </div>
+                <div className="mx-auto mt-5 flex min-h-[230px] max-w-[270px] items-center justify-center rounded-xl border border-slate-100 bg-white p-3 shadow-sm">
                   <img className="h-[220px] w-[220px] object-contain" alt="QR Code สำหรับลงทะเบียน 2FA" src={qrImage} />
                 </div>
-                <p className="mt-3 text-xs font-medium text-slate-500">สแกน QR Code ด้วยแอป Authenticator</p>
+                <p className="mt-4 text-center text-xs leading-5 text-slate-600">Can't scan? Enter setup key manually.<br />สแกนไม่ได้? กรอกรหัสตั้งค่าด้วยตนเอง</p>
                 {secret && (
-                  <details className="mt-4 w-full rounded-lg border border-slate-200 bg-slate-50 p-3">
-                    <summary className="cursor-pointer text-xs font-semibold text-[#123b63]">สแกนไม่ได้? ตั้งค่าด้วยรหัสแทน</summary>
-                    <p className="mt-2 break-all font-mono text-xs text-slate-700">{secret}</p>
+                  <details className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <summary className="cursor-pointer text-xs font-bold text-[#16477f]">Show setup key / แสดงรหัสตั้งค่า</summary>
+                    <p className="mt-2 break-all font-mono text-xs tracking-wider text-slate-700">{secret}</p>
                   </details>
                 )}
-              </div>
-              <div className="flex flex-col">
-                <h3 className="text-sm font-bold text-slate-800">วิธีตั้งค่า</h3>
-                <ol className="mt-4 space-y-4">
-                  <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#eaf1f8] text-xs font-bold text-[#123b63]">1</span><p className="text-sm leading-6 text-slate-600">ติดตั้ง <strong className="text-slate-800">Google Authenticator</strong> หรือ <strong className="text-slate-800">Microsoft Authenticator</strong> บนโทรศัพท์</p></li>
-                  <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#eaf1f8] text-xs font-bold text-[#123b63]">2</span><p className="text-sm leading-6 text-slate-600">เปิดแอป เลือกเพิ่มบัญชี แล้วสแกน QR Code ที่อยู่ด้านซ้าย</p></li>
-                  <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#eaf1f8] text-xs font-bold text-[#123b63]">3</span><p className="text-sm leading-6 text-slate-600">แอปจะแสดงรหัสยืนยัน 6 หลัก ซึ่งเปลี่ยนใหม่โดยอัตโนมัติทุกช่วงเวลา</p></li>
-                </ol>
-                <div className="mt-5 rounded-lg bg-[#f5f8fc] px-4 py-3 text-xs leading-5 text-slate-600"><strong className="text-[#123b63]">ข้อควรทราบ:</strong> อย่าปิดหน้านี้จนกว่าจะกรอกรหัสและยืนยันการตั้งค่าสำเร็จ</div>
-              </div>
+              </section>
+
+              <section className="rounded-2xl border border-blue-100 bg-white p-5 sm:p-6">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#082f67] text-sm font-extrabold text-white">2</span>
+                  <div>
+                    <h2 className="font-extrabold text-[#082f67]">Verify your account / ยืนยันบัญชี</h2>
+                    <p className="mt-0.5 text-xs text-slate-500">Confirm the authenticator setup / ยืนยันการตั้งค่า</p>
+                  </div>
+                </div>
+                <div className="mt-7 rounded-xl bg-blue-50/70 px-4 py-4 text-center">
+                  <div className="text-3xl" aria-hidden="true">📱</div>
+                  <p className="mt-2 text-sm font-semibold leading-6 text-[#153b69]">Open Google Authenticator or Microsoft Authenticator, then enter the 6-digit code.</p>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">เปิดแอป Google Authenticator หรือ Microsoft Authenticator แล้วกรอกรหัส 6 หลัก</p>
+                </div>
+                <form onSubmit={handleVerify} className="mt-6">
+                  <label htmlFor="totp-code" className="block text-center text-sm font-bold text-[#082f67]">Verification code / รหัสยืนยัน 6 หลัก</label>
+                  <input id="totp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required value={code} onChange={(event) => { setCode(event.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-center font-mono text-2xl tracking-[0.55em] text-[#082f67] outline-none transition placeholder:text-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" placeholder="000000" />
+                  <button type="submit" disabled={busy || code.length !== 6} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0a4389] to-[#0759b4] px-5 py-3.5 text-sm font-extrabold text-white shadow-md shadow-blue-900/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">{busy ? "Verifying... / กำลังตรวจสอบ..." : "Verify and continue / ยืนยันและดำเนินการต่อ"} <span aria-hidden="true">›</span></button>
+                  <p className="mt-3 text-center text-xs text-slate-500">Your code refreshes every 30 seconds / รหัสจะเปลี่ยนทุก 30 วินาที</p>
+                </form>
+              </section>
             </div>
           )}
 
           {mode === "challenge" && (
-            <div className="mx-auto max-w-lg px-6 py-8 text-center sm:px-10">
-              <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#eaf1f8] text-3xl">📱</div>
-              <p className="mt-4 text-sm leading-6 text-slate-600">รหัสนี้สร้างจากแอป Authenticator ที่คุณลงทะเบียนไว้ ไม่ต้องสแกน QR Code ซ้ำ</p>
+            <div className="mx-auto max-w-xl px-5 pb-8 sm:px-10">
+              <section className="rounded-2xl border border-blue-100 bg-white p-6 text-center sm:p-8">
+                <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-blue-50 text-3xl">📱</div>
+                <h2 className="mt-4 text-lg font-extrabold text-[#082f67]">Verify your identity / ยืนยันตัวตน</h2>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Open your registered authenticator app and enter the current 6-digit code.</p>
+                <p className="text-sm leading-6 text-slate-600">เปิดแอป Authenticator ที่ลงทะเบียนไว้ แล้วกรอกรหัส 6 หลักปัจจุบัน</p>
+                <form onSubmit={handleVerify} className="mt-6">
+                  <label htmlFor="totp-code" className="block text-sm font-bold text-[#082f67]">Verification code / รหัสยืนยัน</label>
+                  <input id="totp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required value={code} onChange={(event) => { setCode(event.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-center font-mono text-2xl tracking-[0.55em] text-[#082f67] outline-none transition placeholder:text-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" placeholder="000000" />
+                  <button type="submit" disabled={busy || code.length !== 6} className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#0a4389] to-[#0759b4] px-5 py-3.5 text-sm font-extrabold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">{busy ? "Verifying... / กำลังตรวจสอบ..." : "Verify and continue / ยืนยันและดำเนินการต่อ"}</button>
+                </form>
+              </section>
             </div>
           )}
 
-          {(mode === "enroll" || mode === "challenge") && (
-            <form onSubmit={handleVerify} className="border-t border-slate-100 bg-[#fafbfd] px-6 py-6 sm:px-8">
-              <div className="mx-auto max-w-md">
-                <label htmlFor="totp-code" className="block text-center text-sm font-bold text-[#123b63]">กรอกรหัสยืนยัน 6 หลัก</label>
-                <input id="totp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required value={code} onChange={(event) => { setCode(event.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-center font-mono text-2xl tracking-[0.55em] text-[#123b63] outline-none transition focus:border-[#2c6da4] focus:ring-4 focus:ring-[#2c6da4]/10" placeholder="000000" />
-                <button type="submit" disabled={busy || code.length !== 6} className="mt-4 w-full rounded-xl bg-[#123b63] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#194d7c] disabled:cursor-not-allowed disabled:opacity-50">{busy ? "กำลังตรวจสอบ..." : mode === "enroll" ? "ยืนยันและเปิดใช้งาน 2FA" : "ยืนยันรหัสและเข้าสู่ระบบ"}</button>
-              </div>
-            </form>
-          )}
+          {mode === "error" && <div className="px-6 py-10 text-center"><p role="alert" className="text-sm font-semibold text-red-600">{error}</p><button type="button" onClick={() => void start()} className="mt-5 rounded-xl bg-[#0a4389] px-6 py-3 text-sm font-bold text-white">Try again / ลองอีกครั้ง</button></div>}
+          {error && mode !== "error" && <p role="alert" className="mx-5 mb-6 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-xs font-semibold text-red-600 sm:mx-8">{error}</p>}
 
-          {mode === "error" && <div className="p-8 text-center"><p className="text-sm font-semibold text-red-600">{error}</p><button type="button" onClick={() => void start()} className="mt-4 rounded-xl bg-[#123b63] px-6 py-3 text-sm font-bold text-white">ลองอีกครั้ง</button></div>}
-          {error && mode !== "error" && <p role="alert" className="mx-6 mb-5 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-xs font-semibold text-red-600 sm:mx-8">{error}</p>}
+          <div className="mx-5 mb-5 flex items-center gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 sm:mx-8 sm:mb-7 sm:px-6">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-500 text-xl font-bold text-white">✓</span>
+            <div className="min-w-0 border-l border-teal-300 pl-3">
+              <p className="text-xs font-extrabold text-[#124c56] sm:text-sm">Your authentication secret is private and should never be shared.</p>
+              <p className="text-xs text-teal-900">เก็บรหัสลับของคุณเป็นความลับ และห้ามเปิดเผยแก่ผู้อื่น</p>
+            </div>
+          </div>
         </section>
 
-        <footer className="mt-5 text-center">
-          <RouterLink to="/login" className="text-sm font-semibold text-slate-500 transition hover:text-[#123b63]">← กลับหน้าเข้าสู่ระบบ</RouterLink>
+        <footer className="mt-6 flex flex-col items-center justify-center gap-2 text-center text-xs text-[#315783] sm:flex-row sm:gap-4 sm:text-sm">
+          <span className="font-bold">Mahidol University · Lampang</span>
+          <span className="hidden h-4 w-px bg-blue-300 sm:block" />
+          <span>Secure access for administrators / ระบบรักษาความปลอดภัยสำหรับผู้ดูแลระบบ</span>
         </footer>
+        <div className="mt-4 text-center">
+          <RouterLink to="/login" className="text-xs font-semibold text-slate-500 transition hover:text-[#123b63]">← Back to sign in / กลับหน้าเข้าสู่ระบบ</RouterLink>
+        </div>
       </main>
     </div>
   );
