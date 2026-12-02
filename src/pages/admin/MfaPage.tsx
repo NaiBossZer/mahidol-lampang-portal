@@ -94,12 +94,14 @@ export function MfaPage() {
     setBusy(true);
     setError("");
     try {
+      let activeChallengeId = challengeId;
       if (mode === "enroll") {
         const challenge = await postMfa({ action: "challenge", factorId });
         if (!challenge.id) throw new Error("ไม่สามารถสร้างคำขอยืนยันได้");
+        activeChallengeId = challenge.id;
         setChallengeId(challenge.id);
       }
-      const result = await postMfa({ action: "verify", factorId, challengeId, code });
+      const result = await postMfa({ action: "verify", factorId, challengeId: activeChallengeId, code });
       if (!result.verified) throw new Error("ยืนยันรหัสไม่สำเร็จ");
       const sessionResponse = await fetch("/api/auth/me", { credentials: "include", cache: "no-store" });
       const session = await sessionResponse.json().catch(() => ({})) as { data?: { mfaRequired?: boolean } };
