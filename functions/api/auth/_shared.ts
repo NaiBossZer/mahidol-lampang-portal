@@ -8,7 +8,6 @@ import {
   type AdminRole,
 } from "../../../src/auth/permissions";
 
-
 const ACCESS_COOKIE = "sb_access_token";
 const REFRESH_COOKIE = "sb_refresh_token";
 const MAX_AGE = 60 * 60 * 8;
@@ -56,7 +55,19 @@ export function supabaseConfig(env: Record<string, unknown>) {
   return { url, key, configured: Boolean(url && key) };
 }
 
-export async function getSupabaseUser(request: Request, env: Record<string, unknown>) {
+function tokenAal(token: string): string {
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return "aal1";
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "="))) as { aal?: string };
+    return claims.aal ?? "aal1";
+  } catch {
+    return "aal1";
+  }
+}
+
+export async function getSupabaseUserForMfa(request: Request, env: Record<string, unknown>) {
   const { url, key, configured } = supabaseConfig(env);
   if (!configured) return null;
   const accessToken = getCookie(request, ACCESS_COOKIE);
@@ -65,10 +76,21 @@ export async function getSupabaseUser(request: Request, env: Record<string, unkn
     headers: { apikey: key, Authorization: `Bearer ${accessToken}` },
   });
   if (!response.ok) return null;
-  return (await response.json()) as {
+  const user = (await response.json()) as {
     id: string;
     email?: string;
     user_metadata?: Record<string, unknown>;
     app_metadata?: Record<string, unknown>;
   };
+  return { ...user, aal: tokenAal(accessToken), accessToken };
+}
+
+/**
+ * Admin API authorization requires a Supabase-verified user session at AAL2.
+ * The /auth/v1/user request above validates the token signature and session;
+ * the aal claim is then used to distinguish the MFA-verified session.
+ */
+export async function getSupabaseUser(request: Request, env: Record<string, unknown>) {
+  const user = await getSupabaseUserForMfa(request, env);
+  return user?.aal === "aal2" ? user : null;
 }
