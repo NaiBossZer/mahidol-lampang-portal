@@ -38,8 +38,8 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
     if (!["SUPER_ADMIN", "CONTENT_ADMIN", "OPERATIONS_ADMIN", "FACILITY_ADMIN"].includes(target.app_metadata?.role ?? "")) return json({ error: "บัญชีเป้าหมายไม่ใช่ผู้ดูแลระบบ" }, 400);
     let factors = target.factors;
     if (!Array.isArray(factors)) {
-      const detail = await fetch(config.url + "/auth/v1/admin/users/" + encodeURIComponent(target.id), { headers, cache: "no-store" });
-      const detailBody = await detail.json().catch(() => ({})) as AdminUser;
+      const detail = await fetch(config.url + "/auth/v1/admin/users/" + encodeURIComponent(target.id) + "/factors", { headers, cache: "no-store" });
+      const detailBody = await detail.json().catch(() => ({})) as { factors?: Factor[] };
       if (!detail.ok) return json({ error: "อ่านข้อมูล Factor ไม่สำเร็จ" }, detail.status);
       factors = detailBody.factors ?? [];
     }
