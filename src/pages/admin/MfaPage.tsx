@@ -128,7 +128,7 @@ export function MfaPage() {
         <header className="mb-7 text-center">
           <img src="/social-engagement-logo.png" alt="งานพันธกิจเพื่อสังคม" className="mx-auto h-[68px] w-[68px] object-contain" />
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#123b63]">Two-Factor Authentication</h1>
-          <p className="mt-2 text-sm text-slate-500">Add an extra layer of security to your administrator account.</p>
+          <p className="mt-2 text-sm text-slate-500">Scan the QR Code using your authenticator app, then enter the 6-digit code.</p>
         </header>
 
         <div className="mb-5 flex items-center justify-center gap-2 text-xs font-semibold sm:gap-4">
