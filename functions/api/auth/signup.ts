@@ -8,7 +8,7 @@ export async function onRequestPost({request,env}:Ctx){
  const response=await fetch(`${url}/auth/v1/signup`,{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
  const result=await response.json().catch(()=>({}));
  if(!response.ok)return json({error:String(result.msg??result.message??result.error_description??"ไม่สามารถสมัครสมาชิกได้")},response.status);
- if(result?.session?.access_token)return json({error:"ระบบยังไม่ได้บังคับยืนยันอีเมลด้วย OTP กรุณาให้ผู้ดูแลเปิด Email Confirmations ใน Supabase Auth ก่อนสมัครสมาชิก",code:"EMAIL_CONFIRMATION_NOT_ENFORCED"},503);
+ if(result?.access_token || result?.session?.access_token)return json({error:"ระบบยังไม่ได้บังคับยืนยันอีเมลด้วย OTP กรุณาให้ผู้ดูแลเปิด Email Confirmations ใน Supabase Auth ก่อนสมัครสมาชิก",code:"EMAIL_CONFIRMATION_NOT_ENFORCED"},503);
  return json({success:true,data:{email,message:"ส่งรหัสยืนยัน 6 หลักไปยังอีเมลแล้ว"}});
 }
 export async function onRequest({request,env}:Ctx){if(request.method==="POST")return onRequestPost({request,env});return json({error:"Method Not Allowed"},405,{Allow:"POST"});}
