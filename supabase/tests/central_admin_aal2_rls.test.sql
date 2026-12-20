@@ -12,7 +12,7 @@ BEGIN
   -- AAL1 Central Admin must fail the gate.
   PERFORM set_config(
     'request.jwt.claims',
-    '{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","app_metadata":{"role":"SUPER_ADMIN"},"aal":"aal1"}',
+    '{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","app_metadata":{"is_admin":true},"aal":"aal1"}',
     true
   );
   IF private.central_admin_aal2_gate() IS DISTINCT FROM false THEN
@@ -22,7 +22,7 @@ BEGIN
   -- AAL2 Central Admin must pass.
   PERFORM set_config(
     'request.jwt.claims',
-    '{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","app_metadata":{"role":"SUPER_ADMIN"},"aal":"aal2"}',
+    '{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated","app_metadata":{"is_admin":true},"aal":"aal2"}',
     true
   );
   IF private.central_admin_aal2_gate() IS DISTINCT FROM true THEN
