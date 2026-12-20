@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, ClipboardList, Copy, Download, ExternalLink, Eye, FileText, Plus, QrCode, RefreshCw, Save, Sparkles, Trash2, X } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { ActivitySurveyStudioPage } from "./ActivitySurveyStudioPage";
+import { ArrowLeft, Bot, CheckCircle2, ClipboardList, Copy, Download, ExternalLink, Eye, FileText, Plus, QrCode, RefreshCw, Save, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { type ActivityOccurrence } from "@/services/admin-occurrences";
 import {
@@ -62,6 +63,7 @@ function fromLocalDateTimeInput(value: string) {
 }
 
 export function SurveyManagementPage() {
+  const location = useLocation();
   const [occurrences, setOccurrences] = useState<ActivityOccurrence[]>([]);
   const [surveys, setSurveys] = useState<AdminSurvey[]>([]);
   const [selected, setSelected] = useState<AdminSurvey | null>(null);
@@ -74,7 +76,10 @@ export function SurveyManagementPage() {
   const [loading, setLoading] = useState(true);
   const [surveyTitleDraft, setSurveyTitleDraft] = useState("");
   const [surveyTitleSaving, setSurveyTitleSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"list" | "builder">("list");
+  const [activeTab, setActiveTab] = useState<"list" | "builder" | "workflow">(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    return tab === "builder" || tab === "workflow" ? tab : "list";
+  });
   const [previewSurvey, setPreviewSurvey] = useState<AdminSurvey | null>(null);
   const [testResponsesSurvey, setTestResponsesSurvey] = useState<AdminSurvey | null>(null);
   const [qrSurvey, setQrSurvey] = useState<AdminSurvey | null>(null);
@@ -113,6 +118,11 @@ export function SurveyManagementPage() {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    const tab = new URLSearchParams(location.search).get("tab");
+    setActiveTab(tab === "builder" || tab === "workflow" ? tab : "list");
+  }, [location.search]);
 
   useEffect(() => {
     void load();
@@ -388,10 +398,12 @@ export function SurveyManagementPage() {
       />
 
       <div className="mt-5">
-        <div role="tablist" aria-label="ส่วนจัดการแบบประเมิน" className="mb-5 flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-100/80 p-1.5">
-          <button type="button" role="tab" aria-selected={activeTab === "list"} onClick={() => setActiveTab("list")} className={"inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-all " + (activeTab === "list" ? "bg-white text-[#1455a0] shadow-sm ring-1 ring-slate-200/70" : "text-slate-500 hover:bg-white/70 hover:text-[#1455a0]")}><FileText className="h-4 w-4" />รายการแบบประเมิน<span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] text-[#1455a0]">{surveys.length}</span></button>
-          <button type="button" role="tab" aria-selected={activeTab === "builder"} onClick={() => setActiveTab("builder")} className={"inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-all " + (activeTab === "builder" ? "bg-white text-[#1455a0] shadow-sm ring-1 ring-slate-200/70" : "text-slate-500 hover:bg-white/70 hover:text-[#1455a0]")}><ClipboardList className="h-4 w-4" />สร้าง แก้ไขและปรับปรุงแบบสอบถาม</button>
+        <div role="tablist" aria-label="ส่วนจัดการแบบประเมิน" className="mb-5 grid w-full grid-cols-1 gap-1 rounded-2xl border border-slate-200 bg-slate-100/80 p-1.5 sm:grid-cols-3">
+          <button type="button" role="tab" aria-selected={activeTab === "list"} onClick={() => setActiveTab("list")} className={"inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 whitespace-normal rounded-xl px-3 py-2 text-center text-sm font-semibold leading-tight transition-all " + (activeTab === "list" ? "bg-white text-[#1455a0] shadow-sm ring-1 ring-slate-200/70" : "text-slate-500 hover:bg-white/70 hover:text-[#1455a0]")}><FileText className="h-4 w-4" />รายการแบบประเมิน<span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] text-[#1455a0]">{surveys.length}</span></button>
+          <button type="button" role="tab" aria-selected={activeTab === "builder"} onClick={() => setActiveTab("builder")} className={"inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 whitespace-normal rounded-xl px-3 py-2 text-center text-sm font-semibold leading-tight transition-all " + (activeTab === "builder" ? "bg-white text-[#1455a0] shadow-sm ring-1 ring-slate-200/70" : "text-slate-500 hover:bg-white/70 hover:text-[#1455a0]")}><ClipboardList className="h-4 w-4" />สร้าง แก้ไขและปรับปรุงแบบสอบถาม</button>
+          <button type="button" role="tab" aria-selected={activeTab === "workflow"} onClick={() => setActiveTab("workflow")} className={"inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 whitespace-normal rounded-xl px-3 py-2 text-center text-sm font-semibold leading-tight transition-all " + (activeTab === "workflow" ? "bg-white text-[#1455a0] shadow-sm ring-1 ring-slate-200/70" : "text-slate-500 hover:bg-white/70 hover:text-[#1455a0]")}><Bot className="h-4 w-4" />สร้างกิจกรรม & AI Survey</button>
         </div>
+        {activeTab === "workflow" && <div className="rounded-2xl border border-slate-200 bg-white p-2 sm:p-4"><ActivitySurveyStudioPage /></div>}
         {activeTab === "list" && <>
           <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-[#1455a0]"><ClipboardList className="h-5 w-5" /></span><div><p className="text-xs font-semibold text-slate-500">แบบประเมินทั้งหมด</p><p className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900">{surveys.length}</p><p className="text-[11px] text-slate-400">{totalQuestions} คำถามในระบบ</p></div></div>
