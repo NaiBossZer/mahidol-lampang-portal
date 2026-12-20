@@ -10,7 +10,9 @@ async function handleGet({ request, env }: PagesContext): Promise<Response> {
   const user = await getSupabaseUser(request, env);
   if (!user) return json({ success: false, data: { authenticated: false } }, 401);
 
-  if (!hasAal2(request)) return json({ success: false, data: { authenticated: true, mfaRequired: true, aal: "aal1" } }, 428);\n\n  const roleValue = user.app_metadata?.role;
+  if (!hasAal2(request)) return json({ success: false, data: { authenticated: true, mfaRequired: true, aal: "aal1" } }, 428);
+
+  const roleValue = user.app_metadata?.role;
   if (!isAdminRole(roleValue)) {
     return json({ success: false, data: { authenticated: true, authorized: false } }, 403);
   }
