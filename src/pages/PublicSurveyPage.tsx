@@ -504,9 +504,9 @@ export function PublicSurveyPage() {
                               <div className="mt-2 flex items-center justify-between text-[8px] text-slate-400">
                                 <span>น้อยที่สุด</span><span>มากที่สุด</span>
                               </div>
-                              <div className="mt-1 flex flex-wrap gap-1.5">
+                              <div className="mt-2 grid w-full max-w-[420px] grid-cols-5 gap-2 sm:gap-3">
                                 {Array.from({ length: Math.max(0, question.scale_max - question.scale_min + 1) }, (_, i) => question.scale_min + i).map((score) => (
-                                  <label key={score} className="cursor-pointer">
+                                  <label key={score} className="block cursor-pointer">
                                     <input
                                       type="radio"
                                       name={question.id}
@@ -515,7 +515,7 @@ export function PublicSurveyPage() {
                                       onChange={() => setAnswer(question, String(score))}
                                       className="peer sr-only"
                                     />
-                                    <span className="grid h-8 w-10 place-items-center rounded-[5px] border border-[#d4dce6] bg-white text-[10px] font-medium text-[#183153] transition peer-checked:border-[#b51f43] peer-checked:bg-[#b51f43] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#b51f43]/20">
+                                    <span className="grid h-12 w-full place-items-center rounded-lg border border-[#d4dce6] bg-white text-base font-semibold text-[#183153] transition hover:border-[#b51f43]/60 peer-checked:border-[#b51f43] peer-checked:bg-[#b51f43] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#b51f43]/20">
                                       {score}
                                     </span>
                                   </label>
