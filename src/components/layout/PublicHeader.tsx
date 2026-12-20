@@ -22,7 +22,7 @@ function isActivePath(pathname: string, to: string) {
 }
 
 const navItemClass =
-  "inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]";
+  "inline-flex min-h-11 items-center justify-center rounded-full px-3 py-2 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]";
 
 export function PublicHeader() {
   const location = useLocation();
@@ -51,11 +51,11 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#D6A84F]/70 bg-[#0F3553] text-white shadow-[0_4px_18px_rgba(15,53,83,0.18)]">
-      <div className="mx-auto flex min-h-[88px] max-w-[1280px] items-center gap-4 px-4 py-3 sm:px-6 xl:gap-6 xl:px-8">
+      <div className="mx-auto flex min-h-[88px] max-w-[1280px] items-center gap-2 px-4 py-3 sm:px-6 xl:gap-3 xl:px-6">
         <Link
           to="/"
           onClick={closeMenus}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]"
+          className="flex min-w-0 flex-none items-center gap-2 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]"
           aria-label={text("งานพันธกิจเพื่อสังคม — กลับหน้าหลัก", "Social Engagement — Home")}
         >
           <div
@@ -84,7 +84,7 @@ export function PublicHeader() {
               height="44"
             />
           </div>
-          <div className="hidden w-[190px] shrink-0 text-left leading-snug sm:block">
+          <div className="hidden w-[160px] shrink-0 text-left leading-snug sm:block">
             <p className="text-xs font-bold leading-5 text-white">งานพันธกิจเพื่อสังคม</p>
             <p className="text-[10px] font-medium leading-4 text-[#F4E8C5]">คณะสิ่งแวดล้อมและทรัพยากรศาสตร์</p>
             <p className="text-[10px] font-medium leading-4 text-[#F4E8C5]">มหาวิทยาลัยมหิดล</p>
@@ -92,7 +92,7 @@ export function PublicHeader() {
         </Link>
 
         <nav
-          className="hidden items-center gap-1.5 xl:flex"
+          className="hidden shrink-0 items-center gap-0.5 xl:flex"
           aria-label={text("เมนูหลัก", "Main navigation")}
         >
           {navItems.slice(0, 2).map((item) => (
@@ -154,7 +154,7 @@ export function PublicHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 xl:flex">
+        <div className="hidden shrink-0 items-center gap-1 xl:flex">
           <button
             type="button"
             onClick={() => setLanguage(isEnglish ? "th" : "en")}
