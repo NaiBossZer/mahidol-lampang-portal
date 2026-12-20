@@ -1,4 +1,4 @@
-import { isAdminRole, type AdminRole } from "../permissions";
+import type { AdminRole } from "../permissions";
 
 /**
  * JWT payload structure for role extraction
