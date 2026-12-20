@@ -790,7 +790,7 @@ export function SurveyManagementPage() {
                             <div key={index} className="flex items-center gap-2">
                               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-500">{index + 1}</span>
                               <input
-                                value={option}
+                                value={String(option ?? "")}
                                 onChange={(event) =>
                                   setDraft((current) => ({
                                     ...current,
@@ -888,7 +888,7 @@ export function SurveyManagementPage() {
                           {(Array.isArray(draft.options) && draft.options.length ? draft.options : ["ตัวเลือก A", "ตัวเลือก B"]).map((option, index) => (
                             <div key={index} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600">
                               <span className={draft.question_type === "multi_choice" ? "h-4 w-4 rounded border border-slate-300" : "h-4 w-4 rounded-full border border-slate-300"} />
-                              {option}
+                              {String(option ?? "")}
                             </div>
                           ))}
                         </div>
