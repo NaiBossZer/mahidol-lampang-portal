@@ -29,6 +29,16 @@ BEGIN
     RAISE EXCEPTION 'AAL2 Central Admin unexpectedly failed the AAL2 gate';
   END IF;
 
+  -- The old role-only claim must no longer grant Central Admin access.
+  PERFORM set_config(
+    'request.jwt.claims',
+    '{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated","app_metadata":{"role":"SUPER_ADMIN"},"aal":"aal2"}',
+    true
+  );
+  IF public.is_central_admin() IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Legacy role claim unexpectedly granted Admin access';
+  END IF;
+
   -- Ordinary authenticated staff remain unaffected by the Central Admin gate.
   PERFORM set_config(
     'request.jwt.claims',
