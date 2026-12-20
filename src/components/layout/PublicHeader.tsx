@@ -171,10 +171,16 @@ export function PublicHeader() {
             <ShoppingCart size={20} aria-hidden="true" />
           </Link>
           <Link
-            to="/login"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#00A878] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)] transition hover:bg-[#00966D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]"
+            to="/account/login"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
             {text("เข้าสู่ระบบ", "Log in")}
+          </Link>
+          <Link
+            to="/register"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#D6A84F] px-4 py-2 text-sm font-semibold text-[#F4E8C5] transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
+          >
+            {text("สมัครสมาชิก", "Sign up")}
           </Link>
         </div>
 
@@ -242,7 +248,14 @@ export function PublicHeader() {
                 {language === "th" ? "TH / EN" : "EN / TH"}
               </button>
               <Link
-                to="/login"
+                to="/register"
+                onClick={closeMenus}
+                className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-white/25 px-3 py-3 text-sm font-semibold text-white"
+              >
+                {text("สมัครสมาชิก", "Sign up")}
+              </Link>
+              <Link
+                to="/account/login"
                 onClick={closeMenus}
                 className="flex min-h-11 flex-[2] items-center justify-center rounded-full bg-[#00A878] px-3 py-3 text-sm font-semibold text-white"
               >
