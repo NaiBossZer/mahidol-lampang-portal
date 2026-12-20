@@ -52,12 +52,11 @@ export function adminIdentity(req: ApiRequest): AdminIdentity | null {
     payload.app_metadata && typeof payload.app_metadata === "object"
       ? (payload.app_metadata as Record<string, unknown>)
       : {};
-  const roleValue = appMeta.role;
-  return isAdminRole(roleValue)
+  return appMeta.is_admin === true
     ? {
         id: payload.sub,
         email: typeof payload.email === "string" ? payload.email : null,
-        role: roleValue,
+        role: "ADMIN",
       }
     : null;
 }
