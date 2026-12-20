@@ -16,7 +16,8 @@ const ActivityRegistrationPage = lazy(() => import("./pages/ActivityRegistration
 const ActivityRegistrationsPage = lazy(() => import("./pages/admin/ActivityRegistrationsPage").then((m) => ({ default: m.ActivityRegistrationsPage })));
 const SiteMapPage = lazy(() => import("./pages/SiteMapPage").then((m) => ({ default: m.SiteMapPage })));
 const FacilitySafetyInspectionPage = lazy(() => import("./pages/FacilitySafetyInspectionPage").then((m) => ({ default: m.FacilitySafetyInspectionPage })));
-const LoginPage = lazy(() => import("./pages/admin/LoginPage").then((m) => ({ default: m.LoginPage })));\nconst MFAVerificationPage = lazy(() => import("./pages/admin/MFAVerificationPage").then((m) => ({ default: m.MFAVerificationPage })));
+const LoginPage = lazy(() => import("./pages/admin/LoginPage").then((m) => ({ default: m.LoginPage })));
+const MFAVerificationPage = lazy(() => import("./pages/admin/MFAVerificationPage").then((m) => ({ default: m.MFAVerificationPage })));
 const AdminPage = lazy(() => import("./pages/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
 const DashboardPage = lazy(() => import("./pages/admin/ExecutiveDashboardPage").then((m) => ({ default: m.ExecutiveDashboardPage })));
 const ActivitiesManagementPage = lazy(() => import("./pages/admin/ActivitiesManagementPage").then((m) => ({ default: m.ActivitiesManagementPage })));
