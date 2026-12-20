@@ -72,9 +72,19 @@ export async function getSupabaseUser(request: Request, env: Record<string, unkn
     app_metadata?: Record<string, unknown>;
     aal?: string;
   };
-  // Translate the canonical boolean flag into the single in-process permission
-  // designation consumed by existing permission checks. No legacy role is stored.
-  if (user.app_metadata?.is_admin === true) {
+
+  // Keep compatibility with existing Admin accounts until the boolean-access
+  // migration has been applied. Only the known legacy Admin designations are
+  // accepted; ordinary staff/user role values never grant Central Admin access.
+  const legacyRole = user.app_metadata?.role;
+  const hasLegacyAdminRole =
+    typeof legacyRole === "string" &&
+    ["SUPER_ADMIN", "CONTENT_ADMIN", "OPERATIONS_ADMIN", "FACILITY_ADMIN"].includes(legacyRole);
+
+  // The canonical authorization source is is_admin. Recognized legacy roles
+  // are translated in memory only, so existing accounts continue working
+  // during the migration window without storing or granting new role values.
+  if (user.app_metadata?.is_admin === true || hasLegacyAdminRole) {
     user.app_metadata = { ...user.app_metadata, role: "ADMIN" };
   } else if (user.app_metadata) {
     const { role: _legacyRole, ...metadata } = user.app_metadata;
