@@ -39,13 +39,13 @@ const PATH_TITLE_MAP: Record<string, { group: string; title: string }> = {
   "/admin/governance": { group: "ผู้ดูแลระบบ", title: "ผู้ใช้งาน & สิทธิ์การเข้าถึง" },
   "/admin/notifications": { group: "ผู้ดูแลระบบ", title: "การแจ้งเตือน" },
 };
-const ROLE_DISPLAY_MAP: Record<string, string> = { SUPER_ADMIN: "Super Admin", CONTENT_ADMIN: "Content Admin", OPERATIONS_ADMIN: "Operations Admin", FACILITY_ADMIN: "Facility Admin" };
+
 function isItemActive(pathname: string, item: NavItem) { const basePath = item.to.split("?")[0]; if (basePath === "/dashboard") return pathname === "/dashboard"; if (basePath === "/admin") return pathname === "/admin"; return pathname === basePath || pathname.startsWith(`${basePath}/`); }
 
 export function AdminAppShell({ children }: { children: ReactNode }) {
   const location = useLocation(); const navigate = useNavigate(); const { role, permissions } = useAdminAuth();
   const [mobileOpen, setMobileOpen] = useState(false); const [sidebarCollapsed, setSidebarCollapsed] = useState(false); const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ "ai-studio": true, activities: true });
-  const hasPermission = (permission: AdminPermission) => role === "SUPER_ADMIN" || permissions.includes(permission);
+  const hasPermission = (permission: AdminPermission) => permissions.includes(permission);
   const visibleOverview = useMemo(() => hasPermission(overviewItem.permission), [role, permissions]);
   const visibleGroups = useMemo(() => navGroups.map((g) => ({ ...g, items: g.items.filter((i) => hasPermission(i.permission)) })).filter((g) => g.items.length > 0), [role, permissions]);
   const visibleFacility = useMemo(() => hasPermission(facilityItem.permission), [role, permissions]);
@@ -53,7 +53,7 @@ export function AdminAppShell({ children }: { children: ReactNode }) {
   const isGroupOpen = (group: NavGroup) => Boolean(openGroups[group.id] ?? group.items.some((i) => isItemActive(location.pathname, i)));
   const toggleGroup = (id: string) => setOpenGroups((current) => ({ ...current, [id]: !(current[id] ?? false) }));
   const currentBreadcrumb = PATH_TITLE_MAP[location.pathname] ?? { group: "ระบบหลังบ้าน", title: "Central Admin" };
-  const roleText = (role && ROLE_DISPLAY_MAP[role]) ?? role ?? "Staff";
+  const roleText = role === "ADMIN" ? "Admin" : "Staff";
   async function logout() { try { await fetch("/api/auth/logout", { method: "POST", headers: { Accept: "application/json" } }); } finally { sessionStorage.removeItem("dashboard_auth"); navigate("/login", { replace: true }); } }
   const contentOffsetClass = location.pathname === "/dashboard" ? (sidebarCollapsed ? "" : "lg:ml-[var(--admin-sidebar-width)]") : "";
   return <div className={cn("admin-app-shell min-h-screen font-sans text-slate-900", location.pathname === "/dashboard" ? "admin-dashboard-shell" : "admin-modern-shell", sidebarCollapsed && "admin-sidebar-collapsed")}>
