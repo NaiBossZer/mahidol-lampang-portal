@@ -146,7 +146,7 @@ export function PublicHeader() {
             <Link
               key={item.to}
               to={item.to}
-              className={`${navItemClass} ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
+              className={`${navItemClass} gap-2 ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
             >
               <item.Icon size={16} strokeWidth={2} aria-hidden="true" />
               <span>{navLabel(item)}</span>
@@ -174,14 +174,14 @@ export function PublicHeader() {
           </Link>
           <Link
             to="/account/login"
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
             <UserRound size={16} aria-hidden="true" />
             {text("เข้าสู่ระบบ", "Log in")}
           </Link>
           <Link
             to="/register"
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#D6A84F] px-4 py-2 text-sm font-semibold text-[#F4E8C5] transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D6A84F] px-4 py-2 text-sm font-semibold text-[#F4E8C5] transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
             <UserPlus size={16} aria-hidden="true" />
             {text("สมัครสมาชิก", "Sign up")}
@@ -241,7 +241,7 @@ export function PublicHeader() {
                 key={item.to}
                 to={item.to}
                 onClick={closeMenus}
-                className={`flex min-h-11 items-center rounded-xl px-3 py-3 text-sm font-semibold ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white" : "text-white hover:bg-white/10"}`}
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white" : "text-white hover:bg-white/10"}`}
               >
                 {navLabel(item)}
               </Link>
@@ -257,7 +257,7 @@ export function PublicHeader() {
               <Link
                 to="/register"
                 onClick={closeMenus}
-                className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-white/25 px-3 py-3 text-sm font-semibold text-white"
+                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/25 px-3 py-3 text-sm font-semibold text-white"
               >
                 <UserPlus size={16} aria-hidden="true" />
                 {text("สมัครสมาชิก", "Sign up")}
@@ -265,7 +265,7 @@ export function PublicHeader() {
               <Link
                 to="/account/login"
                 onClick={closeMenus}
-                className="flex min-h-11 flex-[2] items-center justify-center rounded-full bg-[#00A878] px-3 py-3 text-sm font-semibold text-white"
+                className="flex min-h-11 flex-[2] items-center justify-center gap-2 rounded-full bg-[#00A878] px-3 py-3 text-sm font-semibold text-white"
               >
                 <UserRound size={16} aria-hidden="true" />
                 {text("เข้าสู่ระบบ", "Log in")}
