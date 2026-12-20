@@ -1,4 +1,4 @@
-import { authFetch, getAccessToken, json, jwtClaims, supabaseConfig } from "./_shared";
+import { authFetch, getAccessToken, json, jwtClaims, supabaseConfig } from "../_shared";
 type Ctx = { request: Request; env: Record<string, unknown> };
 export async function onRequestGet({request,env}:Ctx) {
   if (!supabaseConfig(env).configured || !getAccessToken(request)) return json({error:"กรุณาเข้าสู่ระบบก่อน"},401);
