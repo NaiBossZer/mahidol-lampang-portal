@@ -55,6 +55,26 @@ $function$;
 REVOKE ALL ON FUNCTION public.is_central_admin() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.is_central_admin() TO authenticated;
 
+-- Keep the existing operational staff role for non-Admin domains, while the
+-- Central Admin boundary is represented only by the boolean is_admin claim.
+CREATE OR REPLACE FUNCTION public.app_role()
+RETURNS text
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'auth'
+AS $function$
+  SELECT CASE
+    WHEN COALESCE(auth.jwt() -> 'app_metadata' ->> 'is_admin', 'false') = 'true'
+      THEN 'ADMIN'
+    ELSE COALESCE((
+      SELECT sp.role
+      FROM public.staff_profiles sp
+      WHERE sp.user_id = auth.uid() AND sp.active
+    ), 'staff')
+  END;
+$function$;
+
 -- The Admin user list exposes a boolean, not role strings.
 DROP FUNCTION IF EXISTS public.list_central_admin_users();
 CREATE FUNCTION public.list_central_admin_users()
@@ -158,7 +178,7 @@ END;
 $function$;
 
 -- Retire the legacy role mutation RPC. Prevent callers from assigning old role values.
-REVOKE ALL ON FUNCTION public.set_central_admin_role(uuid, text) FROM PUBLIC, anon, authenticated;
+DROP FUNCTION IF EXISTS public.set_central_admin_role(uuid, text);
 
 REVOKE ALL ON FUNCTION public.list_central_admin_users() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.list_central_admin_users() TO authenticated;
