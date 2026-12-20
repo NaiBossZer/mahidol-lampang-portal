@@ -49,7 +49,7 @@ export function useAdminAuth(): AdminAuth {
 export function AdminGuard({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [auth, setAuth] = useState<AdminAuth | null>(null);
-  const [state, setState] = useState<"loading" | "denied">("loading");
+  const [state, setState] = useState<"loading" | "denied" | "mfa">("loading");
 
   useEffect(() => {
     let active = true;
