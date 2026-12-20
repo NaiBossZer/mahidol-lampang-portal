@@ -84,11 +84,10 @@ export function PublicHeader() {
               height="44"
             />
           </div>
-          <div className="hidden min-w-0 text-left leading-tight sm:block">
-            <p className="truncate text-sm font-bold text-white">งานพันธกิจเพื่อสังคม</p>
-            <p className="mt-0.5 max-w-[360px] text-[11px] font-medium leading-4 text-[#F4E8C5]">
-              คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล
-            </p>
+          <div className="hidden w-[190px] shrink-0 text-left leading-snug sm:block">
+            <p className="text-xs font-bold leading-5 text-white">งานพันธกิจเพื่อสังคม</p>
+            <p className="text-[10px] font-medium leading-4 text-[#F4E8C5]">คณะสิ่งแวดล้อมและทรัพยากรศาสตร์</p>
+            <p className="text-[10px] font-medium leading-4 text-[#F4E8C5]">มหาวิทยาลัยมหิดล</p>
           </div>
         </Link>
 
