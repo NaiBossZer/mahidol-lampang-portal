@@ -9,7 +9,6 @@ import {
   isAdminRole,
   hasAdminPermission,
   json,
-  permissionsForRole,
   supabaseConfig,
 } from "../auth/_shared";
 
@@ -475,7 +474,7 @@ export async function onRequest({
 
     if (
       tool.permission &&
-      !permissionsForRole(role).some((permission) => permission === tool.permission)
+      !hasAdminPermission(role, tool.permission)
     ) {
       return json(
         { success: false, error: "Forbidden: reviewer lacks tool permission" },
