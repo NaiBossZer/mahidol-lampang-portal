@@ -716,7 +716,7 @@ export function SurveyManagementPage() {
                   <div className="mt-3 grid gap-3 md:grid-cols-3">
                     <label className="block">
                       <span className="mb-1 block text-xs font-semibold text-slate-600">
-                        Section key
+                        หัวข้อ / ส่วนของแบบประเมิน
                       </span>
                       <input
                         value={String(draft.section_key ?? "general")}
@@ -729,7 +729,7 @@ export function SurveyManagementPage() {
                     </label>
                     <label className="block">
                       <span className="mb-1 block text-xs font-semibold text-slate-600">
-                        Rating scale
+                        ช่วงคะแนน (ต่ำสุด – สูงสุด)
                       </span>
                       <div className="flex gap-2">
                         <input
@@ -743,7 +743,7 @@ export function SurveyManagementPage() {
                             }))
                           }
                           className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-                          aria-label="Rating scale minimum"
+                          aria-label="คะแนนต่ำสุด"
                         />
                         <input
                           type="number"
@@ -756,13 +756,13 @@ export function SurveyManagementPage() {
                             }))
                           }
                           className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-                          aria-label="Rating scale maximum"
+                          aria-label="คะแนนสูงสุด"
                         />
                       </div>
                     </label>
                     <label className="block">
                       <span className="mb-1 block text-xs font-semibold text-slate-600">
-                        Choice options
+                        ตัวเลือกคำตอบ
                       </span>
                       <input
                         value={Array.isArray(draft.options) ? draft.options.join(", ") : ""}
