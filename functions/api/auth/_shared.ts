@@ -65,13 +65,22 @@ export async function getSupabaseUser(request: Request, env: Record<string, unkn
     headers: { apikey: key, Authorization: `Bearer ${accessToken}` },
   });
   if (!response.ok) return null;
-  return (await response.json()) as {
+  const user = (await response.json()) as {
     id: string;
     email?: string;
     user_metadata?: Record<string, unknown>;
     app_metadata?: Record<string, unknown>;
     aal?: string;
   };
+  // Translate the canonical boolean flag into the single in-process permission
+  // designation consumed by existing permission checks. No legacy role is stored.
+  if (user.app_metadata?.is_admin === true) {
+    user.app_metadata = { ...user.app_metadata, role: "ADMIN" };
+  } else if (user.app_metadata) {
+    const { role: _legacyRole, ...metadata } = user.app_metadata;
+    user.app_metadata = metadata;
+  }
+  return user;
 }
 
 export function getAccessToken(request: Request): string | null {
