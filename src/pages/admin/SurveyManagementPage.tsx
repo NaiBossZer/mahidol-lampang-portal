@@ -821,6 +821,46 @@ export function SurveyManagementPage() {
                     />
                     คำถามบังคับ
                   </label>
+
+                  <div className="mt-5 rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/80 to-white p-4 sm:p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-bold text-slate-800">ตัวอย่างหน้าตาแบบประเมิน</p>
+                        <p className="mt-1 text-xs text-slate-500">ตัวอย่างที่ผู้ตอบจะเห็น โดยอัปเดตตามข้อมูลที่กำลังแก้ไข</p>
+                      </div>
+                      <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-blue-700 ring-1 ring-blue-100">Preview</span>
+                    </div>
+                    <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                      <p className="text-sm font-semibold leading-6 text-slate-900">
+                        {String(draft.question_text ?? "").trim() || "ข้อความคำถามจะแสดงที่นี่"}
+                        {draft.required !== false && <span className="ml-1 text-red-500">*</span>}
+                      </p>
+                      {draft.question_type === "rating" ? (
+                        <div className="mt-4">
+                          <div className="grid grid-cols-5 gap-2">
+                            {Array.from({ length: Math.min(10, Math.max(0, Number(draft.scale_max ?? 5) - Number(draft.scale_min ?? 1) + 1)) }, (_, index) => Number(draft.scale_min ?? 1) + index).map((score) => (
+                              <div key={score} className="flex h-11 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-600">{score}</div>
+                            ))}
+                          </div>
+                          <div className="mt-2 flex justify-between text-[11px] text-slate-400">
+                            <span>น้อยที่สุด</span><span>มากที่สุด</span>
+                          </div>
+                        </div>
+                      ) : draft.question_type === "text" ? (
+                        <div className="mt-3 h-20 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-400">พิมพ์คำตอบของคุณ...</div>
+                      ) : (
+                        <div className="mt-3 space-y-2">
+                          {(Array.isArray(draft.options) && draft.options.length ? draft.options : ["ตัวเลือก A", "ตัวเลือก B"]).map((option, index) => (
+                            <div key={index} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600">
+                              <span className={draft.question_type === "multi_choice" ? "h-4 w-4 rounded border border-slate-300" : "h-4 w-4 rounded-full border border-slate-300"} />
+                              {option}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <p className="mt-3 text-[11px] leading-5 text-slate-500">หมายเหตุ: เป็นตัวอย่างการแสดงผลเท่านั้น ยังไม่มีการบันทึกหรือส่งคำตอบ</p>
+                  </div>
                 </div>
 
                 <div className="order-1 min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm xl:order-1">
