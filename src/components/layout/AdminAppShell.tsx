@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Activity, BarChart3, Bell, Bot, ChevronDown, ClipboardList, ExternalLink, FileText, FolderOpen, LogOut, Menu, Search, ShieldCheck, Sparkles, Users, X, Zap } from "lucide-react";
+import { Activity, BarChart3, Bell, Bot, ChevronDown, ExternalLink, FileText, FolderOpen, LogOut, Menu, Search, ShieldCheck, Sparkles, Users, X, Zap } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAdminAuth } from "../AdminGuard";
@@ -15,8 +15,6 @@ const navGroups: readonly NavGroup[] = [
     { to: "/admin/activities", label: "รายการกิจกรรมโครงการ", icon: Activity, permission: "activities.read" },
     { to: "/admin/activity-registrations", label: "ลงทะเบียนผู้เข้าร่วม", icon: Users, permission: "activities.read" },
     { to: "/admin/surveys", label: "รายการแบบประเมิน", icon: FileText, permission: "survey.read" },
-    { to: "/admin/surveys?tab=builder", label: "สร้าง แก้ไขและปรับปรุงแบบสอบถาม", icon: ClipboardList, permission: "survey.read" },
-    { to: "/admin/surveys?tab=workflow", label: "สร้างกิจกรรม & AI Survey", icon: Bot, permission: "survey.read" },
   ] },
 
 ];
