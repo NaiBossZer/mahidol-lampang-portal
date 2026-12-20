@@ -21,7 +21,7 @@ type UserRow = {
   full_name: string;
   position?: string;
   department?: string;
-  central_role?: string | null;
+  is_admin?: boolean;
   active: boolean;
 };
 
@@ -219,7 +219,7 @@ export function GovernancePage() {
     try {
       await getJson("/api/admin/users", {
         method: "PATCH",
-        body: JSON.stringify({ userId, role: "SUPER_ADMIN" }),
+        body: JSON.stringify({ userId, isAdmin: true }),
       });
       toast.success("กำหนดบัญชีผู้ดูแลแล้ว");
       setPendingAdminChange(null);
@@ -250,7 +250,7 @@ export function GovernancePage() {
       const matchesSearch = !query || [user.full_name, user.position, user.department, user.user_id]
         .filter(Boolean)
         .some((value) => String(value).toLocaleLowerCase().includes(query));
-      const matchesAccess = adminFilter === "ALL" || (adminFilter === "ADMIN" ? Boolean(user.central_role) : !user.central_role);
+      const matchesAccess = adminFilter === "ALL" || (adminFilter === "ADMIN" ? Boolean(user.is_admin) : !user.central_role);
       return matchesSearch && matchesAccess;
     });
   }, [users, userSearch, adminFilter]);
@@ -416,7 +416,7 @@ export function GovernancePage() {
               </div>
               <div className="space-y-4 p-5">
                 <div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-slate-50 p-3"><p className="text-[9px] font-bold text-slate-400">USER ID</p><p className="mt-1 break-all text-[11px] font-semibold text-slate-700">{selectedUser.user_id}</p></div><div className="rounded-xl bg-slate-50 p-3"><p className="text-[9px] font-bold text-slate-400">STATUS</p><p className="mt-1 text-[11px] font-semibold text-emerald-700">{selectedUser.active ? "พร้อมใช้งาน" : "ปิดใช้งาน"}</p></div></div>
-                <div className="rounded-xl border border-violet-100 bg-violet-50/50 p-4"><p className="text-[9px] font-black text-violet-600">สิทธิ์ส่วนกลาง</p><p className="mt-1 text-sm font-bold text-[#002d62]">{selectedUser.central_role ? "Admin · เข้าถึงทุกเมนู" : "บัญชีทั่วไป · ไม่มีสิทธิ์ Admin"}</p></div>
+                <div className="rounded-xl border border-violet-100 bg-violet-50/50 p-4"><p className="text-[9px] font-black text-violet-600">สิทธิ์ส่วนกลาง</p><p className="mt-1 text-sm font-bold text-[#002d62]">{selectedUser.is_admin ? "Admin · เข้าถึงทุกเมนู" : "บัญชีทั่วไป · ไม่มีสิทธิ์ Admin"}</p></div>
               </div>
             </div>
           </div>
