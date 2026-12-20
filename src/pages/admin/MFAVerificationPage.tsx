@@ -6,7 +6,7 @@ type Status={aal:string;verifiedFactors:Factor[];pendingFactors:Factor[];enrollm
 export function MFAVerificationPage(){
  const navigate=useNavigate();const [params]=useSearchParams();
  const target=params.get("redirect");
- const redirect=target?.startsWith("/admin")||target==="/dashboard"?target:"/dashboard";
+ const redirect=target?.startsWith("/admin")||target==="/dashboard"||target==="/"?target:"/dashboard";
  const [factorId,setFactorId]=useState("");const [qr,setQr]=useState("");const [secret,setSecret]=useState("");
  const [code,setCode]=useState("");const [error,setError]=useState("");const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);
  useEffect(()=>{let alive=true;(async()=>{
@@ -27,7 +27,10 @@ export function MFAVerificationPage(){
  })();return()=>{alive=false;};},[navigate,redirect]);
  const submit=async(e:React.FormEvent)=>{e.preventDefault();setBusy(true);setError("");
   try{const r=await fetch("/api/auth/mfa/verify",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",cache:"no-store",body:JSON.stringify({factorId,code})});const b=await r.json();
-   if(!r.ok)throw new Error(b.error??"รหัสไม่ถูกต้อง");navigate(redirect,{replace:true});
+   if(!r.ok)throw new Error(b.error??"รหัสไม่ถูกต้อง");
+   const session=await fetch("/api/auth/me",{credentials:"include",cache:"no-store"});
+   if(session.status===403){navigate("/",{replace:true});return;}
+   navigate(redirect,{replace:true});
   }catch(e){setError(e instanceof Error?e.message:"ยืนยันตัวตนไม่สำเร็จ");}finally{setBusy(false);}
  };
  return <div className="min-h-dvh bg-surface-warm px-4 py-8 flex items-center justify-center"><main className="w-full max-w-md rounded-2xl border border-panel-line bg-white p-6 shadow-xl">
