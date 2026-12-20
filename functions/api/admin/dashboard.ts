@@ -18,6 +18,17 @@ type DashboardActivityRow = {
   outcomes?: string | null;
   featured_image?: string | null;
 };
+class DashboardQueryError extends Error {
+  constructor(
+    readonly table: string,
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "DashboardQueryError";
+  }
+}
+
 type DashboardMediaRow = {
   activity_id: string;
   public_url?: string | null;
@@ -39,9 +50,19 @@ async function supabaseUserRest<T>(
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
-    throw new Error(`Supabase REST ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ""}`);
+    // Keep the upstream response in server logs only; it may contain schema details.
+    throw new DashboardQueryError(
+      table,
+      response.status,
+      `Supabase REST request failed for ${table} (HTTP ${response.status})${detail ? `: ${detail.slice(0, 300)}` : ""}`,
+    );
   }
-  return (await response.json()) as T;
+  try {
+    return (await response.json()) as T;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Invalid JSON response";
+    throw new DashboardQueryError(table, response.status, `Invalid JSON from Supabase table ${table}: ${message}`);
+  }
 }
 
 function cookieValue(request: Request, name: string) {
