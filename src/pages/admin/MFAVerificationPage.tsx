@@ -7,14 +7,13 @@ export function MFAVerificationPage(){
  const navigate=useNavigate();const [params]=useSearchParams();
  const target=params.get("redirect");
  const redirect=target?.startsWith("/admin")||target==="/dashboard"?target:"/dashboard";
- const [status,setStatus]=useState<Status|null>(null);
  const [factorId,setFactorId]=useState("");const [qr,setQr]=useState("");const [secret,setSecret]=useState("");
  const [code,setCode]=useState("");const [error,setError]=useState("");const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);
  useEffect(()=>{let alive=true;(async()=>{
   try{
    const r=await fetch("/api/auth/mfa/status",{credentials:"include",cache:"no-store"});const b=await r.json();
    if(!r.ok)throw new Error(b.error??"กรุณาเข้าสู่ระบบใหม่");
-   if(!alive)return;const data=b.data as Status;setStatus(data);
+   if(!alive)return;const data=b.data as Status;
    if(data.aal==="aal2"){navigate(redirect,{replace:true});return;}
    if(data.verifiedFactors.length){setFactorId(data.verifiedFactors[0].id);}
    else if(data.pendingFactors.length){throw new Error("บัญชีนี้มี Authenticator ที่รอยืนยันอยู่แล้ว ระบบจะไม่สร้าง Factor ซ้ำ กรุณาติดต่อผู้ดูแลระบบเพื่อดำเนินการตรวจสอบอย่างปลอดภัย");}
