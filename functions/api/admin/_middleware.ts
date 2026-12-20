@@ -48,9 +48,29 @@ export async function onRequest({ request, env }: Context, next: () => Promise<R
   try {
     return await next();
   } catch (error) {
-    console.error("Admin API downstream handler failure", safeError(error));
+    const detail = safeError(error);
+    // Return a small, redacted diagnostic because Preview logs may be unavailable.
+    // Never expose request headers, cookies, tokens, or stack traces.
+    const diagnosticMessage = detail.message
+      .replace(/https?:\\/\\/[^\\s"'<>]+/gi, "[redacted-url]")
+      .replace(/Bearer\\s+[^\\s"'<>]+/gi, "Bearer [redacted]")
+      .replace(/eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+/g, "[redacted-token]")
+      .slice(0, 240);
+    console.error("Admin API downstream handler failure", {
+      name: detail.name,
+      message: diagnosticMessage,
+    });
     return json(
-      { success: false, error: "เกิดข้อผิดพลาดภายใน API หลังผ่านการตรวจสอบสิทธิ์แล้ว", code: "ADMIN_HANDLER_FAILED" },
+      {
+        success: false,
+        error: "เกิดข้อผิดพลาดภายใน API หลังผ่านการตรวจสอบสิทธิ์แล้ว",
+        code: "ADMIN_HANDLER_FAILED",
+        diagnostic: {
+          stage: "middleware_next",
+          errorType: detail.name,
+          message: diagnosticMessage,
+        },
+      },
       500,
     );
   }
