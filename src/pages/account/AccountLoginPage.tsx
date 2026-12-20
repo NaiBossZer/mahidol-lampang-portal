@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowRight, ShieldCheck, UserPlus } from "lucide-react";
 
 export function AccountLoginPage() {
   const navigate = useNavigate();
@@ -62,14 +63,42 @@ export function AccountLoginPage() {
             <input id="account-password" type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-xl border border-input px-4 py-3 text-sm outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15" />
           </div>
           {error && <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm leading-5 text-red-700">{error}</p>}
-          <button type="submit" disabled={loading} className="w-full rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white disabled:opacity-60">{loading ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}</button>
+          <button type="submit" disabled={loading} className="w-full rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0F3553] disabled:cursor-not-allowed disabled:opacity-60">{loading ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}</button>
         </form>
 
-        <div className="mt-5 border-t border-surface-subtle pt-4 text-center text-sm">
-          <p className="text-muted-ink">ยังไม่มีบัญชี? <Link to="/register" className="font-bold text-brand-blue hover:underline">สมัครสมาชิก</Link></p>
-          <p className="mt-3 text-xs text-muted-ink">สำหรับผู้ดูแลระบบ <Link to="/login" className="font-semibold text-brand-blue hover:underline">เข้าสู่ระบบ Admin</Link></p>
-          <Link to="/" className="mt-3 inline-flex min-h-10 items-center font-semibold text-muted-ink hover:text-brand-blue">← กลับสู่หน้าหลัก</Link>
-        </div>
+        <section aria-label="ทางเลือกการเข้าใช้งาน" className="mt-6 space-y-3 border-t border-surface-subtle pt-5">
+          <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
+            <div className="flex items-start gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-brand-blue shadow-sm">
+                <UserPlus className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-bold text-brand-navy">ยังไม่มีบัญชีผู้ใช้งาน?</h2>
+                <p className="mt-1 text-xs leading-5 text-muted-ink">สร้างบัญชีเพื่อสมัครเข้าร่วมกิจกรรมและติดตามข้อมูลของคุณ</p>
+                <Link to="/register" className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-bold text-white transition hover:brightness-95">
+                  สมัครสมาชิก <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <Link to="/login" className="group flex min-h-14 items-center gap-3 rounded-xl border border-surface-subtle px-4 py-3 transition hover:border-slate-300 hover:bg-slate-50">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-ink">สำหรับผู้ดูแลระบบ</span>
+              <span className="mt-0.5 block text-xs text-muted-ink">เข้าสู่ระบบ Admin</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-blue" aria-hidden="true" />
+          </Link>
+
+          <div className="pt-1 text-center">
+            <Link to="/" className="inline-flex min-h-10 items-center gap-2 px-3 text-sm font-semibold text-muted-ink transition hover:text-brand-blue">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> กลับสู่หน้าหลัก
+            </Link>
+          </div>
+        </section>
       </main>
     </div>
   );
