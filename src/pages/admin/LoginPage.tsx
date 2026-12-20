@@ -43,7 +43,7 @@ export function LoginPage() {
         data?: { authorized?: boolean; role?: string };
       };
 
-      if (!sessionResponse.ok || !sessionBody.data?.authorized || !sessionBody.data.role) {
+      if (sessionResponse.status === 428) {\n        navigate(`/mfa?redirect=${encodeURIComponent(redirect)}`, { replace: true });\n        return;\n      }\n\n      if (!sessionResponse.ok || !sessionBody.data?.authorized || !sessionBody.data.role) {
         setError(
           sessionResponse.status === 403
             ? "บัญชีเข้าสู่ระบบได้ แต่ยังไม่ได้รับสิทธิ์ Central Admin"
