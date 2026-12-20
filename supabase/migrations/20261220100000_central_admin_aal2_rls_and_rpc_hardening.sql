@@ -28,52 +28,25 @@ GRANT EXECUTE ON FUNCTION private.central_admin_aal2_gate() TO authenticated;
 -- requirement while preserving existing row ownership and public submission rules.
 DO $migration$
 DECLARE
-  target_table text;
-  portal_admin_tables text[] := ARRAY[
-    'activities',
-    'activity_learning_centers',
-    'activity_media',
-    'activity_occurrences',
-    'activity_organizers',
-    'activity_outcomes',
-    'activity_photos',
-    'activity_registration_settings',
-    'activity_registrations',
-    'admin_notifications',
-    'ai_agents',
-    'ai_approvals',
-    'ai_executions',
-    'ai_tools',
-    'audit_logs',
-    'footer_settings',
-    'home_sections',
-    'learning_centers',
-    'lifecycle_events',
-    'navigation_items',
-    'occurrence_surveys',
-    'organizations',
-    'partners',
-    'portal_media_assets',
-    'report_definitions',
-    'services',
-    'staff_profiles',
-    'survey_answers',
-    'survey_questions',
-    'survey_responses',
-    'survey_test_responses'
-  ];
+  target_table record;
 BEGIN
-  FOREACH target_table IN ARRAY portal_admin_tables LOOP
-    IF to_regclass(format('public.%I', target_table)) IS NOT NULL THEN
-      EXECUTE format(
-        'DROP POLICY IF EXISTS central_admin_aal2_required ON public.%I',
-        target_table
-      );
-      EXECUTE format(
-        'CREATE POLICY central_admin_aal2_required ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.central_admin_aal2_gate()) WITH CHECK (private.central_admin_aal2_gate())',
-        target_table
-      );
-    END IF;
+  -- Apply the gate to every current public table. The predicate is true for
+  -- non-Central-Admin sessions, preserving their existing RLS behavior.
+  FOR target_table IN
+    SELECT c.relname
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND c.relkind IN ('r', 'p')
+  LOOP
+    EXECUTE format(
+      'DROP POLICY IF EXISTS central_admin_aal2_required ON public.%I',
+      target_table.relname
+    );
+    EXECUTE format(
+      'CREATE POLICY central_admin_aal2_required ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING (private.central_admin_aal2_gate()) WITH CHECK (private.central_admin_aal2_gate())',
+      target_table.relname
+    );
   END LOOP;
 END;
 $migration$;
@@ -86,14 +59,8 @@ CREATE POLICY central_admin_aal2_required
   AS RESTRICTIVE
   FOR ALL
   TO authenticated
-  USING (
-    bucket_id NOT IN ('activity-images', 'activity-media', 'portal-media', 'cctv-snapshots', 'electricity-source-docs')
-    OR private.central_admin_aal2_gate()
-  )
-  WITH CHECK (
-    bucket_id NOT IN ('activity-images', 'activity-media', 'portal-media', 'cctv-snapshots', 'electricity-source-docs')
-    OR private.central_admin_aal2_gate()
-  );
+  USING (private.central_admin_aal2_gate())
+  WITH CHECK (private.central_admin_aal2_gate());
 
 -- High-impact Central Admin SECURITY DEFINER RPCs must independently enforce
 -- AAL2 because SECURITY DEFINER code bypasses table RLS.
