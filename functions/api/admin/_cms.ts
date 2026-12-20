@@ -3,7 +3,7 @@ import {
   getSupabaseUser,
   isAdminRole,
   json,
-  permissionsForRole,
+  hasAdminPermission,
   supabaseConfig,
   type AdminRole,
 } from "../auth/_shared";
@@ -16,7 +16,7 @@ export async function authorize(request: Request, env: Env, permission: string) 
   const token = getCookie(request, "sb_access_token");
   if (!user || !isAdminRole(role) || !token)
     return { error: json({ success: false, error: "Unauthorized" }, 401) } as const;
-  if (!permissionsForRole(role as AdminRole).includes(permission as never))
+  if (!hasAdminPermission(role as AdminRole, permission))
     return { error: json({ success: false, error: "Forbidden" }, 403) } as const;
   return { user, role: role as AdminRole, token } as const;
 }
