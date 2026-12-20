@@ -49,12 +49,13 @@ export function useAdminAuth(): AdminAuth {
 export function AdminGuard({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [auth, setAuth] = useState<AdminAuth | null>(null);
-  const [state, setState] = useState<"loading" | "denied">("loading");
+  const [state, setState] = useState<"loading" | "denied" | "mfa">("loading");
 
   useEffect(() => {
     let active = true;
     fetchSession().then(({ response, body }) => {
         if (!active) return;
+        if (response.status === 428) { setState("mfa"); return; }
         const user = body.data?.user;
         if (response.ok && body.data?.authorized && body.data.role && user?.id) {
           setAuth({
@@ -79,6 +80,8 @@ export function AdminGuard({ children }: { children: ReactNode }) {
         กำลังตรวจสอบสิทธิ์...
       </div>
     );
+  if (state === "mfa")
+    return <Navigate to={`/mfa?redirect=${encodeURIComponent(location.pathname)}`} replace />;
   if (!auth)
     return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
   return <AdminAuthContext.Provider value={auth}>{children}</AdminAuthContext.Provider>;

@@ -64,7 +64,14 @@ export async function getUser(req: ApiRequest): Promise<SupabaseUser | null> {
     headers: { apikey: anonKey(), Authorization: `Bearer ${token}` },
   });
   if (!response.ok) return null;
-  return (await response.json()) as SupabaseUser;
+  const user = (await response.json()) as SupabaseUser;
+  if (user.app_metadata?.is_admin === true) {
+    user.app_metadata = { ...user.app_metadata, role: "ADMIN" };
+  } else if (user.app_metadata) {
+    const { role: _legacyRole, ...metadata } = user.app_metadata;
+    user.app_metadata = metadata;
+  }
+  return user;
 }
 
 export function setAuthCookies(

@@ -1,9 +1,4 @@
-export const ADMIN_ROLES = [
-  "SUPER_ADMIN",
-  "CONTENT_ADMIN",
-  "OPERATIONS_ADMIN",
-  "FACILITY_ADMIN",
-] as const;
+export const ADMIN_ROLES = ["ADMIN"] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 export const ADMIN_PERMISSIONS = [
   "overview.read",
@@ -138,97 +133,27 @@ export function permissionDefinition(permission: AdminPermission): PermissionDef
   return PERMISSION_CATALOG.find((item) => item.key === permission)!;
 }
 
-const CONTENT: readonly AdminPermission[] = [
-  "overview.read",
-  "cms.read",
-  "cms.create",
-  "cms.update",
-  "cms.publish",
-  "cms.archive",
-  "projects.read",
-  "projects.create",
-  "projects.update",
-  "projects.publish",
-  "projects.archive",
-  "partners.read",
-  "partners.create",
-  "partners.update",
-  "partners.archive",
-  "services.read",
-  "services.create",
-  "services.update",
-  "services.publish",
-  "services.archive",
-  "navigation.read",
-  "navigation.create",
-  "navigation.update",
-  "navigation.archive",
-  "footer.read",
-  "footer.update",
-  "survey.read",
-  "survey.create",
-  "survey.update",
-  "survey.archive",
-  "survey.audit.read",
-  "ai.command.read",
-  "ai.command.queue.read",
-  "ai.command.execution.read",
-  "ai.command.approval.read",
-];
-const OPERATIONS: readonly AdminPermission[] = [
-  "overview.read",
-  "activities.read",
-  "activities.create",
-  "activities.update",
-  "activities.publish",
-  "activities.archive",
-  "learning_centers.read",
-  "learning_centers.create",
-  "learning_centers.update",
-  "learning_centers.publish",
-  "learning_centers.archive",
-  "store.read",
-  "store.manage",
-  "survey.read",
-  "survey.create",
-  "survey.update",
-  "survey.archive",
-  "survey.audit.read",
-  "ai.command.read",
-  "ai.command.queue.read",
-  "ai.command.execution.read",
-  "ai.command.approval.read",
-];
-const FACILITY: readonly AdminPermission[] = [
-  "overview.read",
-  "facility.read",
-  "facility.manage",
-  "survey.read",
-  "survey.audit.read",
-  "ai.command.read",
-  "ai.command.queue.read",
-  "ai.command.execution.read",
-  "ai.command.approval.read",
-];
+/** One central Admin designation; no functional role hierarchy. */
 const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
-  SUPER_ADMIN: ADMIN_PERMISSIONS,
-  CONTENT_ADMIN: CONTENT,
-  OPERATIONS_ADMIN: OPERATIONS,
-  FACILITY_ADMIN: FACILITY,
+  ADMIN: ADMIN_PERMISSIONS,
 };
 
 export function isAdminRole(value: unknown): value is AdminRole {
-  return typeof value === "string" && (ADMIN_ROLES as readonly string[]).includes(value);
+  return value === "ADMIN";
 }
+
+/**
+ * The portal has exactly two account classes: Admin and User.
+ * Every Admin has full access; the permission argument is retained only for
+ * backwards-compatible callers and does not create per-feature restrictions.
+ */
 export function hasAdminPermission(
   role: AdminRole | null | undefined,
-  permission: string,
+  _permission: string,
 ): boolean {
-  return (
-    role === "SUPER_ADMIN" ||
-    Boolean(role && ROLE_PERMISSIONS[role].includes(permission as AdminPermission))
-  );
+  return role === "ADMIN";
 }
+
 export function permissionsForRole(role: AdminRole | null | undefined): AdminPermission[] {
-  return role ? [...ROLE_PERMISSIONS[role]] : [];
+  return role === "ADMIN" ? [...ROLE_PERMISSIONS.ADMIN] : [];
 }

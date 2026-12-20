@@ -1,4 +1,4 @@
-import { isAdminRole, type AdminRole } from "../permissions";
+import type { AdminRole } from "../permissions";
 
 /**
  * JWT payload structure for role extraction
@@ -9,13 +9,13 @@ export interface JwtPayload {
   exp?: number;
   role?: unknown;
   app_metadata?: {
-    role?: unknown;
+    is_admin?: unknown;
   };
 }
 
 /**
  * Extract role from JWT payload
- * Reads only app_metadata.role. The JWT top-level `role` claim is not an application RBAC role.
+ * Reads only app_metadata.is_admin. The JWT top-level `role` claim is not an application RBAC flag.
  * @param payload - JWT payload
  * @returns AdminRole if valid, null otherwise
  */
@@ -24,8 +24,7 @@ export function extractRole(payload: JwtPayload): AdminRole | null {
     payload.app_metadata && typeof payload.app_metadata === "object"
       ? (payload.app_metadata as Record<string, unknown>)
       : {};
-  const roleValue = appMeta.role;
-  return isAdminRole(roleValue) ? roleValue : null;
+  return appMeta.is_admin === true ? "ADMIN" : null;
 }
 
 /**

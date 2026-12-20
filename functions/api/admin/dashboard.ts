@@ -18,6 +18,17 @@ type DashboardActivityRow = {
   outcomes?: string | null;
   featured_image?: string | null;
 };
+class DashboardQueryError extends Error {
+  constructor(
+    readonly table: string,
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "DashboardQueryError";
+  }
+}
+
 type DashboardMediaRow = {
   activity_id: string;
   public_url?: string | null;
@@ -39,9 +50,19 @@ async function supabaseUserRest<T>(
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
-    throw new Error(`Supabase REST ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ""}`);
+    // Keep the upstream response in server logs only; it may contain schema details.
+    throw new DashboardQueryError(
+      table,
+      response.status,
+      `Supabase REST request failed for ${table} (HTTP ${response.status})${detail ? `: ${detail.slice(0, 300)}` : ""}`,
+    );
   }
-  return (await response.json()) as T;
+  try {
+    return (await response.json()) as T;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Invalid JSON response";
+    throw new DashboardQueryError(table, response.status, `Invalid JSON from Supabase table ${table}: ${message}`);
+  }
 }
 
 function cookieValue(request: Request, name: string) {
@@ -79,7 +100,7 @@ function toDashboardActivity(row: DashboardActivityRow, featuredImage: string) {
   };
 }
 
-export async function onRequestGet({ request, env }: { request: Request; env: Env }) {
+async function onRequestGetInner({ request, env }: { request: Request; env: Env }) {
   const user = await getSupabaseUser(request, env);
   const role = user?.app_metadata?.role;
   if (!user || !isAdminRole(role)) return json({ success: false, error: "Forbidden" }, 403);
@@ -88,6 +109,18 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
   if (!accessToken) return json({ success: false, error: "Unauthorized" }, 401);
 
   try {
+    const config = supabaseConfig(env);
+    if (!config.configured) {
+      console.error("GET /api/admin/dashboard: Supabase environment is not configured", {
+        hasSupabaseUrl: Boolean(config.url),
+        hasSupabaseKey: Boolean(config.key),
+      });
+      return json(
+        { success: false, error: "Supabase is not configured for this Preview deployment", code: "DASHBOARD_SUPABASE_NOT_CONFIGURED" },
+        503,
+      );
+    }
+
     const [
       activities,
       occurrences,
@@ -173,7 +206,44 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
       },
     });
   } catch (error) {
-    console.error("GET /api/admin/dashboard", error);
+    if (error instanceof DashboardQueryError) {
+      console.error("GET /api/admin/dashboard query failure", {
+        table: error.table,
+        status: error.status,
+        message: error.message.slice(0, 500),
+      });
+      return json(
+        {
+          success: false,
+          error: "ไม่สามารถอ่านข้อมูล Dashboard จากฐานข้อมูลได้",
+          code: "DASHBOARD_QUERY_FAILED",
+          details: { table: error.table, upstreamStatus: error.status },
+        },
+        502,
+      );
+    }
+
+    const detail = error instanceof Error
+      ? { name: error.name, message: error.message.slice(0, 500) }
+      : { name: "UnknownError", message: "Unexpected dashboard data failure" };
+    console.error("GET /api/admin/dashboard data failure", detail);
+    return json(
+      { success: false, error: "ไม่สามารถโหลดข้อมูล Dashboard ได้", code: "DASHBOARD_DATA_FAILED" },
+      500,
+    );
+  }
+}
+
+export async function onRequestGet({ request, env }: { request: Request; env: Env }) {
+  try {
+    return await onRequestGetInner({ request, env });
+  } catch (error) {
+    // Authentication, cookie parsing, and network failures must not escape the Pages Worker.
+    const safeError =
+      error instanceof Error
+        ? { name: error.name, message: error.message.slice(0, 500) }
+        : { name: "UnknownError", message: "Unexpected dashboard handler failure" };
+    console.error("GET /api/admin/dashboard unhandled handler error", safeError);
     return json({ success: false, error: "ไม่สามารถโหลดข้อมูล Dashboard ได้" }, 500);
   }
 }

@@ -43,6 +43,16 @@ export function LoginPage() {
         data?: { authorized?: boolean; role?: string };
       };
 
+      if (sessionResponse.status === 428) {
+        navigate(`/mfa?redirect=${encodeURIComponent(redirect)}`, { replace: true });
+        return;
+      }
+
+      if (sessionResponse.status === 403) {
+        navigate("/", { replace: true });
+        return;
+      }
+
       if (!sessionResponse.ok || !sessionBody.data?.authorized || !sessionBody.data.role) {
         setError(
           sessionResponse.status === 403

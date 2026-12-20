@@ -3,7 +3,7 @@
  * Server-side pipeline: natural language -> Gemini -> governed tool -> execution/approval.
  */
 
-import { getCookie, getSupabaseUser, isAdminRole, json, permissionsForRole, supabaseConfig, hasAdminPermission } from "../auth/_shared";
+import { getCookie, getSupabaseUser, isAdminRole, json, supabaseConfig, hasAdminPermission } from "../auth/_shared";
 
 type Env = Record<string, unknown>;
 type RiskLevel = "low" | "medium" | "high" | "critical";
@@ -261,7 +261,7 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
     const confidence = parseNumber(parsed.confidence, 0, 0, 1);
 
     if (!matchedTool || confidence < 0.5) return json({ success: false, error: "AI could not confidently map the request to a governed tool", data: { intent: parsed, matchedTool: null, confidence } }, 422);
-    if (matchedTool.permission && !permissionsForRole(role).some((permission) => permission === matchedTool.permission)) return json({ success: false, error: "Forbidden: tool permission denied for current role" }, 403);
+    if (matchedTool.permission && !hasAdminPermission(role, matchedTool.permission)) return json({ success: false, error: "Forbidden: tool permission denied for current role" }, 403);
 
     const missingParameters = getMissingRequiredParameters(matchedTool, parameters);
     if (missingParameters.length) {

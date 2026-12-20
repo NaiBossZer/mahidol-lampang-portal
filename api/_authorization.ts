@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { ApiRequest, ApiResponse } from "./_http";
 import { json } from "./_http";
-import { hasAdminPermission, isAdminRole, type AdminRole } from "../src/auth/permissions";
+import { hasAdminPermission, type AdminRole } from "../src/auth/permissions";
 import { createDefaultAuthorization, type AdminIdentity } from "../src/auth/authorization";
 
 /**
@@ -52,12 +52,11 @@ export function adminIdentity(req: ApiRequest): AdminIdentity | null {
     payload.app_metadata && typeof payload.app_metadata === "object"
       ? (payload.app_metadata as Record<string, unknown>)
       : {};
-  const roleValue = appMeta.role;
-  return isAdminRole(roleValue)
+  return appMeta.is_admin === true
     ? {
         id: payload.sub,
         email: typeof payload.email === "string" ? payload.email : null,
-        role: roleValue,
+        role: "ADMIN",
       }
     : null;
 }

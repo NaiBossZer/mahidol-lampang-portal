@@ -3,7 +3,7 @@ import {
   getSupabaseUser,
   isAdminRole,
   json,
-  permissionsForRole,
+  hasAdminPermission,
   supabaseConfig,
   type AdminRole,
 } from "../auth/_shared";
@@ -53,7 +53,7 @@ function isUuid(value: string) {
 }
 
 function canPermission(role: AdminRole, permission: string) {
-  return permissionsForRole(role).includes(permission as never);
+  return hasAdminPermission(role, permission);
 }
 function canWrite(role: AdminRole, entityType: string, creating: boolean) {
   const base = MEDIA_CONTRACTS[entityType];

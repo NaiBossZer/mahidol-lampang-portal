@@ -1,14 +1,24 @@
-import { getSupabaseUser, isAdminRole, json, permissionsForRole, supabaseConfig } from "./_shared";
+import { getSupabaseUser, hasAal2, isAdminRole, json, permissionsForRole, supabaseConfig } from "./_shared";
 
 type PagesContext = { request: Request; env: Record<string, unknown> };
 
 async function handleGet({ request, env }: PagesContext): Promise<Response> {
-  if (!supabaseConfig(env).configured) {
-    return json({ error: "Supabase Auth is not configured" }, 503);
+  const config = supabaseConfig(env);
+  if (!config.configured) {
+    console.error("Auth session check: Supabase environment is not configured", {
+      hasSupabaseUrl: Boolean(config.url),
+      hasSupabaseKey: Boolean(config.key),
+    });
+    return json({ success: false, error: "Supabase Auth is not configured for this deployment", code: "AUTH_NOT_CONFIGURED" }, 503);
   }
 
   const user = await getSupabaseUser(request, env);
   if (!user) return json({ success: false, data: { authenticated: false } }, 401);
+
+  // AAL1 is an expected state before the TOTP challenge, not a Worker exception.
+  if (!hasAal2(request)) {
+    return json({ success: false, data: { authenticated: true, mfaRequired: true, aal: "aal1" } }, 428);
+  }
 
   const roleValue = user.app_metadata?.role;
   if (!isAdminRole(roleValue)) {
@@ -28,10 +38,18 @@ async function handleGet({ request, env }: PagesContext): Promise<Response> {
 }
 
 export async function onRequestGet(context: PagesContext) {
-  return handleGet(context);
+  try {
+    return await handleGet(context);
+  } catch (error) {
+    const detail = error instanceof Error
+      ? { name: error.name, message: error.message.slice(0, 500) }
+      : { name: "UnknownError", message: "Unexpected auth session check failure" };
+    console.error("GET /api/auth/me failed", detail);
+    return json({ success: false, error: "ไม่สามารถตรวจสอบ Session ได้", code: "SESSION_CHECK_FAILED" }, 500);
+  }
 }
 
 export async function onRequest(context: PagesContext) {
-  if (context.request.method === "GET") return handleGet(context);
+  if (context.request.method === "GET") return onRequestGet(context);
   return json({ error: "Method Not Allowed" }, 405, { Allow: "GET" });
 }

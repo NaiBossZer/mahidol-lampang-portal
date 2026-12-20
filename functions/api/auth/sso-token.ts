@@ -1,10 +1,11 @@
-import { getCookie, getSupabaseUser, json } from "./_shared";
+import { getCookie, getSupabaseUser, hasAal2, json } from "./_shared";
 
 type PagesContext = { request: Request; env: Record<string, unknown> };
 
 export async function onRequestGet({ request, env }: PagesContext) {
   const user = await getSupabaseUser(request, env);
   if (!user) return json({ success: false, data: { authenticated: false } }, 401);
+  if (!hasAal2(request)) return json({ success: false, error: "MFA verification required", code: "MFA_REQUIRED" }, 428);
   const accessToken = getCookie(request, "sb_access_token");
   const refreshToken = getCookie(request, "sb_refresh_token");
   if (!accessToken || !refreshToken) return json({ success: false, error: "Portal session is incomplete" }, 401);
