@@ -79,7 +79,7 @@ function toDashboardActivity(row: DashboardActivityRow, featuredImage: string) {
   };
 }
 
-export async function onRequestGet({ request, env }: { request: Request; env: Env }) {
+async function onRequestGetInner({ request, env }: { request: Request; env: Env }) {
   const user = await getSupabaseUser(request, env);
   const role = user?.app_metadata?.role;
   if (!user || !isAdminRole(role)) return json({ success: false, error: "Forbidden" }, 403);
@@ -174,6 +174,20 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     });
   } catch (error) {
     console.error("GET /api/admin/dashboard", error);
+    return json({ success: false, error: "ไม่สามารถโหลดข้อมูล Dashboard ได้" }, 500);
+  }
+}
+
+export async function onRequestGet({ request, env }: { request: Request; env: Env }) {
+  try {
+    return await onRequestGetInner({ request, env });
+  } catch (error) {
+    // Authentication, cookie parsing, and network failures must not escape the Pages Worker.
+    const safeError =
+      error instanceof Error
+        ? { name: error.name, message: error.message.slice(0, 500) }
+        : { name: "UnknownError", message: "Unexpected dashboard handler failure" };
+    console.error("GET /api/admin/dashboard unhandled handler error", safeError);
     return json({ success: false, error: "ไม่สามารถโหลดข้อมูล Dashboard ได้" }, 500);
   }
 }
