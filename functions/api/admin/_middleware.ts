@@ -2,14 +2,29 @@ import { getSupabaseUser, hasAal2, json, supabaseConfig } from "../auth/_shared"
 
 type Context = { request: Request; env: Record<string, unknown> };
 
+function safeError(error: unknown) {
+  return error instanceof Error
+    ? { name: error.name, message: error.message.slice(0, 500) }
+    : { name: "UnknownError", message: "Unexpected error" };
+}
+
 export async function onRequest({ request, env }: Context, next: () => Promise<Response>): Promise<Response> {
+  // Keep authentication failures separate from downstream handler failures so logs
+  // identify the actual failing stage instead of mislabelling every error as MFA.
   try {
-    if (!supabaseConfig(env).configured) {
-      return json({ success: false, error: "Supabase Auth is not configured" }, 503);
+    const config = supabaseConfig(env);
+    if (!config.configured) {
+      console.error("Admin API auth configuration missing", {
+        hasSupabaseUrl: Boolean(config.url),
+        hasSupabaseKey: Boolean(config.key),
+      });
+      return json({ success: false, error: "Supabase Auth is not configured for this deployment", code: "AUTH_NOT_CONFIGURED" }, 503);
     }
 
     const user = await getSupabaseUser(request, env);
-    if (!user) return json({ success: false, error: "Unauthorized" }, 401);
+    if (!user) {
+      return json({ success: false, error: "Session is missing, expired, or invalid", code: "UNAUTHENTICATED" }, 401);
+    }
 
     if (!hasAal2(request)) {
       return json(
@@ -22,14 +37,21 @@ export async function onRequest({ request, env }: Context, next: () => Promise<R
         428,
       );
     }
+  } catch (error) {
+    console.error("Admin API authentication middleware failure", safeError(error));
+    return json(
+      { success: false, error: "เกิดข้อผิดพลาดระหว่างตรวจสอบ Session หรือ MFA", code: "AUTH_CHECK_FAILED" },
+      500,
+    );
+  }
 
+  try {
     return await next();
   } catch (error) {
-    const safeError =
-      error instanceof Error
-        ? { name: error.name, message: error.message.slice(0, 500) }
-        : { name: "UnknownError", message: "Unexpected admin middleware failure" };
-    console.error("Admin API middleware failure", safeError);
-    return json({ success: false, error: "ไม่สามารถตรวจสอบสิทธิ์ผู้ดูแลระบบได้" }, 500);
+    console.error("Admin API downstream handler failure", safeError(error));
+    return json(
+      { success: false, error: "เกิดข้อผิดพลาดภายใน API หลังผ่านการตรวจสอบสิทธิ์แล้ว", code: "ADMIN_HANDLER_FAILED" },
+      500,
+    );
   }
 }
