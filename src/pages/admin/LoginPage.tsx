@@ -163,7 +163,6 @@ export function LoginPage() {
           </form>
 
           <div className="mt-4 border-t border-surface-subtle pt-4 text-center">
-            <RouterLink to="/register" className="mb-2 inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-semibold text-brand-blue hover:bg-surface-subtle">สมัครบัญชีผู้ใช้</RouterLink>
             <RouterLink
               to="/"
               className="inline-flex min-h-10 items-center rounded-lg px-3 py-1.5 text-sm font-semibold text-muted-ink transition-colors hover:bg-surface-subtle hover:text-brand-blue"
