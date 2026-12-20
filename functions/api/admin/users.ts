@@ -52,25 +52,17 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
       if (!hasAdminPermission(actorRole, "system.manage"))
         return json({ success: false, error: "Forbidden" }, 403);
 
-      const body = (await request.json()) as { userId?: string; role?: unknown };
-      if (!body.userId || typeof body.role !== "string")
-        return json({ success: false, error: "userId and role required" }, 400);
-      if (!isAdminRole(body.role))
-        return json({ success: false, error: "Invalid central admin role" }, 400);
-
-      // Never allow an administrator to remove their own last SUPER_ADMIN boundary
-      // through the role-management UI/API. This prevents accidental self-lockout.
-      if (body.userId === u.id && body.role !== "SUPER_ADMIN")
-        return json(
-          { success: false, error: "You cannot downgrade your own SUPER_ADMIN account from the active session." },
-          409,
-        );
+      const body = (await request.json()) as { userId?: string; isAdmin?: unknown };
+      if (!body.userId || typeof body.isAdmin !== "boolean")
+        return json({ success: false, error: "userId and isAdmin are required" }, 400);
+      if (body.userId === u.id && body.isAdmin === false)
+        return json({ success: false, error: "You cannot remove Admin access from your active account." }, 409);
 
       return json({
         success: true,
-        data: await rpc(env, token, "set_central_admin_role", {
+        data: await rpc(env, token, "set_central_admin_access", {
           target_user_id: body.userId,
-          new_role: body.role,
+          is_admin: body.isAdmin,
         }),
       });
     }
