@@ -70,5 +70,37 @@ export async function getSupabaseUser(request: Request, env: Record<string, unkn
     email?: string;
     user_metadata?: Record<string, unknown>;
     app_metadata?: Record<string, unknown>;
+    aal?: string;
   };
+}
+
+export function getAccessToken(request: Request): string | null {
+  return getCookie(request, ACCESS_COOKIE);
+}
+
+export function jwtClaims(token: string): Record<string, unknown> | null {
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return null;
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "="))) as Record<string, unknown>;
+  } catch { return null; }
+}
+
+export function hasAal2(request: Request): boolean {
+  const token = getAccessToken(request);
+  if (!token) return false;
+  return jwtClaims(token)?.aal === "aal2";
+}
+
+export async function authFetch(request: Request, env: Record<string, unknown>, path: string, init: RequestInit = {}) {
+  const { url, key, configured } = supabaseConfig(env);
+  const token = getAccessToken(request);
+  if (!configured || !token) return { response: null, body: null };
+  const response = await fetch(`${url}/auth/v1/${path.replace(/^\\//, "")}`, {
+    ...init,
+    headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
+  });
+  const body = await response.json().catch(() => ({}));
+  return { response, body: body as Record<string, any> };
 }
