@@ -75,9 +75,6 @@ export function RegisterPage() {
 
             {error && <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm leading-5 text-red-700">{error}</p>}
 
-            <div className="rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">
-              บัญชีที่สมัครใหม่จะได้รับสิทธิ์ <strong>User</strong> โดยอัตโนมัติ การสมัครสมาชิกไม่สามารถกำหนดสิทธิ์ Admin ได้
-            </div>
             <button type="submit" disabled={loading} className="w-full rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0F3553] disabled:cursor-not-allowed disabled:opacity-60">
               {loading ? "กำลังสมัครสมาชิก…" : "สมัครสมาชิก"}
             </button>
