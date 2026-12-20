@@ -67,6 +67,8 @@ export function SurveyManagementPage() {
   const [selected, setSelected] = useState<AdminSurvey | null>(null);
   const [draft, setDraft] = useState<Partial<SurveyQuestion>>(emptyDraft);
   const [search, setSearch] = useState("");
+  const [questionListSearch, setQuestionListSearch] = useState("");
+  const [collapsedQuestionSections, setCollapsedQuestionSections] = useState<string[]>([]);
   const [activityFilter, setActivityFilter] = useState("");
   const [activityTitles, setActivityTitles] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
@@ -318,6 +320,30 @@ export function SurveyManagementPage() {
       setQrDownloading(false);
     }
   }
+
+  const questionGroups = useMemo(() => {
+    if (!selected) return [];
+    const needle = questionListSearch.trim().toLocaleLowerCase();
+    const groups = selected.questions.reduce<Array<{ key: string; title: string; questions: Array<{ question: SurveyQuestion; index: number }> }>>((items, question, index) => {
+      if (needle && !question.question_text.toLocaleLowerCase().includes(needle)) return items;
+      const key = question.section_key || "general";
+      let group = items.find((item) => item.key === key);
+      if (!group) {
+        const knownTitles: Record<string, string> = {
+          general: "ข้อมูลทั่วไป",
+          profile: "ข้อมูลทั่วไป",
+          satisfaction_content: "ด้านที่ 1 ด้านวิทยากรและการจัดอบรม",
+          satisfaction_practice: "ด้านที่ 2 ด้านความรู้และความเข้าใจ",
+          satisfaction_overall: "ด้านที่ 3 สรุปความพึงพอใจโดยรวม",
+        };
+        group = { key, title: knownTitles[key] || key.replace(/[_-]+/g, " "), questions: [] };
+        items.push(group);
+      }
+      group.questions.push({ question, index });
+      return items;
+    }, []);
+    return groups;
+  }, [selected, questionListSearch]);
 
   function openSurveyQr(survey: AdminSurvey) {
     if (!survey.enabled) {
@@ -797,67 +823,107 @@ export function SurveyManagementPage() {
                   </label>
                 </div>
 
-                <div className="order-1 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:order-1">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900">รายการคำถาม</h3>
-                    <p className="mt-0.5 text-xs text-slate-500">คลิกคำถามเพื่อแก้ไข</p>
+                <div className="order-1 min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm xl:order-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-base font-bold text-slate-900">รายการคำถาม</h3>
+                      <p className="mt-1 text-xs text-slate-500">เลือกคำถามเพื่อแก้ไข และดูรายการแยกตามหัวข้อ</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#1455a0]">
+                      {selected.questions.length} ข้อ
+                    </span>
                   </div>
-                  <span className="text-xs font-semibold text-slate-400">
-                    {selected.questions.length} ข้อ
-                  </span>
-                </div>
 
-                <div className="mt-3 space-y-2">
-                  {selected.questions.length === 0 ? (
-                    <AdminEmptyState
-                      title="ยังไม่มีคำถาม"
-                      description="เพิ่มคำถามแรกของแบบประเมินนี้จากช่องด้านบน"
+                  <div className="mt-4">
+                    <input
+                      value={questionListSearch}
+                      onChange={(event) => setQuestionListSearch(event.target.value)}
+                      placeholder="ค้นหาข้อคำถาม..."
+                      aria-label="ค้นหาข้อคำถาม"
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:bg-white focus:ring-2 focus:ring-blue-100"
                     />
-                  ) : (
-                    selected.questions.map((question, index) => (
-                      <div
-                        key={question.id}
-                        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:shadow-md"
-                      >
-                        <div className="flex items-start gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setDraft(question)}
-                            className="flex min-w-0 flex-1 gap-3 text-left"
-                          >
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
-                              {index + 1}
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block font-semibold text-slate-900">
-                                {question.question_text}
-                              </span>
-                              <span className="mt-1 block text-xs text-slate-500">
-                                {question.question_type} ·{" "}
-                                {question.required ? "จำเป็น" : "ไม่จำเป็น"}
-                                {question.question_type === "rating"
-                                  ? ` · ${question.scale_min}–${question.scale_max}`
-                                  : ""}
-                              </span>
-                              <span className="mt-1 block font-mono text-[10px] text-slate-400">
-                                Question ID: {question.id}
-                              </span>
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void deactivate(question)}
-                            aria-label="ปิดใช้งานคำถาม"
-                            className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
+                  </div>
+
+                  <div className="mt-4 max-h-[680px] space-y-4 overflow-y-auto pr-1">
+                    {selected.questions.length === 0 ? (
+                      <AdminEmptyState title="ยังไม่มีคำถาม" description="เพิ่มคำถามแรกของแบบประเมินนี้จากช่องด้านบน" />
+                    ) : questionGroups.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">
+                        ไม่พบคำถามที่ตรงกับคำค้นหา
                       </div>
-                    ))
-                  )}
-                </div>
+                    ) : (
+                      questionGroups.map((group) => {
+                        const collapsed = collapsedQuestionSections.includes(group.key);
+                        return (
+                          <section key={group.key} className="overflow-hidden rounded-xl border border-slate-200">
+                            <button
+                              type="button"
+                              onClick={() => setCollapsedQuestionSections((current) => collapsed ? current.filter((key) => key !== group.key) : [...current, group.key])}
+                              aria-expanded={!collapsed}
+                              className="flex w-full items-center justify-between gap-3 bg-slate-50 px-3 py-3 text-left transition hover:bg-blue-50/70"
+                            >
+                              <span className="flex min-w-0 items-center gap-2">
+                                <span className="text-xs font-bold text-slate-700">{group.title}</span>
+                                <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-200">{group.questions.length} ข้อ</span>
+                              </span>
+                              <span className="shrink-0 text-slate-400">{collapsed ? "แสดงคำถาม" : "ย่อรายการ"}</span>
+                            </button>
+                            {!collapsed && (
+                              <div className="space-y-2 p-2">
+                                {group.questions.map(({ question, index }) => {
+                                  const active = draft.id === question.id;
+                                  const typeLabels: Record<string, string> = {
+                                    rating: "ให้คะแนน",
+                                    text: "คำตอบแบบข้อความ",
+                                    single_choice: "เลือก 1 คำตอบ",
+                                    multi_choice: "เลือกได้หลายคำตอบ",
+                                  };
+                                  return (
+                                    <div
+                                      key={question.id}
+                                      className={`rounded-xl border p-3 transition ${active ? "border-blue-300 bg-blue-50/60 shadow-sm" : "border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50"}`}
+                                    >
+                                      <div className="flex items-start gap-2.5">
+                                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[11px] font-bold text-slate-600">
+                                          {String(index + 1).padStart(2, "0")}
+                                        </span>
+                                        <button type="button" onClick={() => setDraft(question)} className="min-w-0 flex-1 text-left">
+                                          <span className="block break-words text-sm font-semibold leading-5 text-slate-900">{question.question_text}</span>
+                                          <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                                            <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600">{typeLabels[question.question_type] || question.question_type}</span>
+                                            {question.question_type === "rating" && (
+                                              <span className="rounded-md bg-indigo-50 px-2 py-1 text-[10px] font-semibold text-indigo-700">คะแนน {question.scale_min}–{question.scale_max}</span>
+                                            )}
+                                            <span className={`rounded-md px-2 py-1 text-[10px] font-medium ${question.required ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{question.required ? "จำเป็น" : "ไม่บังคับ"}</span>
+                                          </span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setDraft(question)}
+                                          aria-label={`แก้ไขคำถาม ${index + 1}`}
+                                          className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-blue-100 hover:text-blue-700"
+                                        >
+                                          <FileText className="h-4 w-4" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => void deactivate(question)}
+                                          aria-label="ปิดใช้งานคำถาม"
+                                          className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                                        >
+                                          <Trash2 className="h-4 w-4" />
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </section>
+                        );
+                      })
+                    )}
+                  </div>
                 </div>
               </div>
             </>
