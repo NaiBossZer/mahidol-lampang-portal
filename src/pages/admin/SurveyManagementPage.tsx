@@ -787,28 +787,60 @@ export function SurveyManagementPage() {
                         />
                       </div>
                     </label>
-                    <label className="block">
-                      <span className="mb-1 block text-xs font-semibold text-slate-600">
-                        ตัวเลือกคำตอบ
-                      </span>
-                      <input
-                        value={Array.isArray(draft.options) ? draft.options.join(", ") : ""}
-                        onChange={(event) =>
-                          setDraft((current) => ({
-                            ...current,
-                            options: event.target.value
-                              .split(",")
-                              .map((item) => item.trim())
-                              .filter(Boolean),
-                          }))
-                        }
-                        placeholder="ตัวเลือก A, ตัวเลือก B (คั่นด้วยเครื่องหมายจุลภาค)"
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
-                        disabled={
-                          !["single_choice", "multi_choice"].includes(String(draft.question_type))
-                        }
-                      />
-                    </label>
+                    {["single_choice", "multi_choice"].includes(String(draft.question_type)) && (
+                      <div className="block min-w-0">
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-slate-700">ตัวเลือกคำตอบ</span>
+                          <span className="text-xs text-slate-500">เพิ่มทีละข้อ ไม่ต้องคั่นด้วยเครื่องหมาย</span>
+                        </div>
+                        <div className="space-y-2">
+                          {(Array.isArray(draft.options) ? draft.options : []).map((option, index) => (
+                            <div key={index} className="flex items-center gap-2">
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-500">{index + 1}</span>
+                              <input
+                                value={option}
+                                onChange={(event) =>
+                                  setDraft((current) => ({
+                                    ...current,
+                                    options: (Array.isArray(current.options) ? current.options : []).map((item, itemIndex) => itemIndex === index ? event.target.value : item),
+                                  }))
+                                }
+                                placeholder={`พิมพ์ตัวเลือกที่ ${index + 1}`}
+                                aria-label={`ตัวเลือกที่ ${index + 1}`}
+                                className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDraft((current) => ({
+                                    ...current,
+                                    options: (Array.isArray(current.options) ? current.options : []).filter((_, itemIndex) => itemIndex !== index),
+                                  }))
+                                }
+                                aria-label={`ลบตัวเลือกที่ ${index + 1}`}
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraft((current) => ({
+                                ...current,
+                                options: [...(Array.isArray(current.options) ? current.options : []), ""],
+                              }))
+                            }
+                            className="mt-1 inline-flex h-10 items-center gap-2 rounded-xl border border-dashed border-blue-300 px-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
+                          >
+                            <span className="text-lg leading-none">+</span>
+                            เพิ่มตัวเลือก
+                          </button>
+                        </div>
+                        <p className="mt-2 text-xs text-slate-500">ผู้ตอบจะเห็นตัวเลือกแยกเป็นข้อ ๆ ตามลำดับนี้</p>
+                      </div>
+                    )}
                   </div>
 
                   <label className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-slate-700">
