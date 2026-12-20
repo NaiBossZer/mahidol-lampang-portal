@@ -149,7 +149,8 @@ export function PublicHeader() {
               to={item.to}
               className={`${navItemClass} ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
             >
-              {navLabel(item)}
+              <item.Icon size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{navLabel(item)}</span>
             </Link>
           ))}
         </nav>
@@ -215,11 +216,13 @@ export function PublicHeader() {
                 onClick={closeMenus}
                 className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white" : "text-white hover:bg-white/10"}`}
               >
-                {navLabel(item)}
+                <item.Icon size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{navLabel(item)}</span>
               </Link>
             ))}
             <div className="rounded-2xl border border-white/10 p-2">
-              <p className="px-2 py-1 text-xs font-semibold tracking-wide text-[#F4E8C5]">
+              <p className="flex items-center gap-2 px-2 py-1 text-xs font-semibold tracking-wide text-[#F4E8C5]">
+                <Building2 size={15} aria-hidden="true" />
                 {text("ศูนย์", "Centers")}
               </p>
               {centerItems.map((item) => (
@@ -229,6 +232,7 @@ export function PublicHeader() {
                   onClick={closeMenus}
                   className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] font-semibold text-white" : "text-white hover:bg-white/10"}`}
                 >
+                  <Building2 size={16} aria-hidden="true" />
                   {item.label}
                 </Link>
               ))}
@@ -256,6 +260,7 @@ export function PublicHeader() {
                 onClick={closeMenus}
                 className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-white/25 px-3 py-3 text-sm font-semibold text-white"
               >
+                <UserPlus size={17} aria-hidden="true" />
                 {text("สมัครสมาชิก", "Sign up")}
               </Link>
               <Link
@@ -263,6 +268,7 @@ export function PublicHeader() {
                 onClick={closeMenus}
                 className="flex min-h-11 flex-[2] items-center justify-center rounded-full bg-[#00A878] px-3 py-3 text-sm font-semibold text-white"
               >
+                <UserRound size={17} aria-hidden="true" />
                 {text("เข้าสู่ระบบ", "Log in")}
               </Link>
             </div>
