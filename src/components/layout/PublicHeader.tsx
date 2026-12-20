@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, Menu, ShoppingCart, X } from "lucide-react";
+import { Building2, CalendarDays, ChevronDown, Home, MapPinned, Menu, ShoppingCart, Store, UserPlus, UserRound, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageContext";
 
@@ -10,10 +10,10 @@ const centerItems = [
 ];
 
 const navItems = [
-  { th: "หน้าแรก", en: "Home", to: "/" },
-  { th: "กิจกรรม", en: "Activities", to: "/activities" },
-  { th: "แผนที่", en: "Site Map", to: "/site-map" },
-  { th: "ร้านค้า", en: "Store", to: "/storefront" },
+  { th: "หน้าแรก", en: "Home", to: "/", Icon: Home },
+  { th: "กิจกรรม", en: "Activities", to: "/activities", Icon: CalendarDays },
+  { th: "แผนที่", en: "Site Map", to: "/site-map", Icon: MapPinned },
+  { th: "ร้านค้า", en: "Store", to: "/storefront", Icon: Store },
 ];
 
 function isActivePath(pathname: string, to: string) {
@@ -100,9 +100,10 @@ export function PublicHeader() {
             <Link
               key={item.to}
               to={item.to}
-              className={`${navItemClass} ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
+              className={`${navItemClass} gap-2 ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
             >
-              {navLabel(item)}
+              <item.Icon size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{navLabel(item)}</span>
             </Link>
           ))}
           <div className="relative">
@@ -114,6 +115,7 @@ export function PublicHeader() {
               aria-haspopup="menu"
               aria-controls="desktop-centers-menu"
             >
+              <Building2 size={17} aria-hidden="true" />
               {text("ศูนย์", "Centers")}
               <ChevronDown
                 size={16}
@@ -174,12 +176,14 @@ export function PublicHeader() {
             to="/account/login"
             className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
+            <UserRound size={17} aria-hidden="true" />
             {text("เข้าสู่ระบบ", "Log in")}
           </Link>
           <Link
             to="/register"
             className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#D6A84F] px-4 py-2 text-sm font-semibold text-[#F4E8C5] transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
+            <UserPlus size={17} aria-hidden="true" />
             {text("สมัครสมาชิก", "Sign up")}
           </Link>
         </div>
@@ -209,7 +213,7 @@ export function PublicHeader() {
                 key={item.to}
                 to={item.to}
                 onClick={closeMenus}
-                className={`flex min-h-11 items-center rounded-xl px-3 py-3 text-sm font-semibold ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white" : "text-white hover:bg-white/10"}`}
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white" : "text-white hover:bg-white/10"}`}
               >
                 {navLabel(item)}
               </Link>
@@ -223,7 +227,7 @@ export function PublicHeader() {
                   key={item.to}
                   to={item.to}
                   onClick={closeMenus}
-                  className={`flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] font-semibold text-white" : "text-white hover:bg-white/10"}`}
+                  className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] font-semibold text-white" : "text-white hover:bg-white/10"}`}
                 >
                   {item.label}
                 </Link>
