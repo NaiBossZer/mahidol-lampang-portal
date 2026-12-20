@@ -97,7 +97,7 @@ export async function authFetch(request: Request, env: Record<string, unknown>, 
   const { url, key, configured } = supabaseConfig(env);
   const token = getAccessToken(request);
   if (!configured || !token) return { response: null, body: null };
-  const response = await fetch(`${url}/auth/v1/${path.replace(/^\\//, "")}`, {
+  const response = await fetch(`${url}/auth/v1/${path.replace(/^\/+/, "")}`, {
     ...init,
     headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
   });
