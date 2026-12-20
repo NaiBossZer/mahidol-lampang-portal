@@ -46,8 +46,8 @@ const tabs: Array<{
 }> = [
   {
     id: "users",
-    label: "ผู้ใช้งาน & สิทธิ์การเข้าถึง",
-    description: "Users · Admin Access Control",
+    label: "ผู้ใช้งาน Admin / User",
+    description: "Users · Admin / User",
     icon: Users,
   },
   {
@@ -120,11 +120,11 @@ function ControlHeader({ tab, userCount, auditCount, loading, onRefresh }: { tab
               AI STUDIO · CONTROL PLANE
             </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              {isUsers ? "ผู้ใช้งาน & สิทธิ์การเข้าถึง" : "Audit Log"}
+              {isUsers ? "ผู้ใช้งาน Admin / User" : "Audit Log"}
             </h1>
             <p className="mt-2 max-w-4xl text-sm leading-6 text-blue-100">
               {isUsers
-                ? "จัดการบัญชีผู้ดูแลระบบด้วยสิทธิ์ระดับเดียว ทุก Admin เข้าถึงเมนูจัดการได้เท่ากัน"
+                ? "จัดการประเภทบัญชีเพียง 2 แบบ: Admin และ User โดย Admin ทุกบัญชีเข้าถึงเมนูจัดการได้ทั้งหมด"
                 : "บันทึก Who / What / When และ Before / After สำหรับการตรวจสอบย้อนหลัง"}
             </p>
           </div>
@@ -312,7 +312,7 @@ export function GovernancePage() {
                   <select value={adminFilter} onChange={(event) => setAdminFilter(event.target.value as typeof adminFilter)} className="dashboard-control w-full lg:w-64">
                     <option value="ALL">บัญชีทั้งหมด</option>
                     <option value="ADMIN">ผู้ดูแลระบบ</option>
-                    <option value="STANDARD">บัญชีทั่วไป</option>
+                    <option value="STANDARD">User</option>
                   </select>
                 </div>
               </div>
@@ -329,7 +329,7 @@ export function GovernancePage() {
                       </div>
                     </button>
                     <div className="flex items-center gap-2">
-                      {user.is_admin ? <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">ADMIN · ผู้ดูแลระบบ</span> : <><span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold text-slate-500">บัญชีทั่วไป</span><button type="button" disabled={!canManage} onClick={() => setPendingAdminChange(user)} className="rounded-xl bg-[#002d62] px-3 py-2 text-[10px] font-bold text-white hover:bg-[#001f43] disabled:opacity-40">กำหนดเป็น Admin</button></>}
+                      {user.is_admin ? <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">ADMIN · ผู้ดูแลระบบ</span> : <><span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold text-slate-500">USER</span><button type="button" disabled={!canManage} onClick={() => setPendingAdminChange(user)} className="rounded-xl bg-[#002d62] px-3 py-2 text-[10px] font-bold text-white hover:bg-[#001f43] disabled:opacity-40">กำหนดเป็น Admin</button></>}
                     </div>
                   </div>
                 ))}
@@ -416,7 +416,7 @@ export function GovernancePage() {
               </div>
               <div className="space-y-4 p-5">
                 <div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-slate-50 p-3"><p className="text-[9px] font-bold text-slate-400">USER ID</p><p className="mt-1 break-all text-[11px] font-semibold text-slate-700">{selectedUser.user_id}</p></div><div className="rounded-xl bg-slate-50 p-3"><p className="text-[9px] font-bold text-slate-400">STATUS</p><p className="mt-1 text-[11px] font-semibold text-emerald-700">{selectedUser.active ? "พร้อมใช้งาน" : "ปิดใช้งาน"}</p></div></div>
-                <div className="rounded-xl border border-violet-100 bg-violet-50/50 p-4"><p className="text-[9px] font-black text-violet-600">สิทธิ์ส่วนกลาง</p><p className="mt-1 text-sm font-bold text-[#002d62]">{selectedUser.is_admin ? "Admin · เข้าถึงทุกเมนู" : "บัญชีทั่วไป · ไม่มีสิทธิ์ Admin"}</p></div>
+                <div className="rounded-xl border border-violet-100 bg-violet-50/50 p-4"><p className="text-[9px] font-black text-violet-600">สิทธิ์ส่วนกลาง</p><p className="mt-1 text-sm font-bold text-[#002d62]">{selectedUser.is_admin ? "Admin · เข้าถึงทุกเมนู" : "User · ไม่มีสิทธิ์เข้า Admin"}</p></div>
               </div>
             </div>
           </div>
