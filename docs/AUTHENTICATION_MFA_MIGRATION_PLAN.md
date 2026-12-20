@@ -57,3 +57,26 @@ The existing UI is a Central Admin login, and `/api/auth/me` rejects users witho
 - Do not remove or replace existing factors during migration.
 - Do not issue an AAL1 session cookie that can reach protected APIs.
 - Do not rely on `sessionStorage`, React state, or hidden UI as an MFA security boundary.
+
+
+## Implementation progress (branch work)
+
+The following changes have been committed to the feature branch:
+
+- Added a Supabase Auth MFA status endpoint that lists TOTP factors and identifies AAL1/AAL2 sessions.
+- Added TOTP enrollment endpoint. It refuses to create another factor if a verified or pending TOTP factor already exists, avoiding accidental duplicate-factor creation.
+- Added TOTP challenge/verify endpoint. It replaces the browser session cookies only after Supabase returns a new verified session.
+- Added a dedicated authenticator screen with QR setup and six-digit verification, compatible with standard TOTP apps including Google Authenticator and Microsoft Authenticator.
+- Password login now routes an AAL1 session to the MFA screen.
+- Added Cloudflare Pages directory middleware for all `/api/admin/*` endpoints. It validates the Supabase user and denies AAL1 sessions with HTTP 428.
+- `/api/auth/me` now requires AAL2 before returning Central Admin authorization.
+- `/api/auth/sso-token` now requires AAL2 before exposing session tokens to connected portal clients.
+
+## Not implemented / not yet verified
+
+- Public signup and email OTP verification UI/API are not implemented yet.
+- Recovery codes are not implemented. Current Supabase JavaScript Auth MFA documentation states recovery codes are not supported by that API; a second independently stored TOTP factor is the currently documented backup approach. If literal one-time recovery codes remain mandatory, they require a separately designed, hashed, single-use recovery mechanism with rate limiting and audit logging.
+- Admin-authorized MFA reset workflow is not implemented. No existing factor is deleted or reset automatically.
+- Database/RLS AAL2 policies have not been applied. Current implementation gates Cloudflare Admin APIs; a full database-wide AAL2 policy rollout requires auditing existing policies and every non-admin data access path first.
+- Supabase Auth email confirmation, OTP template, MFA settings, and Cloudflare secrets were not changed.
+- Build, typecheck, and live Supabase MFA integration tests have not been run from this connector session. Do not deploy or merge until these pass and an existing administrator completes a real login test.
