@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export function ConfirmEmailPage() {
-  const navigate = useNavigate();
   const [state, setState] = useState<"checking" | "success" | "error">("checking");
   const [message, setMessage] = useState("กำลังตรวจสอบลิงก์ยืนยันอีเมล…");
 
@@ -41,7 +40,7 @@ export function ConfirmEmailPage() {
     return () => {
       active = false;
     };
-  }, [navigate]);
+  }, []);
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-surface-warm px-4 py-8">
