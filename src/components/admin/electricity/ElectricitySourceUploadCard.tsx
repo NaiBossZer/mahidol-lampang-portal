@@ -61,7 +61,7 @@ function FilePicker({ title, hint, accept, file, onChange, icon }: FilePickerPro
 }
 
 export function ElectricitySourceUploadCard({ onUploaded }: ElectricitySourceUploadCardProps) {
-  const { role, permissions } = useAdminAuth();
+  const { permissions } = useAdminAuth();
   const canManage = permissions.includes("facility.manage");
   const [sourceMonth, setSourceMonth] = useState(() => {
     const now = new Date();
