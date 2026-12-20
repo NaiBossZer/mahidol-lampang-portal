@@ -731,14 +731,6 @@ export function SurveyManagementPage() {
                         <option value="multi_choice">เลือกได้หลายคำตอบ</option>
                       </select>
                     </label>
-                    <AdminButton
-                      variant="primary"
-                      icon={<Save className="h-4 w-4" />}
-                      className="h-11 w-full justify-center self-end"
-                      onClick={() => void saveQuestion()}
-                    >
-                      บันทึกคำถาม
-                    </AdminButton>
                   </div>
                   <div className="mt-4 grid w-full gap-4 md:grid-cols-2">
                     <label className="block">
@@ -843,16 +835,27 @@ export function SurveyManagementPage() {
                     )}
                   </div>
 
-                  <label className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={draft.required !== false}
-                      onChange={(event) =>
-                        setDraft((current) => ({ ...current, required: event.target.checked }))
-                      }
-                    />
-                    คำถามบังคับ
-                  </label>
+                  <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 self-start rounded-xl bg-white px-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={draft.required !== false}
+                        onChange={(event) =>
+                          setDraft((current) => ({ ...current, required: event.target.checked }))
+                        }
+                        className="h-4 w-4 rounded border-slate-300 text-[#002d62] focus:ring-[#002d62]"
+                      />
+                      คำถามบังคับ
+                    </label>
+                    <AdminButton
+                      variant="primary"
+                      icon={<Save className="h-4 w-4" />}
+                      className="h-11 w-full justify-center sm:w-auto sm:min-w-44"
+                      onClick={() => void saveQuestion()}
+                    >
+                      บันทึกคำถาม
+                    </AdminButton>
+                  </div>
 
                   <div className="mt-5 rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/80 to-white p-4 sm:p-5">
                     <div className="flex items-center justify-between gap-3">
