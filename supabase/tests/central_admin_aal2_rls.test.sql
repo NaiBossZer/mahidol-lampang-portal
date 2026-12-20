@@ -61,26 +61,16 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO missing_aal2_policy
-  FROM unnest(ARRAY[
-    'activities','activity_learning_centers','activity_media','activity_occurrences',
-    'activity_organizers','activity_outcomes','activity_photos',
-    'activity_registration_settings','activity_registrations','admin_notifications',
-    'ai_agents','ai_approvals','ai_executions','ai_tools','audit_logs',
-    'footer_settings','home_sections','learning_centers','lifecycle_events',
-    'navigation_items','occurrence_surveys','organizations','partners',
-    'portal_media_assets','report_definitions','services','staff_profiles',
-    'survey_answers','survey_questions','survey_responses','survey_test_responses'
-  ]) AS expected(table_name)
-  WHERE NOT EXISTS (
-    SELECT 1
-    FROM pg_policy p
-    JOIN pg_class c ON c.oid = p.polrelid
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public'
-      AND c.relname = expected.table_name
-      AND p.polname = 'central_admin_aal2_required'
-      AND p.polpermissive = false
-  );
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public'
+    AND c.relkind IN ('r', 'p')
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_policy p
+      WHERE p.polrelid = c.oid
+        AND p.polname = 'central_admin_aal2_required'
+        AND p.polpermissive = false
+    );
   IF missing_aal2_policy <> 0 THEN
     RAISE EXCEPTION 'Missing restrictive AAL2 policies on % Central Admin tables', missing_aal2_policy;
   END IF;
