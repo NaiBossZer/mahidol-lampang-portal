@@ -4,7 +4,7 @@ export async function onRequestPost({request,env}:Ctx){
  if(!supabaseConfig(env).configured||!getAccessToken(request))return json({error:"กรุณาเข้าสู่ระบบก่อน"},401);
  const {response:fr,body:fb}=await authFetch(request,env,"factors");
  if(!fr?.ok)return json({error:"ไม่สามารถตรวจสอบปัจจัยยืนยันตัวตนได้"},fr?.status??401);
- const factors=Array.isArray(fb?.factors)?fb.factors:[];
+ const factors=Array.isArray(fb?.factors)?fb.factors:(Array.isArray(fb?.all)?fb.all:(Array.isArray(fb?.totp)?fb.totp:[]));
  const verified=factors.filter((f:any)=>(f.factor_type==="totp"||f.type==="totp")&&f.status==="verified");
  const pending=factors.filter((f:any)=>(f.factor_type==="totp"||f.type==="totp")&&f.status!=="verified");
  if(verified.length)return json({error:"บัญชีนี้มี Authenticator ที่ยืนยันแล้ว กรุณาใช้รหัสจากแอปเพื่อเข้าสู่ระบบ",code:"MFA_FACTOR_EXISTS"},409);
