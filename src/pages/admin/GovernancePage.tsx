@@ -47,7 +47,7 @@ const tabs: Array<{
   {
     id: "users",
     label: "ผู้ใช้งาน & สิทธิ์การเข้าถึง",
-    description: "Users · RBAC · Access Control",
+    description: "Users · Admin Access Control",
     icon: Users,
   },
   {
@@ -211,7 +211,7 @@ export function GovernancePage() {
     void load();
   }, [tab]);
 
-  async function setRole(userId: string) {
+  async function setAdminAccess(userId: string) {
     if (!canManage) {
       toast.error("ไม่มีสิทธิ์จัดการบัญชีผู้ดูแล");
       return;
@@ -401,7 +401,7 @@ export function GovernancePage() {
               </div>
               <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 p-4">
                 <button type="button" onClick={() => setPendingAdminChange(null)} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100">ยกเลิก</button>
-                <button type="button" onClick={() => void setRole(pendingAdminChange.user_id)} className="rounded-xl bg-[#002d62] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#001f43]">ยืนยันกำหนด Admin</button>
+                <button type="button" onClick={() => void setAdminAccess(pendingAdminChange.user_id)} className="rounded-xl bg-[#002d62] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#001f43]">ยืนยันกำหนด Admin</button>
               </div>
             </div>
           </div>
