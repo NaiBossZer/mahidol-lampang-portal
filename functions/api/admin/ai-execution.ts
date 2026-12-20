@@ -3,7 +3,7 @@
  * Executes a previously created, governed AI execution.
  */
 
-import { getSupabaseUser, hasAdminPermission, isAdminRole, json, permissionsForRole, supabaseConfig } from "../auth/_shared";
+import { getSupabaseUser, hasAdminPermission, isAdminRole, json, supabaseConfig } from "../auth/_shared";
 
 type Env = Record<string, unknown>;
 type Tool = {
@@ -131,7 +131,7 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
       const tools = await callSupabase(env, token, `ai_tools?id=eq.${encodeURIComponent(execution.tool_id ?? "")}&enabled=eq.true&select=id,tool_key,name,endpoint,method,risk_level,permission,enabled&limit=1`);
       const tool = tools?.[0] as Tool | undefined;
       if (!tool) return json({ success: false, error: "Tool not found or disabled" }, 404);
-      if (tool.permission && !permissionsForRole(role).some((permission) => permission === tool.permission)) return json({ success: false, error: "Forbidden: tool permission denied" }, 403);
+      if (tool.permission && !hasAdminPermission(role, tool.permission)) return json({ success: false, error: "Forbidden: tool permission denied" }, 403);
 
       if (execution.status === "queued") {
         if (tool.risk_level !== "low") return json({ success: false, error: "Approval required before executing this risk level" }, 409);
