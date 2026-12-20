@@ -7,13 +7,16 @@ function userFactors(user: Record<string, any>): Factor[] {
   return Array.isArray(user?.factors) ? user.factors : [];
 }
 
+function isTotp(factor: Factor): boolean {
+  return factor.factor_type === "totp" || factor.type === "totp";
+}
+
 export async function onRequestPost({ request, env }: Ctx) {
   if (!supabaseConfig(env).configured || !getAccessToken(request)) {
     return json({ error: "กรุณาเข้าสู่ระบบก่อน" }, 401);
   }
 
-  // Read existing factors from the authenticated user record.
-  // GET /factors returns 405 on this project's current Supabase Auth API.
+  // The authenticated /user response includes this user's MFA factors.
   const { response: userResponse, body: user } = await authFetch(request, env, "user");
   if (!userResponse?.ok) {
     return json(
@@ -23,17 +26,10 @@ export async function onRequestPost({ request, env }: Ctx) {
   }
 
   const factors = userFactors(user);
-  const verified = factors.filter(
-    (factor) =>
-      (factor.factor_type === "totp" || factor.type === "totp") &&
-      factor.status === "verified",
-  );
-  const pending = factors.filter(
-    (factor) =>
-      (factor.factor_type === "totp" || factor.type === "totp") &&
-      factor.status !== "verified",
-  );
+  const verified = factors.filter((factor) => isTotp(factor) && factor.status === "verified");
 
+  // Never remove a verified factor here. It can only be removed after AAL2
+  // (or by a separately authorized project-owner recovery procedure).
   if (verified.length) {
     return json(
       {
@@ -43,24 +39,55 @@ export async function onRequestPost({ request, env }: Ctx) {
       409,
     );
   }
-  if (pending.length) {
-    return json(
-      {
-        error: "พบบัญชี Authenticator ที่รอยืนยันอยู่ เพื่อป้องกันการสร้าง Factor ซ้ำ กรุณาติดต่อผู้ดูแลระบบตรวจสอบก่อน",
-        code: "MFA_PENDING_FACTOR_EXISTS",
-      },
-      409,
+
+  // A pending TOTP has no verified authenticator attached yet. Remove only
+  // this signed-in user's unverified TOTP factors, then confirm cleanup.
+  const pending = factors.filter(
+    (factor) => isTotp(factor) && factor.status === "unverified" && factor.id,
+  );
+
+  for (const factor of pending) {
+    const { response, body } = await authFetch(
+      request,
+      env,
+      `factors/${encodeURIComponent(factor.id)}`,
+      { method: "DELETE" },
     );
+    if (!response?.ok) {
+      return json(
+        {
+          error: String(body?.message ?? body?.msg ?? "ไม่สามารถยกเลิกการตั้งค่า Authenticator เดิมได้"),
+          code: "MFA_PENDING_FACTOR_CLEANUP_FAILED",
+        },
+        response?.status ?? 400,
+      );
+    }
   }
 
-  let friendlyName = "SOCIAL ENGAGEMENT";
+  if (pending.length) {
+    const { response, body } = await authFetch(request, env, "user");
+    if (!response?.ok) {
+      return json({ error: "ลบรายการตั้งค่าค้างแล้ว แต่ตรวจสอบสถานะอีกครั้งไม่สำเร็จ" }, 502);
+    }
+    const remaining = userFactors(body).filter(
+      (factor) => isTotp(factor) && factor.status !== "verified",
+    );
+    if (remaining.length) {
+      return json(
+        { error: "ยังมีรายการ Authenticator ที่รอยืนยัน กรุณาลองเริ่มตั้งค่าใหม่อีกครั้ง", code: "MFA_PENDING_FACTOR_REMAINS" },
+        409,
+      );
+    }
+  }
+
+  let friendlyName = "SOCIAL ENGAGEMENT @ MULP";
   try {
     const input = (await request.json()) as { friendlyName?: string };
     if (typeof input.friendlyName === "string" && input.friendlyName.trim()) {
       friendlyName = input.friendlyName.trim().slice(0, 64);
     }
   } catch {
-    // Keep the default friendly name when the request has no JSON body.
+    // Use the portal's default friendly name when no JSON body is provided.
   }
 
   const { response, body } = await authFetch(request, env, "factors", {
@@ -75,8 +102,8 @@ export async function onRequestPost({ request, env }: Ctx) {
   }
 
   const totp = body?.totp ?? {};
-  if (!body?.id || !totp?.qr_code) {
-    return json({ error: "Supabase Auth ไม่ได้ส่งข้อมูล QR Code กลับมา" }, 502);
+  if (!body?.id || !totp?.qr_code || !totp?.secret) {
+    return json({ error: "Supabase Auth ไม่ได้ส่งข้อมูล QR Code หรือ Secret Key กลับมา" }, 502);
   }
 
   return json({
