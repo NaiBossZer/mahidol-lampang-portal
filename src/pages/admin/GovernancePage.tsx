@@ -250,7 +250,7 @@ export function GovernancePage() {
       const matchesSearch = !query || [user.full_name, user.position, user.department, user.user_id]
         .filter(Boolean)
         .some((value) => String(value).toLocaleLowerCase().includes(query));
-      const matchesAccess = adminFilter === "ALL" || (adminFilter === "ADMIN" ? Boolean(user.is_admin) : !user.central_role);
+      const matchesAccess = adminFilter === "ALL" || (adminFilter === "ADMIN" ? Boolean(user.is_admin) : !user.is_admin);
       return matchesSearch && matchesAccess;
     });
   }, [users, userSearch, adminFilter]);
@@ -298,7 +298,7 @@ export function GovernancePage() {
               <div className="grid gap-3 border-b border-slate-100 bg-white p-4 sm:grid-cols-4 sm:p-5">
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Total Users</p><p className="mt-2 text-2xl font-bold text-[#002d62]">{users.length}</p><p className="mt-1 text-[10px] text-slate-500">บัญชีในระบบ</p></div>
                 <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-600">Active</p><p className="mt-2 text-2xl font-bold text-emerald-700">{users.filter((user) => user.active).length}</p><p className="mt-1 text-[10px] text-emerald-700/70">พร้อมใช้งาน</p></div>
-                <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-600">Admins</p><p className="mt-2 text-2xl font-bold text-violet-700">{users.filter((user) => Boolean(user.central_role)).length}</p><p className="mt-1 text-[10px] text-violet-700/70">บัญชีผู้ดูแลระบบ</p></div>
+                <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-600">Admins</p><p className="mt-2 text-2xl font-bold text-violet-700">{users.filter((user) => Boolean(user.is_admin)).length}</p><p className="mt-1 text-[10px] text-violet-700/70">บัญชีผู้ดูแลระบบ</p></div>
                 <div className="rounded-2xl border border-sky-100 bg-sky-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-sky-600">Admin Control</p><p className="mt-2 text-sm font-bold text-sky-700">{canManage ? "ADMIN" : "READ ONLY"}</p><p className="mt-1 text-[10px] text-sky-700/70">การจัดการบัญชีผู้ดูแล</p></div>
               </div>
 
@@ -329,7 +329,7 @@ export function GovernancePage() {
                       </div>
                     </button>
                     <div className="flex items-center gap-2">
-                      {user.central_role ? <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">ADMIN · ผู้ดูแลระบบ</span> : <><span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold text-slate-500">บัญชีทั่วไป</span><button type="button" disabled={!canManage} onClick={() => setPendingAdminChange(user)} className="rounded-xl bg-[#002d62] px-3 py-2 text-[10px] font-bold text-white hover:bg-[#001f43] disabled:opacity-40">กำหนดเป็น Admin</button></>}
+                      {user.is_admin ? <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">ADMIN · ผู้ดูแลระบบ</span> : <><span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold text-slate-500">บัญชีทั่วไป</span><button type="button" disabled={!canManage} onClick={() => setPendingAdminChange(user)} className="rounded-xl bg-[#002d62] px-3 py-2 text-[10px] font-bold text-white hover:bg-[#001f43] disabled:opacity-40">กำหนดเป็น Admin</button></>}
                     </div>
                   </div>
                 ))}
