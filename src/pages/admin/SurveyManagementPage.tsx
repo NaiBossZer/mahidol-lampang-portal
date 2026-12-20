@@ -440,7 +440,7 @@ export function SurveyManagementPage() {
             <AdminTable minWidth="720px" className="mt-0 rounded-none border-0 shadow-none">
               <AdminTableHeader>
                 <tr>
-                  <th className="px-5 py-3 text-left">แบบประเมิน</th>
+                  <th className="w-[58%] px-5 py-3 text-left">แบบประเมิน</th>
                   <th className="px-4 py-3 text-center">คำถาม</th>
                   <th className="px-4 py-3 text-center">สถานะ</th>
                   <th className="px-4 py-3 text-center">เครื่องมือ</th>
@@ -459,20 +459,21 @@ export function SurveyManagementPage() {
                           className="w-full text-left"
                         >
                           <p
-                            className={`font-semibold ${active ? "text-[#002d62]" : "text-slate-900"}`}
+                            className={`max-w-3xl break-words text-sm font-semibold leading-6 ${active ? "text-[#002d62]" : "text-slate-900"}`}
                           >
                             {survey.title ||
                               (occurrence
                                 ? activityTitles[occurrence.activity_id] || occurrence.activity_id
                                 : "แบบประเมิน")}
                           </p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            {occurrence
-                              ? activityTitles[occurrence.activity_id] || occurrence.activity_id
-                              : "ไม่พบกิจกรรม"}
-                          </p>
-                          <p className="mt-1 font-mono text-[10px] text-slate-400">
-                            Survey ID: {survey.id}
+                          {occurrence && activityTitles[occurrence.activity_id] !== (survey.title || "") && (
+                            <p className="mt-1.5 text-xs leading-5 text-slate-500">
+                              <span className="font-medium text-slate-600">กิจกรรม:</span>{" "}
+                              {activityTitles[occurrence.activity_id] || occurrence.activity_id}
+                            </p>
+                          )}
+                          <p className="mt-2 inline-flex max-w-full rounded-md bg-slate-50 px-2 py-1 font-mono text-[10px] leading-4 text-slate-400 break-all">
+                            ID: {survey.id}
                           </p>
                         </button>
                       </td>
