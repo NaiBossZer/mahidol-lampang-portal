@@ -88,3 +88,27 @@ The following changes have been committed to the feature branch:
 - Added `/api/auth/signup` and `/api/auth/verify-email`; the latter sets HttpOnly session cookies only after Supabase confirms the signup OTP.
 - New public accounts do not receive an administrator role. Accounts without an approved `app_metadata.role` remain outside Central Admin authorization.
 - After email verification, new accounts are sent to mandatory TOTP enrollment before returning to the public portal.
+
+
+## Email OTP expiry investigation (2026-12-20)
+
+The reported browser URL contains `error=access_denied`, `error_code=otp_expired`, and a redirect to `localhost:3000`. This is consistent with the confirmation email still containing a one-time confirmation link that was expired or consumed by an email security scanner, and/or the Supabase Auth Site URL still pointing to a local development address. It does not prove that the six-digit OTP verification endpoint itself is failing.
+
+Branch follow-up:
+- Added `POST /api/auth/resend-email-otp`, which calls Supabase Auth `/auth/v1/resend` with `type: signup`.
+- Added a resend button to the registration OTP screen, with visible feedback to use only the newest code.
+- The app-side flow still expects the six-digit signup OTP and verifies it through `/auth/v1/verify` with `type: signup`.
+- No Auth configuration, email template, SMTP, Site URL, redirect allow-list, production environment, user, or factor was changed.
+
+Required Supabase Dashboard configuration before the OTP flow can work as designed:
+1. Open Authentication > Email Templates > Confirm signup.
+2. Replace the confirmation-link template with a code-only template. Example:
+   `<h2>ยืนยันอีเมล</h2><p>รหัส OTP สำหรับสมัครสมาชิกของคุณคือ:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p><p>นำรหัส 6 หลักนี้ไปกรอกในหน้าสมัครสมาชิก ห้ามกดลิงก์ยืนยันในอีเมล</p>`
+3. Remove any use of `{{ .ConfirmationURL }}` from that template. If any other email OTP flow is enabled, configure its corresponding Magic link or OTP template to use `{{ .Token }}` as well.
+4. Open Authentication > URL Configuration. Set Site URL to `https://mahidol-lampang-portal.pages.dev` (or the intended canonical production origin) and ensure that origin plus the required preview origin(s) are in the Redirect URLs allow-list. Do not use `http://localhost:3000` as the hosted project's Site URL.
+5. Confirm Email Confirmations is enabled, OTP length is 6, and the OTP expiry is suitable (default one hour); confirm SMTP delivery and disable link-tracking/rewrite features if they modify authentication links.
+6. Request a fresh OTP using the registration page's resend button and verify using only the newest six-digit code.
+
+Supabase's current documentation confirms that the email template determines whether users receive a link or an OTP; `{{ .Token }}` renders the code, while `{{ .ConfirmationURL }}` generates a one-time link that can be consumed by email prefetch/scanning. The dashboard configuration is a manual prerequisite because the available Supabase connector exposes project/database operations but not hosted Auth email-template or URL-configuration mutation.
+
+Do not test against or modify an existing administrator account until a fresh, dedicated test signup succeeds and the TOTP enrollment path is verified.
