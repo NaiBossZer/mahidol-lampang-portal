@@ -1,6 +1,10 @@
 import { getSupabaseUser, hasAal2, json, supabaseConfig } from "../auth/_shared";
 
-type Context = { request: Request; env: Record<string, unknown> };
+type Context = {
+  request: Request;
+  env: Record<string, unknown>;
+  next: () => Promise<Response>;
+};
 
 function safeError(error: unknown) {
   return error instanceof Error
@@ -8,7 +12,9 @@ function safeError(error: unknown) {
     : { name: "UnknownError", message: "Unexpected error" };
 }
 
-export async function onRequest({ request, env }: Context, next: () => Promise<Response>): Promise<Response> {
+export async function onRequest(context: Context): Promise<Response> {
+  const { request, env } = context;
+
   // Keep authentication failures separate from downstream handler failures so logs
   // identify the actual failing stage instead of mislabelling every error as MFA.
   try {
@@ -46,7 +52,7 @@ export async function onRequest({ request, env }: Context, next: () => Promise<R
   }
 
   try {
-    return await next();
+    return await context.next();
   } catch (error) {
     const detail = safeError(error);
     // Return a small, redacted diagnostic because Preview logs may be unavailable.
