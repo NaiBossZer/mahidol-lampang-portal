@@ -547,11 +547,11 @@ export function SurveyManagementPage() {
                     </div>
 
                   </div>
-                  <div className="grid gap-3 lg:grid-cols-3">
-                    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3">
+                  <div className="grid items-stretch gap-4 lg:grid-cols-2">
+                    <section className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
                       <div className="mb-3">
-                        <p className="text-xs font-bold text-slate-800">ตรวจสอบแบบประเมิน</p>
-                        <p className="mt-0.5 text-[11px] text-slate-500">ตรวจความถูกต้องก่อนเปิดใช้งาน</p>
+                        <p className="text-sm font-bold text-slate-900">ตรวจสอบแบบประเมิน</p>
+                        <p className="mt-1 text-xs leading-5 text-slate-500">ตรวจความถูกต้องก่อนเปิดใช้งาน</p>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <AdminButton variant="secondary" icon={<Eye className="h-4 w-4" />} onClick={() => setPreviewSurvey(selected)}>ดูตัวอย่าง</AdminButton>
@@ -563,8 +563,8 @@ export function SurveyManagementPage() {
                     <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3">
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <p className="text-xs font-bold text-slate-800">เผยแพร่และรับคำตอบ</p>
-                          <p className="mt-0.5 text-[11px] text-slate-500">ควบคุมการเข้าถึงแบบประเมิน</p>
+                          <p className="text-sm font-bold text-slate-900">เผยแพร่และรับคำตอบ</p>
+                          <p className="mt-1 text-xs leading-5 text-slate-500">ควบคุมการเข้าถึงแบบประเมิน</p>
                         </div>
                         <AdminStatusBadge tone={surveyAvailability(selected).tone}>
                           {surveyAvailability(selected).label}
@@ -593,14 +593,14 @@ export function SurveyManagementPage() {
                         >
                           {selected.enabled ? "ปิดรับคำตอบ" : "เปิดรับคำตอบ"}
                         </AdminButton>
-                        <AdminButton variant="secondary" icon={<QrCode className="h-4 w-4" />} onClick={() => openSurveyQr(selected)} disabled={!selected.enabled}>คิวอาร์โค้ด</AdminButton>
+                        <AdminButton className="w-full justify-center" variant="secondary" icon={<QrCode className="h-4 w-4" />} onClick={() => openSurveyQr(selected)} disabled={!selected.enabled}>จัดการคิวอาร์โค้ด</AdminButton>
                       </div>
                     </section>
 
                   </div>
                 </div>
                 <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3">
-                  <p className="text-xs font-semibold text-blue-900">การเปิดรับคำตอบ</p>
+                  <p className="text-sm font-semibold text-blue-900">การเปิดรับคำตอบ</p>
                   <p className="mt-1 text-xs leading-5 text-blue-800/80">
                     แยกจากสถานะกิจกรรมโดยอิสระ หากไม่กำหนดวันและเวลา ระบบจะเปิดรับคำตอบต่อเนื่องจนกว่าจะปิดใช้งาน
                   </p>
