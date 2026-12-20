@@ -138,97 +138,33 @@ export function permissionDefinition(permission: AdminPermission): PermissionDef
   return PERMISSION_CATALOG.find((item) => item.key === permission)!;
 }
 
-const CONTENT: readonly AdminPermission[] = [
-  "overview.read",
-  "cms.read",
-  "cms.create",
-  "cms.update",
-  "cms.publish",
-  "cms.archive",
-  "projects.read",
-  "projects.create",
-  "projects.update",
-  "projects.publish",
-  "projects.archive",
-  "partners.read",
-  "partners.create",
-  "partners.update",
-  "partners.archive",
-  "services.read",
-  "services.create",
-  "services.update",
-  "services.publish",
-  "services.archive",
-  "navigation.read",
-  "navigation.create",
-  "navigation.update",
-  "navigation.archive",
-  "footer.read",
-  "footer.update",
-  "survey.read",
-  "survey.create",
-  "survey.update",
-  "survey.archive",
-  "survey.audit.read",
-  "ai.command.read",
-  "ai.command.queue.read",
-  "ai.command.execution.read",
-  "ai.command.approval.read",
-];
-const OPERATIONS: readonly AdminPermission[] = [
-  "overview.read",
-  "activities.read",
-  "activities.create",
-  "activities.update",
-  "activities.publish",
-  "activities.archive",
-  "learning_centers.read",
-  "learning_centers.create",
-  "learning_centers.update",
-  "learning_centers.publish",
-  "learning_centers.archive",
-  "store.read",
-  "store.manage",
-  "survey.read",
-  "survey.create",
-  "survey.update",
-  "survey.archive",
-  "survey.audit.read",
-  "ai.command.read",
-  "ai.command.queue.read",
-  "ai.command.execution.read",
-  "ai.command.approval.read",
-];
-const FACILITY: readonly AdminPermission[] = [
-  "overview.read",
-  "facility.read",
-  "facility.manage",
-  "survey.read",
-  "survey.audit.read",
-  "ai.command.read",
-  "ai.command.queue.read",
-  "ai.command.execution.read",
-  "ai.command.approval.read",
-];
+/**
+ * Transitional single-level Admin access.
+ *
+ * Legacy role values remain accepted temporarily so existing accounts and
+ * database policies continue to work during Phase 1. They no longer produce
+ * different permission sets: every recognized central Admin has the same
+ * Admin Portal permissions. The legacy role schema/UI can be removed only
+ * after the account-management and database migration work is completed.
+ */
 const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
   SUPER_ADMIN: ADMIN_PERMISSIONS,
-  CONTENT_ADMIN: CONTENT,
-  OPERATIONS_ADMIN: OPERATIONS,
-  FACILITY_ADMIN: FACILITY,
+  CONTENT_ADMIN: ADMIN_PERMISSIONS,
+  OPERATIONS_ADMIN: ADMIN_PERMISSIONS,
+  FACILITY_ADMIN: ADMIN_PERMISSIONS,
 };
 
 export function isAdminRole(value: unknown): value is AdminRole {
   return typeof value === "string" && (ADMIN_ROLES as readonly string[]).includes(value);
 }
+
 export function hasAdminPermission(
   role: AdminRole | null | undefined,
   permission: string,
 ): boolean {
-  return (
-    role === "SUPER_ADMIN" ||
-    Boolean(role && ROLE_PERMISSIONS[role].includes(permission as AdminPermission))
-  );
+  return Boolean(role && isAdminRole(role) && ROLE_PERMISSIONS[role].includes(permission as AdminPermission));
 }
+
 export function permissionsForRole(role: AdminRole | null | undefined): AdminPermission[] {
-  return role ? [...ROLE_PERMISSIONS[role]] : [];
+  return role && isAdminRole(role) ? [...ROLE_PERMISSIONS[role]] : [];
 }
