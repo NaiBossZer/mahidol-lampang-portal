@@ -52,9 +52,9 @@ export async function onRequest({ request, env }: Context, next: () => Promise<R
     // Return a small, redacted diagnostic because Preview logs may be unavailable.
     // Never expose request headers, cookies, tokens, or stack traces.
     const diagnosticMessage = detail.message
-      .replace(/https?:\\/\\/[^\\s"'<>]+/gi, "[redacted-url]")
-      .replace(/Bearer\\s+[^\\s"'<>]+/gi, "Bearer [redacted]")
-      .replace(/eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+/g, "[redacted-token]")
+      .replace(/https?:\/\/[^\s"'<>]+/gi, "[redacted-url]")
+      .replace(/Bearer\s+[^\s"'<>]+/gi, "Bearer [redacted]")
+      .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted-token]")
       .slice(0, 240);
     console.error("Admin API downstream handler failure", {
       name: detail.name,
