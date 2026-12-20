@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { ApiRequest, ApiResponse } from "./_http";
 import { json } from "./_http";
-import { hasAdminPermission, isAdminRole, type AdminRole } from "../src/auth/permissions";
+import { hasAdminPermission, type AdminRole } from "../src/auth/permissions";
 import { createDefaultAuthorization, type AdminIdentity } from "../src/auth/authorization";
 
 /**
