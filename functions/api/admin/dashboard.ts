@@ -109,6 +109,18 @@ async function onRequestGetInner({ request, env }: { request: Request; env: Env 
   if (!accessToken) return json({ success: false, error: "Unauthorized" }, 401);
 
   try {
+    const config = supabaseConfig(env);
+    if (!config.configured) {
+      console.error("GET /api/admin/dashboard: Supabase environment is not configured", {
+        hasSupabaseUrl: Boolean(config.url),
+        hasSupabaseKey: Boolean(config.key),
+      });
+      return json(
+        { success: false, error: "Supabase is not configured for this Preview deployment", code: "DASHBOARD_SUPABASE_NOT_CONFIGURED" },
+        503,
+      );
+    }
+
     const [
       activities,
       occurrences,
@@ -194,8 +206,31 @@ async function onRequestGetInner({ request, env }: { request: Request; env: Env 
       },
     });
   } catch (error) {
-    console.error("GET /api/admin/dashboard", error);
-    return json({ success: false, error: "ไม่สามารถโหลดข้อมูล Dashboard ได้" }, 500);
+    if (error instanceof DashboardQueryError) {
+      console.error("GET /api/admin/dashboard query failure", {
+        table: error.table,
+        status: error.status,
+        message: error.message.slice(0, 500),
+      });
+      return json(
+        {
+          success: false,
+          error: "ไม่สามารถอ่านข้อมูล Dashboard จากฐานข้อมูลได้",
+          code: "DASHBOARD_QUERY_FAILED",
+          details: { table: error.table, upstreamStatus: error.status },
+        },
+        502,
+      );
+    }
+
+    const detail = error instanceof Error
+      ? { name: error.name, message: error.message.slice(0, 500) }
+      : { name: "UnknownError", message: "Unexpected dashboard data failure" };
+    console.error("GET /api/admin/dashboard data failure", detail);
+    return json(
+      { success: false, error: "ไม่สามารถโหลดข้อมูล Dashboard ได้", code: "DASHBOARD_DATA_FAILED" },
+      500,
+    );
   }
 }
 
