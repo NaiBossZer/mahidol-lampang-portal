@@ -697,9 +697,9 @@ export function SurveyManagementPage() {
                 </div>
               </div>
 
-              <div className="grid items-start gap-5 p-5 sm:p-6 xl:grid-cols-[minmax(300px,.85fr)_minmax(480px,1.15fr)]">
-                <div className="order-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-5 xl:order-2">
-                  <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_160px_auto]">
+              <div className="grid items-stretch gap-5 p-5 sm:p-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                <div className="order-2 flex h-full min-w-0 w-full flex-col rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6 xl:order-2">
+                  <div className="grid w-full gap-4 md:grid-cols-[minmax(0,1fr)_220px]">
                     <label className="block">
                       <span className="mb-1 block text-sm font-semibold text-slate-700">ข้อความคำถาม</span>
                       <input
@@ -734,13 +734,13 @@ export function SurveyManagementPage() {
                     <AdminButton
                       variant="primary"
                       icon={<Save className="h-4 w-4" />}
-                      className="self-end"
+                      className="h-11 w-full justify-center self-end"
                       onClick={() => void saveQuestion()}
                     >
                       บันทึกคำถาม
                     </AdminButton>
                   </div>
-                  <div className="mt-3 grid gap-3 md:grid-cols-3">
+                  <div className="mt-4 grid w-full gap-4 md:grid-cols-2">
                     <label className="block">
                       <span className="mb-1 block text-xs font-semibold text-slate-600">
                         หัวข้อ / ส่วนของแบบประเมิน
@@ -788,7 +788,7 @@ export function SurveyManagementPage() {
                       </div>
                     </label>
                     {["single_choice", "multi_choice"].includes(String(draft.question_type)) && (
-                      <div className="block min-w-0 rounded-xl border border-slate-200 bg-white p-4 md:col-span-2">
+                      <div className="block min-w-0 w-full rounded-xl border border-slate-200 bg-white p-4 sm:p-5 md:col-span-2">
                         <div className="mb-2 flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-slate-700">ตัวเลือกคำตอบ</span>
                           <span className="text-xs text-slate-500">เพิ่มทีละข้อ ไม่ต้องคั่นด้วยเครื่องหมาย</span>
