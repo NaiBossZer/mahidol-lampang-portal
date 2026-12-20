@@ -11,18 +11,14 @@ type Status = {
 
 function normalizeQrSource(value: string): string {
   const source = value.trim();
-  if (/^<svg[\s>]/i.test(source)) {
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
+
+  // Supabase may return a raw SVG document, including an XML declaration
+  // and generated comments before the opening <svg> element.
+  if (/^data:image\//i.test(source)) return source;
+  if (/^(?:<\?xml\b|<svg\b)/i.test(source)) {
+    return `data:image/svg+xml;utf8,${encodeURIComponent(source)}`;
   }
-  if (/^data:image\/svg\+xml/i.test(source)) {
-    const comma = source.indexOf(",");
-    if (comma < 0) return source;
-    const metadata = source.slice(0, comma);
-    const payload = source.slice(comma + 1);
-    if (/;base64/i.test(metadata) || /%3Csvg/i.test(payload)) return source;
-    return `${metadata},${encodeURIComponent(payload)}`;
-  }
-  // Keep PNG/base64 and already-valid image data URLs unchanged.
+
   return source;
 }
 
