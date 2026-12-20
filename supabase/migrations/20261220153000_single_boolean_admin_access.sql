@@ -12,7 +12,7 @@ SECURITY INVOKER
 SET search_path = ''
 AS $function$
   SELECT
-    COALESCE((auth.jwt() -> 'app_metadata' ->> 'is_admin')::boolean, false) = false
+    COALESCE(auth.jwt() -> 'app_metadata' ->> 'is_admin', 'false') <> 'true'
     OR COALESCE((auth.jwt() ->> 'aal'), 'aal1') = 'aal2';
 $function$;
 
@@ -49,7 +49,7 @@ STABLE
 SECURITY DEFINER
 SET search_path = public, auth
 AS $function$
-  SELECT COALESCE((auth.jwt() -> 'app_metadata' ->> 'is_admin')::boolean, false);
+  SELECT COALESCE(auth.jwt() -> 'app_metadata' ->> 'is_admin', 'false') = 'true';
 $function$;
 
 REVOKE ALL ON FUNCTION public.is_central_admin() FROM PUBLIC, anon;
@@ -89,7 +89,7 @@ BEGIN
     sp.department,
     sp.role,
     COALESCE(sp.active, true),
-    COALESCE((u.raw_app_meta_data ->> 'is_admin')::boolean, false),
+    COALESCE(u.raw_app_meta_data ->> 'is_admin', 'false') = 'true',
     sp.personnel_id,
     u.created_at,
     u.updated_at
@@ -129,7 +129,7 @@ BEGIN
   FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'USER_NOT_FOUND'; END IF;
 
-  old_is_admin := COALESCE((target_meta ->> 'is_admin')::boolean, false);
+  old_is_admin := COALESCE(target_meta ->> 'is_admin', 'false') = 'true';
 
   UPDATE auth.users
   SET raw_app_meta_data =
