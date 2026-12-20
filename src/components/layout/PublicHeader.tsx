@@ -102,7 +102,7 @@ export function PublicHeader() {
               to={item.to}
               className={`${navItemClass} gap-2 ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
             >
-              <item.Icon size={18} strokeWidth={2} aria-hidden="true" />
+              <item.Icon size={16} strokeWidth={2} aria-hidden="true" />
               <span>{navLabel(item)}</span>
             </Link>
           ))}
@@ -115,10 +115,10 @@ export function PublicHeader() {
               aria-haspopup="menu"
               aria-controls="desktop-centers-menu"
             >
-              <Building2 size={17} aria-hidden="true" />
+              <Building2 size={15} aria-hidden="true" />
               {text("ศูนย์", "Centers")}
               <ChevronDown
-                size={16}
+                size={14}
                 className={`transition-transform ${centersOpen ? "rotate-180" : ""}`}
                 aria-hidden="true"
               />
@@ -149,7 +149,7 @@ export function PublicHeader() {
               to={item.to}
               className={`${navItemClass} ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
             >
-              <item.Icon size={18} strokeWidth={2} aria-hidden="true" />
+              <item.Icon size={16} strokeWidth={2} aria-hidden="true" />
               <span>{navLabel(item)}</span>
             </Link>
           ))}
@@ -171,20 +171,20 @@ export function PublicHeader() {
             aria-label={text("ตะกร้าสินค้า", "Shopping cart")}
             className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]"
           >
-            <ShoppingCart size={20} aria-hidden="true" />
+            <ShoppingCart size={18} aria-hidden="true" />
           </Link>
           <Link
             to="/account/login"
             className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
-            <UserRound size={17} aria-hidden="true" />
+            <UserRound size={16} aria-hidden="true" />
             {text("เข้าสู่ระบบ", "Log in")}
           </Link>
           <Link
             to="/register"
             className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#D6A84F] px-4 py-2 text-sm font-semibold text-[#F4E8C5] transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
-            <UserPlus size={17} aria-hidden="true" />
+            <UserPlus size={16} aria-hidden="true" />
             {text("สมัครสมาชิก", "Sign up")}
           </Link>
         </div>
@@ -216,13 +216,13 @@ export function PublicHeader() {
                 onClick={closeMenus}
                 className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white" : "text-white hover:bg-white/10"}`}
               >
-                <item.Icon size={18} strokeWidth={2} aria-hidden="true" />
+                <item.Icon size={16} strokeWidth={2} aria-hidden="true" />
                 <span>{navLabel(item)}</span>
               </Link>
             ))}
             <div className="rounded-2xl border border-white/10 p-2">
               <p className="flex items-center gap-2 px-2 py-1 text-xs font-semibold tracking-wide text-[#F4E8C5]">
-                <Building2 size={15} aria-hidden="true" />
+                <Building2 size={14} aria-hidden="true" />
                 {text("ศูนย์", "Centers")}
               </p>
               {centerItems.map((item) => (
@@ -232,7 +232,7 @@ export function PublicHeader() {
                   onClick={closeMenus}
                   className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] font-semibold text-white" : "text-white hover:bg-white/10"}`}
                 >
-                  <Building2 size={16} aria-hidden="true" />
+                  <Building2 size={15} aria-hidden="true" />
                   {item.label}
                 </Link>
               ))}
@@ -260,7 +260,7 @@ export function PublicHeader() {
                 onClick={closeMenus}
                 className="flex min-h-11 flex-1 items-center justify-center rounded-full border border-white/25 px-3 py-3 text-sm font-semibold text-white"
               >
-                <UserPlus size={17} aria-hidden="true" />
+                <UserPlus size={16} aria-hidden="true" />
                 {text("สมัครสมาชิก", "Sign up")}
               </Link>
               <Link
@@ -268,7 +268,7 @@ export function PublicHeader() {
                 onClick={closeMenus}
                 className="flex min-h-11 flex-[2] items-center justify-center rounded-full bg-[#00A878] px-3 py-3 text-sm font-semibold text-white"
               >
-                <UserRound size={17} aria-hidden="true" />
+                <UserRound size={16} aria-hidden="true" />
                 {text("เข้าสู่ระบบ", "Log in")}
               </Link>
             </div>
