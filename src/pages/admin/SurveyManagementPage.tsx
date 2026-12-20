@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ActivitySurveyStudioPage } from "./ActivitySurveyStudioPage";
 import { ArrowLeft, Bot, CheckCircle2, ClipboardList, Copy, Download, ExternalLink, Eye, FileText, Plus, QrCode, RefreshCw, Save, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -63,6 +63,7 @@ function fromLocalDateTimeInput(value: string) {
 }
 
 export function SurveyManagementPage() {
+  const location = useLocation();
   const [occurrences, setOccurrences] = useState<ActivityOccurrence[]>([]);
   const [surveys, setSurveys] = useState<AdminSurvey[]>([]);
   const [selected, setSelected] = useState<AdminSurvey | null>(null);
@@ -75,7 +76,10 @@ export function SurveyManagementPage() {
   const [loading, setLoading] = useState(true);
   const [surveyTitleDraft, setSurveyTitleDraft] = useState("");
   const [surveyTitleSaving, setSurveyTitleSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"list" | "builder" | "workflow">("list");
+  const [activeTab, setActiveTab] = useState<"list" | "builder" | "workflow">(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    return tab === "builder" || tab === "workflow" ? tab : "list";
+  });
   const [previewSurvey, setPreviewSurvey] = useState<AdminSurvey | null>(null);
   const [testResponsesSurvey, setTestResponsesSurvey] = useState<AdminSurvey | null>(null);
   const [qrSurvey, setQrSurvey] = useState<AdminSurvey | null>(null);
@@ -114,6 +118,11 @@ export function SurveyManagementPage() {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    const tab = new URLSearchParams(location.search).get("tab");
+    setActiveTab(tab === "builder" || tab === "workflow" ? tab : "list");
+  }, [location.search]);
 
   useEffect(() => {
     void load();
