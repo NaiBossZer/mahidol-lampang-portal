@@ -74,9 +74,17 @@ The following changes have been committed to the feature branch:
 
 ## Not implemented / not yet verified
 
-- Public signup and email OTP verification UI/API are not implemented yet.
+- Public signup and email OTP verification UI/API are now present on the feature branch. They depend on Supabase Email Confirmations being enabled and the confirmation email template rendering `{{ .Token }}` as a six-digit code. That Supabase setting/template has not been changed or verified yet.
 - Recovery codes are not implemented. Current Supabase JavaScript Auth MFA documentation states recovery codes are not supported by that API; a second independently stored TOTP factor is the currently documented backup approach. If literal one-time recovery codes remain mandatory, they require a separately designed, hashed, single-use recovery mechanism with rate limiting and audit logging.
 - Admin-authorized MFA reset workflow is not implemented. No existing factor is deleted or reset automatically.
 - Database/RLS AAL2 policies have not been applied. Current implementation gates Cloudflare Admin APIs; a full database-wide AAL2 policy rollout requires auditing existing policies and every non-admin data access path first.
 - Supabase Auth email confirmation, OTP template, MFA settings, and Cloudflare secrets were not changed.
 - Build, typecheck, and live Supabase MFA integration tests have not been run from this connector session. Do not deploy or merge until these pass and an existing administrator completes a real login test.
+
+
+## Additional signup implementation
+
+- Added `/register` with email/password registration and a six-digit email OTP verification step.
+- Added `/api/auth/signup` and `/api/auth/verify-email`; the latter sets HttpOnly session cookies only after Supabase confirms the signup OTP.
+- New public accounts do not receive an administrator role. Accounts without an approved `app_metadata.role` remain outside Central Admin authorization.
+- After email verification, new accounts are sent to mandatory TOTP enrollment before returning to the public portal.
