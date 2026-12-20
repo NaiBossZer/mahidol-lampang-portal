@@ -31,6 +31,14 @@ async function handlePost({ request, env }: PagesContext): Promise<Response> {
     );
   }
 
+  const authUser = result.user && typeof result.user === "object"
+    ? result.user as Record<string, unknown>
+    : null;
+  const emailConfirmedAt = authUser?.email_confirmed_at ?? authUser?.confirmed_at;
+  if (!emailConfirmedAt) {
+    return json({ error: "กรุณายืนยันอีเมลจากลิงก์ที่ส่งไปก่อนเข้าสู่ระบบ" }, 403);
+  }
+
   const accessToken = typeof result.access_token === "string" ? result.access_token : "";
   const refreshToken = typeof result.refresh_token === "string" ? result.refresh_token : "";
   if (!accessToken || !refreshToken)
