@@ -104,8 +104,11 @@ BEGIN
   IF has_function_privilege('anon', 'public.admin_delete_activity(uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'anon can execute admin_delete_activity';
   END IF;
-  IF has_function_privilege('anon', 'public.set_central_admin_role(uuid,text)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'anon can execute set_central_admin_role';
+  IF to_regprocedure('public.set_central_admin_role(uuid,text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'legacy set_central_admin_role RPC still exists';
+  END IF;
+  IF has_function_privilege('anon', 'public.set_central_admin_access(uuid,boolean)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'anon can execute set_central_admin_access';
   END IF;
   IF has_function_privilege('anon', 'public.audit_survey_question_change()', 'EXECUTE') THEN
     RAISE EXCEPTION 'anon can directly execute a trigger-only function';
