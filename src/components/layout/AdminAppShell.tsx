@@ -14,7 +14,7 @@ const navGroups: readonly NavGroup[] = [
   { id: "activities", label: "บริหารกิจกรรม & Survey", icon: Activity, items: [
     { to: "/admin/activities", label: "รายการกิจกรรมโครงการ", icon: Activity, permission: "activities.read" },
     { to: "/admin/activity-registrations", label: "ลงทะเบียนผู้เข้าร่วม", icon: Users, permission: "activities.read" },
-    { to: "/admin/surveys", label: "E รายการแบบประเมิน", icon: FileText, permission: "survey.read" },
+    { to: "/admin/surveys", label: "รายการแบบประเมิน", icon: FileText, permission: "survey.read" },
   ] },
 
 ];
@@ -30,7 +30,7 @@ const PATH_TITLE_MAP: Record<string, { group: string; title: string }> = {
   "/admin": { group: "ระบบหลังบ้าน", title: "Central Admin" },
   "/admin/activities": { group: "บริหารกิจกรรม & Survey", title: "รายการกิจกรรมโครงการ" },
   "/admin/activity-registrations": { group: "บริหารกิจกรรม & Survey", title: "ลงทะเบียนผู้เข้าร่วม" },
-  "/admin/surveys": { group: "บริหารกิจกรรม & Survey", title: "E รายการแบบประเมิน" },
+  "/admin/surveys": { group: "บริหารกิจกรรม & Survey", title: "รายการแบบประเมิน" },
   "/admin/cms": { group: "คลังเอกสารราชการ", title: "คลังเอกสารราชการ" },
   "/admin/facility-safety": { group: "อาคาร & ความปลอดภัย", title: "Facility-Safety Dashboard" },
   "/admin/electricity-reports": { group: "อาคาร & สาธารณูปโภค", title: "รายงานค่าไฟฟ้าและพลังงาน (EE Report)" },
