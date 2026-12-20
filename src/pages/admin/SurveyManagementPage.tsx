@@ -788,7 +788,7 @@ export function SurveyManagementPage() {
                       </div>
                     </label>
                     {["single_choice", "multi_choice"].includes(String(draft.question_type)) && (
-                      <div className="block min-w-0">
+                      <div className="block min-w-0 rounded-xl border border-slate-200 bg-white p-4 md:col-span-2">
                         <div className="mb-2 flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-slate-700">ตัวเลือกคำตอบ</span>
                           <span className="text-xs text-slate-500">เพิ่มทีละข้อ ไม่ต้องคั่นด้วยเครื่องหมาย</span>
