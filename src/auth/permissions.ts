@@ -1,9 +1,4 @@
-export const ADMIN_ROLES = [
-  "SUPER_ADMIN",
-  "CONTENT_ADMIN",
-  "OPERATIONS_ADMIN",
-  "FACILITY_ADMIN",
-] as const;
+export const ADMIN_ROLES = ["ADMIN"] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 export const ADMIN_PERMISSIONS = [
   "overview.read",
@@ -138,33 +133,22 @@ export function permissionDefinition(permission: AdminPermission): PermissionDef
   return PERMISSION_CATALOG.find((item) => item.key === permission)!;
 }
 
-/**
- * Transitional single-level Admin access.
- *
- * Legacy role values remain accepted temporarily so existing accounts and
- * database policies continue to work during Phase 1. They no longer produce
- * different permission sets: every recognized central Admin has the same
- * Admin Portal permissions. The legacy role schema/UI can be removed only
- * after the account-management and database migration work is completed.
- */
+/** One central Admin designation; no functional role hierarchy. */
 const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
-  SUPER_ADMIN: ADMIN_PERMISSIONS,
-  CONTENT_ADMIN: ADMIN_PERMISSIONS,
-  OPERATIONS_ADMIN: ADMIN_PERMISSIONS,
-  FACILITY_ADMIN: ADMIN_PERMISSIONS,
+  ADMIN: ADMIN_PERMISSIONS,
 };
 
 export function isAdminRole(value: unknown): value is AdminRole {
-  return typeof value === "string" && (ADMIN_ROLES as readonly string[]).includes(value);
+  return value === "ADMIN";
 }
 
 export function hasAdminPermission(
   role: AdminRole | null | undefined,
   permission: string,
 ): boolean {
-  return Boolean(role && isAdminRole(role) && ROLE_PERMISSIONS[role].includes(permission as AdminPermission));
+  return role === "ADMIN" && ROLE_PERMISSIONS.ADMIN.includes(permission as AdminPermission);
 }
 
 export function permissionsForRole(role: AdminRole | null | undefined): AdminPermission[] {
-  return role && isAdminRole(role) ? [...ROLE_PERMISSIONS[role]] : [];
+  return role === "ADMIN" ? [...ROLE_PERMISSIONS.ADMIN] : [];
 }
