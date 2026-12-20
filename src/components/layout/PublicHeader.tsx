@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, Menu, ShoppingCart, X } from "lucide-react";
+import { Building2, CalendarDays, ChevronDown, Home, MapPinned, Menu, ShoppingCart, Store, UserPlus, UserRound, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageContext";
 
@@ -10,10 +10,10 @@ const centerItems = [
 ];
 
 const navItems = [
-  { th: "หน้าแรก", en: "Home", to: "/" },
-  { th: "กิจกรรม", en: "Activities", to: "/activities" },
-  { th: "แผนที่", en: "Site Map", to: "/site-map" },
-  { th: "ร้านค้า", en: "Store", to: "/storefront" },
+  { th: "หน้าแรก", en: "Home", to: "/", Icon: Home },
+  { th: "กิจกรรม", en: "Activities", to: "/activities", Icon: CalendarDays },
+  { th: "แผนที่", en: "Site Map", to: "/site-map", Icon: MapPinned },
+  { th: "ร้านค้า", en: "Store", to: "/storefront", Icon: Store },
 ];
 
 function isActivePath(pathname: string, to: string) {
@@ -22,7 +22,7 @@ function isActivePath(pathname: string, to: string) {
 }
 
 const navItemClass =
-  "inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]";
+  "inline-flex min-h-11 items-center justify-center rounded-full px-3 py-2 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]";
 
 export function PublicHeader() {
   const location = useLocation();
@@ -51,11 +51,11 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#D6A84F]/70 bg-[#0F3553] text-white shadow-[0_4px_18px_rgba(15,53,83,0.18)]">
-      <div className="mx-auto flex min-h-[88px] max-w-[1280px] items-center gap-4 px-4 py-3 sm:px-6 xl:gap-6 xl:px-8">
+      <div className="mx-auto flex min-h-[88px] max-w-[1280px] items-center gap-2 px-4 py-3 sm:px-6 xl:gap-3 xl:px-6">
         <Link
           to="/"
           onClick={closeMenus}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]"
+          className="flex min-w-0 flex-none items-center gap-2 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]"
           aria-label={text("งานพันธกิจเพื่อสังคม — กลับหน้าหลัก", "Social Engagement — Home")}
         >
           <div
@@ -84,25 +84,25 @@ export function PublicHeader() {
               height="44"
             />
           </div>
-          <div className="hidden min-w-0 text-left leading-tight sm:block">
-            <p className="truncate text-sm font-bold text-white">งานพันธกิจเพื่อสังคม</p>
-            <p className="mt-0.5 max-w-[360px] text-[11px] font-medium leading-4 text-[#F4E8C5]">
-              คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล
-            </p>
+          <div className="hidden w-[160px] shrink-0 text-left leading-snug sm:block">
+            <p className="text-xs font-bold leading-5 text-white">งานพันธกิจเพื่อสังคม</p>
+            <p className="text-[10px] font-medium leading-4 text-[#F4E8C5]">คณะสิ่งแวดล้อมและทรัพยากรศาสตร์</p>
+            <p className="text-[10px] font-medium leading-4 text-[#F4E8C5]">มหาวิทยาลัยมหิดล</p>
           </div>
         </Link>
 
         <nav
-          className="hidden items-center gap-1.5 xl:flex"
+          className="hidden shrink-0 items-center gap-0.5 xl:flex"
           aria-label={text("เมนูหลัก", "Main navigation")}
         >
           {navItems.slice(0, 2).map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className={`${navItemClass} ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
+              className={`${navItemClass} gap-2 ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
             >
-              {navLabel(item)}
+              <item.Icon size={16} strokeWidth={2} aria-hidden="true" />
+              <span>{navLabel(item)}</span>
             </Link>
           ))}
           <div className="relative">
@@ -114,9 +114,10 @@ export function PublicHeader() {
               aria-haspopup="menu"
               aria-controls="desktop-centers-menu"
             >
+              <Building2 size={15} aria-hidden="true" />
               {text("ศูนย์", "Centers")}
               <ChevronDown
-                size={16}
+                size={14}
                 className={`transition-transform ${centersOpen ? "rotate-180" : ""}`}
                 aria-hidden="true"
               />
@@ -145,14 +146,15 @@ export function PublicHeader() {
             <Link
               key={item.to}
               to={item.to}
-              className={`${navItemClass} ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
+              className={`${navItemClass} gap-2 ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)]" : "text-white/95 hover:bg-white/10"}`}
             >
-              {navLabel(item)}
+              <item.Icon size={16} strokeWidth={2} aria-hidden="true" />
+              <span>{navLabel(item)}</span>
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 xl:flex">
+        <div className="hidden shrink-0 items-center gap-1 xl:flex">
           <button
             type="button"
             onClick={() => setLanguage(isEnglish ? "th" : "en")}
@@ -168,13 +170,21 @@ export function PublicHeader() {
             aria-label={text("ตะกร้าสินค้า", "Shopping cart")}
             className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]"
           >
-            <ShoppingCart size={20} aria-hidden="true" />
+            <ShoppingCart size={18} aria-hidden="true" />
           </Link>
           <Link
-            to="/login"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#00A878] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(0,168,120,0.22)] transition hover:bg-[#00966D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]"
+            to="/account/login"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
+            <UserRound size={16} aria-hidden="true" />
             {text("เข้าสู่ระบบ", "Log in")}
+          </Link>
+          <Link
+            to="/register"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D6A84F] px-4 py-2 text-sm font-semibold text-[#F4E8C5] transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
+          >
+            <UserPlus size={16} aria-hidden="true" />
+            {text("สมัครสมาชิก", "Sign up")}
           </Link>
         </div>
 
@@ -203,13 +213,15 @@ export function PublicHeader() {
                 key={item.to}
                 to={item.to}
                 onClick={closeMenus}
-                className={`flex min-h-11 items-center rounded-xl px-3 py-3 text-sm font-semibold ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white" : "text-white hover:bg-white/10"}`}
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white" : "text-white hover:bg-white/10"}`}
               >
-                {navLabel(item)}
+                <item.Icon size={16} strokeWidth={2} aria-hidden="true" />
+                <span>{navLabel(item)}</span>
               </Link>
             ))}
             <div className="rounded-2xl border border-white/10 p-2">
-              <p className="px-2 py-1 text-xs font-semibold tracking-wide text-[#F4E8C5]">
+              <p className="flex items-center gap-2 px-2 py-1 text-xs font-semibold tracking-wide text-[#F4E8C5]">
+                <Building2 size={14} aria-hidden="true" />
                 {text("ศูนย์", "Centers")}
               </p>
               {centerItems.map((item) => (
@@ -217,8 +229,9 @@ export function PublicHeader() {
                   key={item.to}
                   to={item.to}
                   onClick={closeMenus}
-                  className={`flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] font-semibold text-white" : "text-white hover:bg-white/10"}`}
+                  className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] font-semibold text-white" : "text-white hover:bg-white/10"}`}
                 >
+                  <Building2 size={15} aria-hidden="true" />
                   {item.label}
                 </Link>
               ))}
@@ -228,7 +241,7 @@ export function PublicHeader() {
                 key={item.to}
                 to={item.to}
                 onClick={closeMenus}
-                className={`flex min-h-11 items-center rounded-xl px-3 py-3 text-sm font-semibold ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white" : "text-white hover:bg-white/10"}`}
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${isActivePath(location.pathname, item.to) ? "bg-[#00A878] text-white" : "text-white hover:bg-white/10"}`}
               >
                 {navLabel(item)}
               </Link>
@@ -242,10 +255,19 @@ export function PublicHeader() {
                 {language === "th" ? "TH / EN" : "EN / TH"}
               </button>
               <Link
-                to="/login"
+                to="/register"
                 onClick={closeMenus}
-                className="flex min-h-11 flex-[2] items-center justify-center rounded-full bg-[#00A878] px-3 py-3 text-sm font-semibold text-white"
+                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/25 px-3 py-3 text-sm font-semibold text-white"
               >
+                <UserPlus size={16} aria-hidden="true" />
+                {text("สมัครสมาชิก", "Sign up")}
+              </Link>
+              <Link
+                to="/account/login"
+                onClick={closeMenus}
+                className="flex min-h-11 flex-[2] items-center justify-center gap-2 rounded-full bg-[#00A878] px-3 py-3 text-sm font-semibold text-white"
+              >
+                <UserRound size={16} aria-hidden="true" />
                 {text("เข้าสู่ระบบ", "Log in")}
               </Link>
             </div>
