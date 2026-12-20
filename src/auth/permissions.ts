@@ -142,11 +142,16 @@ export function isAdminRole(value: unknown): value is AdminRole {
   return value === "ADMIN";
 }
 
+/**
+ * The portal has exactly two account classes: Admin and User.
+ * Every Admin has full access; the permission argument is retained only for
+ * backwards-compatible callers and does not create per-feature restrictions.
+ */
 export function hasAdminPermission(
   role: AdminRole | null | undefined,
-  permission: string,
+  _permission: string,
 ): boolean {
-  return role === "ADMIN" && ROLE_PERMISSIONS.ADMIN.includes(permission as AdminPermission);
+  return role === "ADMIN";
 }
 
 export function permissionsForRole(role: AdminRole | null | undefined): AdminPermission[] {
