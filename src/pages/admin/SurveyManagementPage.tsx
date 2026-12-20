@@ -553,14 +553,14 @@ export function SurveyManagementPage() {
                         <p className="text-sm font-bold text-slate-900">ตรวจสอบแบบประเมิน</p>
                         <p className="mt-1 text-xs leading-5 text-slate-500">ตรวจความถูกต้องก่อนเปิดใช้งาน</p>
                       </div>
-                      <div className="flex flex-wrap gap-2">
-                        <AdminButton variant="secondary" icon={<Eye className="h-4 w-4" />} onClick={() => setPreviewSurvey(selected)}>ดูตัวอย่าง</AdminButton>
-                        <AdminButton variant="secondary" onClick={() => window.open(`/survey?surveyId=${encodeURIComponent(selected.id)}&mode=test`, "_blank", "noopener,noreferrer")}>ทดสอบแบบประเมิน</AdminButton>
-                        <AdminButton variant="secondary" onClick={() => setTestResponsesSurvey(selected)}>ผลทดสอบ</AdminButton>
+                      <div className="mt-auto grid grid-cols-1 gap-2 pt-3 sm:grid-cols-3">
+                        <AdminButton className="w-full justify-center" variant="secondary" icon={<Eye className="h-4 w-4" />} onClick={() => setPreviewSurvey(selected)}>ดูตัวอย่าง</AdminButton>
+                        <AdminButton className="w-full justify-center" variant="secondary" onClick={() => window.open(`/survey?surveyId=${encodeURIComponent(selected.id)}&mode=test`, "_blank", "noopener,noreferrer")}>ทดสอบแบบประเมิน</AdminButton>
+                        <AdminButton className="w-full justify-center" variant="secondary" onClick={() => setTestResponsesSurvey(selected)}>ผลทดสอบ</AdminButton>
                       </div>
                     </section>
 
-                    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3">
+                    <section className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <p className="text-sm font-bold text-slate-900">เผยแพร่และรับคำตอบ</p>
@@ -570,8 +570,9 @@ export function SurveyManagementPage() {
                           {surveyAvailability(selected).label}
                         </AdminStatusBadge>
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="mt-auto grid grid-cols-1 gap-2 pt-3 sm:grid-cols-2">
                         <AdminButton
+                          className="w-full justify-center"
                           variant={selected.enabled ? "secondary" : "primary"}
                           onClick={() =>
                             void updateAdminSurvey(selected.id, { enabled: !selected.enabled })
