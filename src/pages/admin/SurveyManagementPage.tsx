@@ -670,11 +670,11 @@ export function SurveyManagementPage() {
                 </div>
               </div>
 
-              <div className="grid items-start gap-5 p-5 sm:p-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(360px,.95fr)]">
+              <div className="grid items-start gap-5 p-5 sm:p-6 xl:grid-cols-[minmax(300px,.85fr)_minmax(480px,1.15fr)]">
                 <div className="order-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-5 xl:order-2">
                   <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_160px_auto]">
                     <label className="block">
-                      <span className="mb-1 block text-xs font-semibold text-slate-600">คำถาม</span>
+                      <span className="mb-1 block text-sm font-semibold text-slate-700">ข้อความคำถาม</span>
                       <input
                         value={String(draft.question_text ?? "")}
                         onChange={(event) =>
@@ -698,10 +698,10 @@ export function SurveyManagementPage() {
                         }
                         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-[#002d62] focus:ring-4 focus:ring-[#002d62]/10"
                       >
-                        <option value="rating">Rating 1–5</option>
-                        <option value="text">Text</option>
-                        <option value="single_choice">Single choice</option>
-                        <option value="multi_choice">Multi choice</option>
+                        <option value="rating">ให้คะแนน 1–5</option>
+                        <option value="text">คำตอบแบบข้อความ</option>
+                        <option value="single_choice">เลือก 1 คำตอบ</option>
+                        <option value="multi_choice">เลือกได้หลายคำตอบ</option>
                       </select>
                     </label>
                     <AdminButton
@@ -723,7 +723,7 @@ export function SurveyManagementPage() {
                         onChange={(event) =>
                           setDraft((current) => ({ ...current, section_key: event.target.value }))
                         }
-                        placeholder="general / opening / learning"
+                        placeholder="เช่น ข้อมูลทั่วไป หรือ ด้านวิทยากรและการจัดอบรม"
                         className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-[#002d62] focus:ring-4 focus:ring-[#002d62]/10"
                       />
                     </label>
@@ -775,7 +775,7 @@ export function SurveyManagementPage() {
                               .filter(Boolean),
                           }))
                         }
-                        placeholder="ตัวเลือก A, ตัวเลือก B"
+                        placeholder="ตัวเลือก A, ตัวเลือก B (คั่นด้วยเครื่องหมายจุลภาค)"
                         className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
                         disabled={
                           !["single_choice", "multi_choice"].includes(String(draft.question_type))
@@ -784,7 +784,7 @@ export function SurveyManagementPage() {
                     </label>
                   </div>
 
-                  <label className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-slate-600">
+                  <label className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-slate-700">
                     <input
                       type="checkbox"
                       checked={draft.required !== false}
@@ -817,7 +817,7 @@ export function SurveyManagementPage() {
                     selected.questions.map((question, index) => (
                       <div
                         key={question.id}
-                        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
+                        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:shadow-md"
                       >
                         <div className="flex items-start gap-3">
                           <button
