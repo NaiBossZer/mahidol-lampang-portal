@@ -4,7 +4,8 @@ export async function onRequestGet({request,env}:Ctx) {
   if (!supabaseConfig(env).configured || !getAccessToken(request)) return json({error:"กรุณาเข้าสู่ระบบก่อน"},401);
   const {response,body}=await authFetch(request,env,"factors");
   if (!response?.ok) return json({error:String(body?.message ?? "ไม่สามารถตรวจสอบ MFA ได้")},response?.status ?? 401);
-  const factors=Array.isArray(body?.factors)?body.factors:(Array.isArray(body?.all)?body.all:(Array.isArray(body?.totp)?body.totp:[]));
+  const factorData=body?.factors??body;
+  const factors=Array.isArray(factorData)?factorData:(Array.isArray(factorData?.all)?factorData.all:(Array.isArray(factorData?.totp)?factorData.totp:[]));
   const totp=factors.filter((f:any)=>f.factor_type==="totp" || f.type==="totp");
   const verified=totp.filter((f:any)=>f.status==="verified");
   const pending=totp.filter((f:any)=>f.status!=="verified");
