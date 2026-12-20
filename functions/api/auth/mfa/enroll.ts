@@ -92,7 +92,14 @@ export async function onRequestPost({ request, env }: Ctx) {
 
   const { response, body } = await authFetch(request, env, "factors", {
     method: "POST",
-    body: JSON.stringify({ factor_type: "totp", friendly_name: friendlyName }),
+    // "issuer" controls the service/provider label encoded in the
+    // otpauth:// URI shown by Google Authenticator. friendly_name alone
+    // names the Supabase factor but does not replace the issuer.
+    body: JSON.stringify({
+      factor_type: "totp",
+      friendly_name: friendlyName,
+      issuer: "SOCIAL ENGAGEMENT @ MULP",
+    }),
   });
   if (!response?.ok) {
     return json(
