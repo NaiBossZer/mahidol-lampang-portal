@@ -68,6 +68,47 @@ export function ActivityDetailPage() {
               }
             />
           </div>
+          {activity.surveySummary && (
+            <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="activity-survey-summary-title">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-local-terracotta">PUBLIC EVALUATION INSIGHTS</p>
+                  <h2 id="activity-survey-summary-title" className="mt-2 text-xl font-black text-brand-navy">ผลการประเมินจากผู้เข้าร่วม</h2>
+                  <p className="mt-1 text-sm text-slate-500">สรุปจากคำตอบแบบประเมินจริงของกิจกรรมนี้</p>
+                </div>
+                <div className="min-w-32 rounded-2xl bg-emerald-50 px-4 py-3 text-right">
+                  <p className="text-3xl font-black text-emerald-800">{activity.surveySummary.averageScore?.toFixed(2) ?? "—"}<span className="ml-1 text-sm font-semibold text-emerald-700">/ 5.00</span></p>
+                  <p className="text-xs font-semibold text-emerald-800">คะแนนเฉลี่ย</p>
+                </div>
+              </div>
+              {activity.surveySummary.respondents > 0 ? (
+                <>
+                  <p className="mt-4 text-sm text-slate-600">ผู้ตอบแบบประเมิน {activity.surveySummary.respondents.toLocaleString("th-TH")} คน · {activity.surveySummary.answeredScores.toLocaleString("th-TH")} คำตอบคะแนน</p>
+                  {activity.surveySummary.sections.length > 0 && (
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      {activity.surveySummary.sections.map((section) => {
+                        const sectionLabels: Record<string, string> = {
+                          satisfaction_content: "เนื้อหาและวิทยากร",
+                          satisfaction_practice: "กิจกรรมและการฝึกปฏิบัติ",
+                          satisfaction_management: "การบริหารจัดการ",
+                          satisfaction_overall: "ความพึงพอใจโดยภาพรวม",
+                        };
+                        return (
+                          <div key={section.sectionKey} className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                            <p className="text-xs leading-5 text-slate-500">{sectionLabels[section.sectionKey] ?? section.sectionKey}</p>
+                            <p className="mt-1 text-xl font-black text-brand-navy">{section.averageScore?.toFixed(2) ?? "—"}<span className="ml-1 text-xs font-semibold text-slate-400">/ 5</span></p>
+                            <p className="mt-1 text-[11px] text-slate-400">{section.answeredScores.toLocaleString("th-TH")} คำตอบ · {section.questionCount} ข้อ</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p className="mt-4 text-sm text-slate-500">ยังไม่มีข้อมูลการประเมินจากผู้เข้าร่วม</p>
+              )}
+            </section>
+          )}
           <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
             <div className="space-y-6">
               {activity.objective && (

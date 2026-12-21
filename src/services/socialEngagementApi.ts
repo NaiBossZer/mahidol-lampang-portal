@@ -16,6 +16,10 @@ function normalizeActivity(value: unknown): SocialActivity | null {
     featuredImage:
       typeof item["featuredImage"] === "string" ? item["featuredImage"] : "/main banner.jpg",
     system: "social",
+    surveySummary:
+      item["surveySummary"] && typeof item["surveySummary"] === "object"
+        ? (item["surveySummary"] as SocialActivity["surveySummary"])
+        : null,
   };
 
   const optionalFields = [

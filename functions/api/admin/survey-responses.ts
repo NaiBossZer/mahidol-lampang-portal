@@ -18,6 +18,10 @@ async function sb<T>(env: Env, token: string, path: string) {
   if (!r.ok) throw new Error(`Supabase REST ${r.status}`);
   return b as T;
 }
+function numeric(value: unknown): number | null {
+  const n = Number(value);
+  return value !== null && value !== undefined && value !== "" && Number.isFinite(n) ? n : null;
+}
 export async function onRequest({ request, env }: { request: Request; env: Env }) {
   if (request.method !== "GET")
     return json({ success: false, error: "Method Not Allowed" }, 405, { Allow: "GET" });
@@ -29,32 +33,80 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
   if (!hasAdminPermission(role, "survey.read"))
     return json({ success: false, error: "Forbidden" }, 403);
   try {
-    const responses = await sb<Row[]>(
-      env,
-      token,
-      "survey_responses?select=id,activity_id,occurrence_id,survey_id,submitted_at,age_group,affiliation,feedback,p2_location,p2_schedule,p2_readiness,p2_reception,p2_overall,p3_interest,p3_content,p3_clarity,p3_benefit,p3_application,p4_knowledge,p4_inspiration,p4_community_resource,p4_future_return&order=submitted_at.desc",
-    );
-    const questions = await sb<Row[]>(
-      env,
-      token,
-      "survey_questions?select=id,survey_id,section_key,question_text,question_type,scale_min,scale_max,active&order=order_index.asc",
-    );
-    const scores = responses.flatMap((r) =>
+    const [responses, questions, answers, activities, occurrences, surveys] = await Promise.all([
+      sb<Row[]>(env, token, "survey_responses?select=id,activity_id,occurrence_id,survey_id,submitted_at,age_group,affiliation,feedback,p2_location,p2_schedule,p2_readiness,p2_reception,p2_overall,p3_interest,p3_content,p3_clarity,p3_benefit,p3_application,p4_knowledge,p4_inspiration,p4_community_resource,p4_future_return&order=submitted_at.desc"),
+      sb<Row[]>(env, token, "survey_questions?select=id,survey_id,section_key,question_text,question_type,scale_min,scale_max,active&order=order_index.asc"),
+      sb<Row[]>(env, token, "survey_answers?select=id,response_id,question_id,answer_number"),
+      sb<Row[]>(env, token, "activities?select=id,title,slug,status&order=activity_date.desc"),
+      sb<Row[]>(env, token, "activity_occurrences?select=id,activity_id,occurrence_no,status"),
+      sb<Row[]>(env, token, "occurrence_surveys?select=id,occurrence_id,title,enabled"),
+    ]);
+
+    const questionById = new Map(questions.map((q) => [String(q.id), q]));
+    const responseById = new Map(responses.map((r) => [String(r.id), r]));
+    const answerRows = answers.flatMap((answer) => {
+      const response = responseById.get(String(answer.response_id));
+      const question = questionById.get(String(answer.question_id));
+      const score = numeric(answer.answer_number);
+      if (!response || !question || question.question_type !== "rating" || question.active !== true || score === null)
+        return [];
+      const min = numeric(question.scale_min) ?? 1;
+      const max = numeric(question.scale_max) ?? 5;
+      if (score < min || score > max) return [];
+      return [{ activityId: String(response.activity_id), responseId: String(response.id), sectionKey: String(question.section_key ?? "general"), questionId: String(question.id), score }];
+    });
+
+    const activitySummaries = activities.map((activity) => {
+      const activityId = String(activity.id);
+      const activityResponses = responses.filter((r) => String(r.activity_id) === activityId);
+      const scores = answerRows.filter((a) => a.activityId === activityId);
+      const sections = [...new Set(scores.map((a) => a.sectionKey))].map((sectionKey) => {
+        const sectionScores = scores.filter((a) => a.sectionKey === sectionKey);
+        const questionIds = new Set(sectionScores.map((a) => a.questionId));
+        return {
+          sectionKey,
+          questionCount: questionIds.size,
+          answeredScores: sectionScores.length,
+          averageScore: sectionScores.length ? sectionScores.reduce((sum, a) => sum + a.score, 0) / sectionScores.length : null,
+        };
+      });
+      const occurrenceIds = new Set(occurrences.filter((o) => String(o.activity_id) === activityId).map((o) => String(o.id)));
+      const linkedSurveys = surveys.filter((s) => occurrenceIds.has(String(s.occurrence_id)));
+      return {
+        activityId,
+        title: String(activity.title ?? ""),
+        slug: String(activity.slug ?? ""),
+        status: String(activity.status ?? ""),
+        respondents: new Set(activityResponses.map((r) => String(r.id))).size,
+        answeredScores: scores.length,
+        averageScore: scores.length ? scores.reduce((sum, a) => sum + a.score, 0) / scores.length : null,
+        sections,
+        surveyCount: linkedSurveys.length,
+        enabledSurveyCount: linkedSurveys.filter((s) => s.enabled === true).length,
+      };
+    }).filter((summary) => summary.respondents > 0 || summary.answeredScores > 0);
+
+    const legacyScores = responses.flatMap((r) =>
       Object.entries(r)
         .filter(([k, v]) => /^p[234]_/.test(k) && typeof v === "number")
-        .map(([field, value]) => ({ field, value: Number(value) })),
+        .map(([, value]) => Number(value)),
     );
-    const average = scores.length ? scores.reduce((a, x) => a + x.value, 0) / scores.length : null;
+    const average = legacyScores.length ? legacyScores.reduce((a, value) => a + value, 0) / legacyScores.length : null;
     return json({
       success: true,
       data: {
         responses,
         questions,
+        activitySummaries,
         summary: {
           respondents: responses.length,
-          answeredScores: scores.length,
-          averageScore: average,
-          satisfactionPercent: average == null ? null : Number(((average / 5) * 100).toFixed(2)),
+          answeredScores: answerRows.length || legacyScores.length,
+          averageScore: answerRows.length
+            ? answerRows.reduce((sum, answer) => sum + answer.score, 0) / answerRows.length
+            : average,
+          satisfactionPercent: answerRows.length
+            ? Number(((answerRows.reduce((sum, answer) => sum + answer.score, 0) / answerRows.length / 5) * 100).toFixed(2))
+            : average == null ? null : Number(((average / 5) * 100).toFixed(2)),
         },
       },
     });

@@ -4,8 +4,21 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 type Response = Record<string, unknown>;
+type ActivitySummary = {
+  activityId: string;
+  title: string;
+  slug: string;
+  status: string;
+  respondents: number;
+  answeredScores: number;
+  averageScore: number | null;
+  sections: Array<{ sectionKey: string; questionCount: number; answeredScores: number; averageScore: number | null }>;
+  surveyCount: number;
+  enabledSurveyCount: number;
+};
 type Data = {
   responses: Response[];
+  activitySummaries?: ActivitySummary[];
   summary: {
     respondents: number;
     answeredScores: number;
@@ -148,8 +161,57 @@ export function SurveyAnalyticsPage() {
                 </div>
               </div>
             </div>
-            <div className="mt-5 grid gap-4 lg:grid-cols-3">
-              {groupScores.map((g) => (
+            {data.activitySummaries && data.activitySummaries.length > 0 && (
+              <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-bold text-brand-navy">ผลประเมินแยกตามกิจกรรม</h2>
+                    <p className="mt-1 text-sm text-slate-500">คำนวณจากคำตอบคะแนนจริงใน survey_answers และเชื่อมด้วยกิจกรรม / รอบกิจกรรม / แบบประเมิน</p>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-500">{data.activitySummaries.length} กิจกรรมที่มีผลประเมิน</span>
+                </div>
+                <div className="mt-4 grid gap-4">
+                  {data.activitySummaries.map((activity) => (
+                    <article key={activity.activityId} className="rounded-xl border border-slate-200 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-bold leading-6 text-brand-navy">{activity.title}</h3>
+                          <p className="mt-1 text-xs text-slate-500">ผู้ตอบ {activity.respondents.toLocaleString("th-TH")} คน · {activity.answeredScores.toLocaleString("th-TH")} คำตอบคะแนน</p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-2xl font-bold text-emerald-700">{activity.averageScore?.toFixed(2) ?? "—"}<span className="ml-1 text-sm font-medium text-slate-400">/ 5.00</span></p>
+                          <p className="text-xs text-slate-500">คะแนนเฉลี่ย</p>
+                        </div>
+                      </div>
+                      {activity.sections.length > 0 ? (
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                          {activity.sections.map((section) => {
+                            const sectionLabels: Record<string, string> = {
+                              satisfaction_content: "เนื้อหาและวิทยากร",
+                              satisfaction_practice: "กิจกรรมและการฝึกปฏิบัติ",
+                              satisfaction_management: "การบริหารจัดการ",
+                              satisfaction_overall: "ความพึงพอใจโดยภาพรวม",
+                            };
+                            return (
+                              <div key={section.sectionKey} className="rounded-lg bg-slate-50 p-3">
+                                <p className="text-xs text-slate-500">{sectionLabels[section.sectionKey] ?? section.sectionKey}</p>
+                                <p className="mt-1 text-lg font-bold text-brand-navy">{section.averageScore?.toFixed(2) ?? "—"}<span className="ml-1 text-xs font-medium text-slate-400">/ 5</span></p>
+                                <p className="text-[11px] text-slate-400">{section.answeredScores.toLocaleString("th-TH")} คำตอบ · {section.questionCount} ข้อ</p>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-sm text-slate-500">พบผู้ตอบแบบประเมิน แต่ยังไม่มีคำตอบชนิดคะแนน</p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+            {groupScores.some((group) => group.average !== null) && (
+              <div className="mt-5 grid gap-4 lg:grid-cols-3">
+                {groupScores.map((g) => (
                 <div
                   key={g.key}
                   className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
@@ -185,8 +247,9 @@ export function SurveyAnalyticsPage() {
                     })}
                   </div>
                 </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
             <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between gap-4">
                 <div>
