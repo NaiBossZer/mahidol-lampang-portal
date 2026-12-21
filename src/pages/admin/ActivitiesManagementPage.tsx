@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { CalendarDays, CheckCircle2, Copy, ExternalLink, ImagePlus, Lightbulb, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X } from "lucide-react";
+import { BarChart3, CalendarDays, CheckCircle2, Copy, ExternalLink, ImagePlus, Lightbulb, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import {
   createActivity,
   deleteActivity,
@@ -512,6 +513,14 @@ export function ActivitiesManagementPage() {
                   <td className="px-4 py-4 text-center"><AdminStatusBadge tone={statusTone(activity.status)}>{statusLabel[activity.status]}</AdminStatusBadge></td>
                   <td className="px-3 py-4 text-center">
                     <div className="flex items-center justify-center gap-1 whitespace-nowrap">
+                      <Link
+                        to={"/admin/surveys/analytics?activityId=" + encodeURIComponent(activity.id)}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100"
+                        title="ดูผลการประเมินกิจกรรม"
+                        aria-label={"ดูผลการประเมินกิจกรรม " + activity.title}
+                      >
+                        <BarChart3 className="h-4 w-4" />
+                      </Link>
                       <button type="button" onClick={() => void openRegistrationSettings(activity)} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-800 transition-colors hover:bg-blue-100" title="ตั้งค่าการลงทะเบียน" aria-label="ตั้งค่าการลงทะเบียน">
                         <Settings2 className="h-4 w-4" />
                       </button>
