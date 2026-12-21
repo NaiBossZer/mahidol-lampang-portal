@@ -18,6 +18,11 @@ function normalizeActivity(value: unknown): SocialActivity | null {
     system: "social",
   };
 
+  const photos = Array.isArray(item["images"])
+    ? item["images"].filter((url): url is string => typeof url === "string" && url.trim().length > 0)
+    : [];
+  if (photos.length) result.photos = photos.map((imageUrl) => ({ imageUrl }));
+
   const optionalFields = [
     "participantCount",
     "centerName",
