@@ -54,11 +54,17 @@ export async function onRequestGet({ env }: { env: Env }) {
       status: "eq.published",
       order: "activity_date.desc",
     });
-    const media = rows.length
-      ? await supabaseRpc<MediaRow[]>(env, "get_public_activity_media", {
+    let media: MediaRow[] = [];
+    if (rows.length) {
+      try {
+        media = await supabaseRpc<MediaRow[]>(env, "get_public_activity_media", {
           p_activity_ids: rows.map((row) => String(row.id)),
-        })
-      : [];
+        });
+      } catch (error) {
+        // Keep published activity summaries available while the database migration is pending.
+        console.warn("Public activity gallery is temporarily unavailable", error);
+      }
+    }
     const grouped = new Map<string, MediaRow[]>();
     for (const item of media) {
       const current = grouped.get(item.activity_id) ?? [];
