@@ -1,4 +1,4 @@
-import { json, supabaseConfig } from "./_shared";
+import { json, supabaseConfig } from "../auth/_shared";
 
 type PagesContext = { request: Request; env: Record<string, unknown> };
 
