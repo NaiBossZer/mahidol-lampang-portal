@@ -71,6 +71,8 @@ export async function getSupabaseUser(request: Request, env: Record<string, unkn
     user_metadata?: Record<string, unknown>;
     app_metadata?: Record<string, unknown>;
     aal?: string;
+    email_confirmed_at?: string | null;
+    confirmed_at?: string | null;
   };
 
   // Keep compatibility with existing Admin accounts until the boolean-access
