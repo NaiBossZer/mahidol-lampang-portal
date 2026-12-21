@@ -117,19 +117,12 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
         <p className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-500">{activity.summary}</p>
         <div className="mt-4 flex min-h-[4.75rem] items-center rounded-xl border border-amber-100 bg-amber-50/60 px-3 py-2">
           {activity.surveySummary && activity.surveySummary.respondents > 0 ? (
-            <div className="grid w-full grid-cols-2 gap-3">
+            <div className="flex w-full items-center gap-2">
               <div className="flex items-center gap-2">
                 <Star className="h-5 w-5 shrink-0 text-amber-500" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-[11px] font-medium text-slate-500">คะแนนประเมินเฉลี่ย</p>
                   <p className="text-lg font-bold leading-6 text-[#123B63]">{activity.surveySummary.averageScore == null ? "—" : activity.surveySummary.averageScore.toFixed(2)} <span className="text-xs font-medium text-slate-500">/ 5</span></p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 border-l border-amber-200 pl-3">
-                <Users className="h-5 w-5 shrink-0 text-[#1677A8]" aria-hidden="true" />
-                <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-slate-500">ผู้ตอบ</p>
-                  <p className="text-lg font-bold leading-6 text-[#123B63]">{activity.surveySummary.respondents.toLocaleString("th-TH")} <span className="text-xs font-medium text-slate-500">คน</span></p>
                 </div>
               </div>
             </div>
