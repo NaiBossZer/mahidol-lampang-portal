@@ -113,7 +113,7 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
         </span>
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h2 className="line-clamp-3 min-h-[5.25rem] text-lg font-bold leading-snug text-[#123B63]">{activity.title}</h2>
+        <h2 className="line-clamp-3 min-h-[5.25rem] text-lg font-bold leading-7 text-[#123B63]">{activity.title}</h2>
         <p className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-500">{activity.summary}</p>
         <div className="mt-4 flex min-h-[4.75rem] items-center rounded-xl border border-amber-100 bg-amber-50/60 px-3 py-2">
           {activity.surveySummary && activity.surveySummary.respondents > 0 ? (
