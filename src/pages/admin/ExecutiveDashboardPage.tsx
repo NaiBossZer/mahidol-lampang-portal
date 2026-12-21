@@ -52,6 +52,15 @@ const printCell = (value: unknown) =>
 
 const MAHIDOL_GOLD = "#AA800E";
 
+type ActivitySurveySummary = {
+  activityId: string;
+  title: string;
+  respondents: number;
+  answeredScores: number;
+  averageScore: number | null;
+  sections: Array<{ sectionKey: string; questionCount: number; answeredScores: number; averageScore: number | null }>;
+};
+
 function ScoreMeter({
   value,
 }: {
@@ -348,7 +357,7 @@ function KpiCard({
 }
 
 export function ExecutiveDashboardPage() {
-  const [data, setData] = useState<AdminDashboardData | null>(null);
+  const [data, setData] = useState<AdminDashboardData | null>(null);\n  const [activitySurveySummaries, setActivitySurveySummaries] = useState<ActivitySurveySummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -373,7 +382,20 @@ export function ExecutiveDashboardPage() {
     silent ? setRefreshing(true) : setLoading(true);
     setError("");
     try {
-      setData(await getAdminDashboardData());
+      const [dashboardData, scoreResponse] = await Promise.all([
+        getAdminDashboardData(),
+        fetch("/api/admin/activity-survey-summaries", {
+          credentials: "include",
+          headers: { Accept: "application/json" },
+        }),
+      ]);
+      setData(dashboardData);
+      if (scoreResponse.ok) {
+        const scorePayload = await scoreResponse.json();
+        setActivitySurveySummaries(Array.isArray(scorePayload.data) ? scorePayload.data : []);
+      } else {
+        setActivitySurveySummaries([]);
+      }
       setLoadedAt(new Date().toISOString());
     } catch (e) {
       setError(e instanceof Error ? e.message : "ไม่สามารถโหลด Dashboard ได้");
@@ -436,6 +458,9 @@ export function ExecutiveDashboardPage() {
   );
   const selectedActivity =
     activity === "ALL" ? null : (data?.activities.find((a) => a.id === activity) ?? null);
+  const visibleSurveySummaries = activity === "ALL"
+    ? activitySurveySummaries
+    : activitySurveySummaries.filter((summary) => summary.activityId === activity);
   useEffect(() => {
     if (activity !== "ALL" && !activityIds.has(activity)) setActivity("ALL");
   }, [activity, activityIds]);
@@ -529,6 +554,17 @@ export function ExecutiveDashboardPage() {
     comments,
   } = metrics;
   const channelTotal = channelDistribution.reduce((s, x) => s + x.count, 0);
+  const evaluationRespondents = visibleSurveySummaries.reduce((sum, summary) => sum + summary.respondents, 0);
+  const evaluationAnsweredScores = visibleSurveySummaries.reduce((sum, summary) => sum + summary.answeredScores, 0);
+  const evaluationScoreTotal = visibleSurveySummaries.reduce(
+    (sum, summary) => sum + (summary.averageScore ?? 0) * summary.answeredScores,
+    0,
+  );
+  const evaluationAverage = evaluationAnsweredScores ? evaluationScoreTotal / evaluationAnsweredScores : null;
+  const effectiveOverall = evaluationAverage ?? overall;
+  const effectiveResponseCount = evaluationRespondents || responseCount;
+  const effectiveLevel = effectiveOverall === null ? "-" : effectiveOverall >= 4.5 ? "ดีมาก" : effectiveOverall >= 3.5 ? "ดี" : effectiveOverall >= 2.5 ? "ปานกลาง" : "ควรปรับปรุง";
+
 
   const dimensionOptions = useMemo(
     () =>
@@ -1407,7 +1443,7 @@ export function ExecutiveDashboardPage() {
           <KpiCard
             icon={<Star className="h-5 w-5" />}
             label="คะแนนประเมินเฉลี่ย"
-            value={overall === null ? "-" : overall.toFixed(2)}
+            value={effectiveOverall === null ? "-" : effectiveOverall.toFixed(2)}
             suffix="/ 5.00"
             onClick={() => setKpiMetric("คะแนนประเมินเฉลี่ย")}
             iconClass="bg-amber-50 text-amber-500"
@@ -1417,12 +1453,49 @@ export function ExecutiveDashboardPage() {
         <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-12">
           <div className="space-y-2.5 lg:col-span-4">
             <OverallGauge
-              scoreValue={overall}
-              respondents={responseCount}
+              scoreValue={effectiveOverall}
+              respondents={effectiveResponseCount}
               participants={participants}
               responseRate={responseRate}
-              level={level}
+              level={effectiveLevel}
             />
+            {visibleSurveySummaries.length > 0 && (
+              <Card
+                title={activity === "ALL" ? "คะแนนประเมินรวมทุกกิจกรรม" : "คะแนนประเมินกิจกรรมที่เลือก"}
+                right={<span className="text-[10px] font-semibold text-emerald-700">ข้อมูลคำตอบจริง</span>}
+              >
+                <div className="p-3.5">
+                  <div className="flex items-end justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] text-slate-500">คะแนนเฉลี่ยความพึงพอใจ</p>
+                      <p className="text-3xl font-bold text-emerald-700">{evaluationAverage?.toFixed(2) ?? "—"}<span className="ml-1 text-sm font-medium text-slate-400">/ 5.00</span></p>
+                    </div>
+                    <div className="text-right text-[11px] text-slate-500">
+                      <p>ผู้ตอบ {evaluationRespondents.toLocaleString("th-TH")} คน</p>
+                      <p>{evaluationAnsweredScores.toLocaleString("th-TH")} คำตอบคะแนน</p>
+                    </div>
+                  </div>
+                  {activity !== "ALL" && visibleSurveySummaries[0]?.sections.length > 0 && (
+                    <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                      {visibleSurveySummaries[0].sections.map((section) => {
+                        const sectionNames: Record<string, string> = {
+                          satisfaction_content: "เนื้อหาและวิทยากร",
+                          satisfaction_practice: "กิจกรรมและการฝึกปฏิบัติ",
+                          satisfaction_management: "การบริหารจัดการ",
+                          satisfaction_overall: "ความพึงพอใจโดยภาพรวม",
+                        };
+                        return (
+                          <div key={section.sectionKey} className="flex items-center justify-between gap-3 text-xs">
+                            <span className="text-slate-600">{sectionNames[section.sectionKey] ?? section.sectionKey}</span>
+                            <span className="font-bold tabular-nums text-slate-800">{section.averageScore?.toFixed(2) ?? "—"} / 5</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </Card>
+            )}
             <Card
               title="ข้อมูลทั่วไปของผู้ตอบแบบสอบถาม (Respondent Profile)"
               right={
