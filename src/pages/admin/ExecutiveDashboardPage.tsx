@@ -52,6 +52,15 @@ const printCell = (value: unknown) =>
 
 const MAHIDOL_GOLD = "#AA800E";
 
+type ActivitySurveySummary = {
+  activityId: string;
+  title: string;
+  respondents: number;
+  answeredScores: number;
+  averageScore: number | null;
+  sections: Array<{ sectionKey: string; questionCount: number; answeredScores: number; averageScore: number | null }>;
+};
+
 function ScoreMeter({
   value,
 }: {
@@ -348,7 +357,7 @@ function KpiCard({
 }
 
 export function ExecutiveDashboardPage() {
-  const [data, setData] = useState<AdminDashboardData | null>(null);
+  const [data, setData] = useState<AdminDashboardData | null>(null);\n  const [activitySurveySummaries, setActivitySurveySummaries] = useState<ActivitySurveySummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -1407,7 +1416,7 @@ export function ExecutiveDashboardPage() {
           <KpiCard
             icon={<Star className="h-5 w-5" />}
             label="คะแนนประเมินเฉลี่ย"
-            value={overall === null ? "-" : overall.toFixed(2)}
+            value={effectiveOverall === null ? "-" : effectiveOverall.toFixed(2)}
             suffix="/ 5.00"
             onClick={() => setKpiMetric("คะแนนประเมินเฉลี่ย")}
             iconClass="bg-amber-50 text-amber-500"
