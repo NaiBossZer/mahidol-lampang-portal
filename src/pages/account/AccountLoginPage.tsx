@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ShieldCheck, UserPlus } from "lucide-react";
 
 export function AccountLoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedRedirect = searchParams.get("redirect");
+  const adminRedirect = requestedRedirect?.startsWith("/admin") || requestedRedirect === "/dashboard" ? requestedRedirect : "/dashboard";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -24,19 +27,58 @@ export function AccountLoginPage() {
       const body = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) throw new Error(body.error ?? "เข้าสู่ระบบไม่สำเร็จ");
 
-      const check = await fetch("/api/auth/user-me", {
+      // First identify an ordinary Viewer account without imposing Admin MFA.
+      const viewerCheck = await fetch("/api/viewer/me", {
         credentials: "include",
         cache: "no-store",
       });
-      const checkBody = (await check.json().catch(() => ({}))) as { error?: string };
-      if (!check.ok) {
-        await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
-        if (check.status === 403) {
-          throw new Error(checkBody.error ?? "บัญชีนี้ไม่ใช่บัญชีผู้ใช้ทั่วไป กรุณาเข้าสู่ระบบผ่านหน้า Admin");
-        }
-        throw new Error(checkBody.error ?? "ไม่สามารถตรวจสอบบัญชีผู้ใช้ได้");
+      const viewerBody = (await viewerCheck.json().catch(() => ({}))) as {
+        data?: { authenticated?: boolean; status?: string };
+        error?: string;
+      };
+
+      if (viewerBody.data?.authenticated) {
+        navigate("/viewer/status", { replace: true });
+        return;
       }
-      navigate("/", { replace: true, state: { accountSignedIn: true } });
+
+      // Preserve the existing ordinary-account sign-in behavior.
+      const ordinaryCheck = await fetch("/api/auth/user-me", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (ordinaryCheck.ok) {
+        navigate("/", { replace: true, state: { accountSignedIn: true } });
+        return;
+      }
+
+      // Admin accounts are identified by the Admin-only session endpoint.
+      // AAL1 must go through the existing mandatory TOTP/AAL2 challenge.
+      const adminCheck = await fetch("/api/auth/me", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const adminBody = (await adminCheck.json().catch(() => ({}))) as {
+        data?: { authorized?: boolean; role?: string };
+        error?: string;
+      };
+      if (adminCheck.status === 428) {
+        navigate(`/mfa?redirect=${encodeURIComponent(adminRedirect)}`, { replace: true });
+        return;
+      }
+      if (adminCheck.ok && adminBody.data?.authorized && adminBody.data.role) {
+        sessionStorage.setItem("dashboard_auth", "true");
+        navigate(adminRedirect, { replace: true });
+        return;
+      }
+
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+      throw new Error(
+        adminCheck.status === 403
+          ? "บัญชีนี้ยังไม่ได้รับสิทธิ์เข้าใช้งานระบบ"
+          : viewerBody.error ?? "ไม่สามารถตรวจสอบสิทธิ์บัญชีได้"
+      );
+
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "ไม่สามารถเชื่อมต่อระบบได้");
     } finally {
@@ -82,7 +124,7 @@ export function AccountLoginPage() {
             </div>
           </div>
 
-          <Link to="/login" className="group flex min-h-14 items-center gap-3 rounded-xl border border-surface-subtle px-4 py-3 transition hover:border-slate-300 hover:bg-slate-50">
+          <div className="flex min-h-14 items-center gap-3 rounded-xl border border-surface-subtle px-4 py-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
