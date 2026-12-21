@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, MapPin, Users, ArrowUpRight, Search } from "lucide-react";
+import { CalendarDays, MapPin, Users, ArrowUpRight, Search, ClipboardList, Star } from "lucide-react";
 import { Link as RouterLink } from "react-router-dom";
 import { getActivities } from "@/services/socialEngagementApi";
 import { type SocialActivity } from "@/data/socialEngagement";
@@ -43,26 +43,25 @@ export function ActivitiesPage() {
         subtitle="หลักฐานการดำเนินงานจากพื้นที่จริง โครงการจริง และความร่วมมือจริง"
       />
       <main className="container-content py-8 sm:py-10">
-        <section className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="ภาพรวมกิจกรรมและผลการประเมิน">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">กิจกรรมที่จัดขึ้นและเผยแพร่</p>
-            <p className="mt-1 text-2xl font-bold text-[#123B63]">{activities.length.toLocaleString("th-TH")}</p>
-            <p className="mt-1 text-xs text-slate-400">กิจกรรมสาธารณะทั้งหมด</p>
+        <section className="mb-8 grid max-w-3xl gap-4 sm:grid-cols-2" aria-label="ภาพรวมกิจกรรมและผลการประเมิน">
+          <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#1677A8]">
+              <ClipboardList className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-slate-500">กิจกรรมที่จัด</p>
+              <p className="mt-1 text-2xl font-bold text-[#123B63]">{activities.length.toLocaleString("th-TH")}</p>
+            </div>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">กิจกรรมที่มีผลประเมิน</p>
-            <p className="mt-1 text-2xl font-bold text-[#123B63]">{evaluatedActivities.length.toLocaleString("th-TH")}</p>
-            <p className="mt-1 text-xs text-slate-400">จากแบบประเมินที่มีผู้ตอบ</p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">ผู้ตอบแบบประเมิน</p>
-            <p className="mt-1 text-2xl font-bold text-[#123B63]">{respondentTotal.toLocaleString("th-TH")}</p>
-            <p className="mt-1 text-xs text-slate-400">จำนวนผู้ตอบสะสมในกิจกรรมที่เผยแพร่</p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-medium text-slate-500">คะแนนประเมินเฉลี่ยรวม</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-700">{overallAverage === null ? "—" : overallAverage.toFixed(2)}<span className="ml-1 text-sm font-medium text-slate-400">/ 5</span></p>
-            <p className="mt-1 text-xs text-slate-400">คำนวณถ่วงน้ำหนักจากคะแนนจริง</p>
+          <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <Star className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-slate-500">คะแนนประเมินเฉลี่ยรวม</p>
+              <p className="mt-1 text-2xl font-bold text-emerald-700">{overallAverage === null ? "—" : overallAverage.toFixed(2)}<span className="ml-1 text-sm font-medium text-slate-400">/ 5</span></p>
+              <p className="mt-1 text-xs text-slate-400">คำนวณถ่วงน้ำหนักจากคะแนนจริง</p>
+            </div>
           </div>
         </section>
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
