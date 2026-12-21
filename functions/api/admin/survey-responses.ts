@@ -11,12 +11,28 @@ function cookieValue(r: Request, n: string) {
 async function sb<T>(env: Env, token: string, path: string) {
   const { url, key, configured } = supabaseConfig(env);
   if (!configured) throw new Error("Supabase is not configured");
-  const r = await fetch(`${url}/rest/v1/${path}`, {
-    headers: { apikey: key, Authorization: `Bearer ${token}`, Accept: "application/json" },
-  });
-  const b = await r.json().catch(() => null);
-  if (!r.ok) throw new Error(`Supabase REST ${r.status}`);
-  return b as T;
+
+  // PostgREST applies a server-side max-rows limit (commonly 1,000).
+  // Read every page so activity summaries never silently omit later answers.
+  const pageSize = 1000;
+  const rows: unknown[] = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const r = await fetch(`${url}/rest/v1/${path}`, {
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+        Range: `${offset}-${offset + pageSize - 1}`,
+        "Range-Unit": "items",
+      },
+    });
+    const b = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(`Supabase REST ${r.status}`);
+    if (!Array.isArray(b)) throw new Error("Unexpected Supabase response");
+    rows.push(...b);
+    if (b.length < pageSize) break;
+  }
+  return rows as T;
 }
 function numeric(value: unknown): number | null {
   const n = Number(value);
