@@ -99,7 +99,7 @@ export function ActivitiesPage() {
 
 export function ActivityCard({ activity }: { activity: SocialActivity }) {
   return (
-    <article className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
       <div className="relative h-52 overflow-hidden bg-slate-100">
         <img
           src={activity.featuredImage}
@@ -114,37 +114,39 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
           {labels[activity.system]}
         </span>
       </div>
-      <div className="p-5">
-        <h2 className="text-lg font-bold leading-snug text-[#123B63]">{activity.title}</h2>
-        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-500">{activity.summary}</p>
-        {activity.surveySummary && activity.surveySummary.respondents > 0 && (
-          <div className="mt-4 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2.5">
-            <div>
-              <p className="text-[11px] font-medium text-emerald-800">คะแนนประเมินเฉลี่ย</p>
-              <p className="mt-0.5 text-lg font-bold text-emerald-800">{activity.surveySummary.averageScore?.toFixed(2) ?? "—"} <span className="text-xs font-medium text-emerald-700">/ 5</span></p>
-            </div>
-            <p className="text-right text-xs text-emerald-800">{activity.surveySummary.respondents.toLocaleString("th-TH")}<br />ผู้ตอบ</p>
-          </div>
-        )}
-        <div className="mt-4 space-y-2 text-xs text-slate-500">
+      <div className="flex flex-1 flex-col p-5">
+        <h2 className="line-clamp-3 min-h-[5.25rem] text-lg font-bold leading-snug text-[#123B63]">{activity.title}</h2>
+        <p className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-500">{activity.summary}</p>
+        <div className={`mt-4 flex min-h-[4.5rem] items-center justify-between rounded-xl px-3 py-2.5 ${activity.surveySummary && activity.surveySummary.respondents > 0 ? "bg-emerald-50" : "border border-dashed border-slate-200 bg-slate-50"}`}>
+          {activity.surveySummary && activity.surveySummary.respondents > 0 ? (
+            <>
+              <div>
+                <p className="text-[11px] font-medium text-emerald-800">คะแนนประเมินเฉลี่ย</p>
+                <p className="mt-0.5 text-lg font-bold text-emerald-800">{activity.surveySummary.averageScore?.toFixed(2) ?? "—"} <span className="text-xs font-medium text-emerald-700">/ 5</span></p>
+              </div>
+              <p className="text-right text-xs text-emerald-800">{activity.surveySummary.respondents.toLocaleString("th-TH")}<br />ผู้ตอบ</p>
+            </>
+          ) : (
+            <p className="w-full text-center text-xs text-slate-400">ยังไม่มีข้อมูลผลประเมิน</p>
+          )}
+        </div>
+        <div className="mt-4 min-h-[5.5rem] space-y-2 text-xs leading-5 text-slate-500">
           <div className="flex gap-2">
             <CalendarDays className="h-4 w-4 shrink-0" />
             {formatDate(activity.activityDate)}
           </div>
           <div className="flex gap-2">
             <MapPin className="h-4 w-4 shrink-0" />
-            {activity.location}
+            <span className="line-clamp-2">{activity.location || "ไม่ระบุสถานที่"}</span>
           </div>
-          {activity.participantCount !== undefined && (
-            <div className="flex gap-2">
-              <Users className="h-4 w-4 shrink-0" />
-              ผู้เข้าร่วม {activity.participantCount.toLocaleString()} คน
-            </div>
-          )}
+          <div className="flex gap-2">
+            <Users className="h-4 w-4 shrink-0" />
+            ผู้เข้าร่วม {activity.participantCount !== undefined ? `${activity.participantCount.toLocaleString()} คน` : "—"}
+          </div>
         </div>
         <RouterLink
           to={`/activities/${activity.slug}`}
-          className="mt-5 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#1677A8] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A8] focus-visible:ring-offset-2"
+          className="mt-auto inline-flex min-h-11 items-center gap-1 pt-4 text-sm font-bold text-[#1677A8] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A8] focus-visible:ring-offset-2"
         >
           ดูหลักฐานกิจกรรม <ArrowUpRight className="h-4 w-4" />
         </RouterLink>
