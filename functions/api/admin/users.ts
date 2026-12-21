@@ -1,4 +1,4 @@
-import { getSupabaseUser, isAdminRole, json, supabaseConfig, hasAdminPermission } from "../auth/_shared";
+import { getSupabaseUser, isAdminRole, json, supabaseConfig, hasAdminPermission, hasAal2 } from "../auth/_shared";
 type Env = Record<string, unknown>;
 const cookie = (r: Request) => {
   const x = (r.headers.get("Cookie") ?? "")
@@ -42,6 +42,8 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
       return json({ success: false, error: "Unauthorized" }, 401);
     if (!hasAdminPermission(actorRole, "system.read"))
       return json({ success: false, error: "Forbidden" }, 403);
+    if (!hasAal2(request))
+      return json({ success: false, error: "ต้องยืนยัน MFA ก่อนจัดการผู้ใช้งาน", code: "MFA_REQUIRED" }, 428);
     const { url, key } = supabaseConfig(env);
     const headers = { apikey: key, Authorization: `Bearer ${token}`, Accept: "application/json" };
     if (request.method === "GET") {
@@ -68,10 +70,12 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
     }
     return json({ success: false, error: "Method Not Allowed" }, 405, { Allow: "GET, PATCH" });
   } catch (e) {
+    const message = e instanceof Error ? e.message : "Admin users failed";
     console.error("/api/admin/users", e);
-    return json(
-      { success: false, error: e instanceof Error ? e.message : "Admin users failed" },
-      500,
-    );
+    if (/MFA_REQUIRED|aal2/i.test(message))
+      return json({ success: false, error: "ต้องยืนยัน MFA ก่อนจัดการผู้ใช้งาน", code: "MFA_REQUIRED" }, 428);
+    if (/FORBIDDEN|permission denied/i.test(message))
+      return json({ success: false, error: "ไม่มีสิทธิ์จัดการผู้ใช้งาน", code: "FORBIDDEN" }, 403);
+    return json({ success: false, error: message }, 500);
   }
 }
