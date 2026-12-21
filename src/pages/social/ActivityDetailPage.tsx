@@ -108,7 +108,7 @@ export function ActivityDetailPage() {
             </section>
           )}
           <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-            <div className="space-y-6">
+            <div className="space-y-8">
               {activity.objective && (
                 <Section icon={Target} title="วัตถุประสงค์" text={activity.objective} />
               )}
