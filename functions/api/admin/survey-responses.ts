@@ -70,7 +70,6 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
           averageScore: sectionScores.length ? sectionScores.reduce((sum, a) => sum + a.score, 0) / sectionScores.length : null,
         };
       });
-      const surveyIds = new Set(activityResponses.map((r) => String(r.survey_id ?? "")).filter(Boolean));
       const occurrenceIds = new Set(occurrences.filter((o) => String(o.activity_id) === activityId).map((o) => String(o.id)));
       const linkedSurveys = surveys.filter((s) => occurrenceIds.has(String(s.occurrence_id)));
       return {
