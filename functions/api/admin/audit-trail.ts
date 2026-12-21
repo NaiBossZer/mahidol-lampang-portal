@@ -1,4 +1,4 @@
-import { getSupabaseUser, isAdminRole, json, supabaseConfig, hasAdminPermission } from "../auth/_shared";
+import { getSupabaseUser, isAdminRole, json, supabaseConfig, hasAdminPermission, hasAal2 } from "../auth/_shared";
 type Env = Record<string, unknown>;
 function cookieValue(request: Request, name: string) {
   const part = (request.headers.get("Cookie") ?? "")
@@ -27,14 +27,11 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
     if (!user || !isAdminRole(role) || !token)
       return json({ success: false, error: "Unauthorized" }, 401);
     if (!hasAdminPermission(role, "system.read"))
-      return json({ success: false, error: "Unauthorized" }, 401);
-    if (
-      role !== "SUPER_ADMIN" &&
-      role !== "CONTENT_ADMIN" &&
-      role !== "OPERATIONS_ADMIN" &&
-      role !== "FACILITY_ADMIN"
-    )
       return json({ success: false, error: "Forbidden" }, 403);
+    // Central Admin access is now represented by the single ADMIN role.
+    // Audit data is protected by the same mandatory AAL2 requirement as other admin APIs.
+    if (!hasAal2(request))
+      return json({ success: false, error: "ต้องยืนยัน MFA ก่อนดูประวัติการเปลี่ยนแปลง", code: "MFA_REQUIRED" }, 428);
     const url = new URL(request.url);
     const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 100), 1), 250);
     const table = url.searchParams.get("table");
