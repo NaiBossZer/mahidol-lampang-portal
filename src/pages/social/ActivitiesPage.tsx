@@ -7,7 +7,6 @@ import {
   Search,
   Activity,
   Filter,
-  BarChart3,
   TrendingUp,
   Star,
 } from "lucide-react";
@@ -80,7 +79,6 @@ export function ActivitiesPage() {
     [heldActivities, selectedYear],
   );
   const totalParticipants = yearActivities.reduce((sum, item) => sum + (item.participantCount ?? 0), 0);
-  const locations = new Set(yearActivities.map((item) => item.location.trim()).filter(Boolean)).size;
 
   const filtered = useMemo(
     () => activities.filter((item) => {
@@ -92,15 +90,6 @@ export function ActivitiesPage() {
     }),
     [activities, query, selectedCategory],
   );
-
-  const yearlyStats = useMemo(() => {
-    const stats = years.slice(0, 5).map((year) => ({
-      year,
-      count: heldActivities.filter((item) => getYear(item.activityDate) === year).length,
-    })).reverse();
-    return stats;
-  }, [heldActivities, years]);
-  const maxYearCount = Math.max(1, ...yearlyStats.map((item) => item.count));
 
   return (
     <PublicAppShell>
@@ -131,60 +120,28 @@ export function ActivitiesPage() {
             </label>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2">
             <MetricCard icon={Activity} label="กิจกรรมที่จัดขึ้น" value={yearActivities.length.toLocaleString("th-TH")} note="รายการกิจกรรมที่เผยแพร่สู่สาธารณะ" />
             <MetricCard icon={Users} label="ผู้เข้าร่วมสะสม" value={totalParticipants.toLocaleString("th-TH")} note="คน-ครั้ง · จากข้อมูลที่ระบุไว้" />
             <MetricCard icon={MapPin} label="พื้นที่ดำเนินงาน" value={locations.toLocaleString("th-TH")} note="พื้นที่ที่ปรากฏในกิจกรรม" />
             <MetricCard icon={CalendarDays} label="ปีที่ดำเนินงาน" value={new Set(yearActivities.map((item) => getYear(item.activityDate)).filter(Boolean)).size.toLocaleString("th-TH")} note="ปีที่มีกิจกรรมเผยแพร่" />
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_0.85fr]">
-            <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="yearly-activity-title">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h3 id="yearly-activity-title" className="font-black text-[#123B63]">จำนวนกิจกรรมรายปี</h3>
-                  <p className="mt-1 text-xs text-slate-500">แสดงไม่เกิน 5 ปีล่าสุดที่มีข้อมูล</p>
-                </div>
-                <BarChart3 className="h-5 w-5 text-[#1677A8]" />
-              </div>
-              {yearlyStats.length ? (
-                <div className="mt-6 flex h-40 items-end gap-3 sm:gap-5">
-                  {yearlyStats.map((item) => (
-                    <div key={item.year} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
-                      <span className="text-xs font-bold tabular-nums text-[#123B63]">{item.count}</span>
-                      <div className="flex h-28 w-full items-end overflow-hidden rounded-t-lg bg-slate-100">
-                        <div
-                          className="w-full rounded-t-lg bg-[#27866B] transition-all"
-                          style={{ height: `${Math.max(6, (item.count / maxYearCount) * 100)}%` }}
-                          role="img"
-                          aria-label={`${item.year} จำนวน ${item.count} กิจกรรม`}
-                        />
-                      </div>
-                      <span className="text-xs text-slate-500">{item.year}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyDashboardMessage text="ยังไม่มีข้อมูลกิจกรรมสำหรับแสดงกราฟ" />
-              )}
-            </section>
-
-            <section className="rounded-3xl border border-slate-200 bg-[#F5F8F6] p-5 sm:p-6" aria-labelledby="impact-note-title">
-              <div className="flex items-center gap-2 text-[#27866B]">
-                <TrendingUp className="h-5 w-5" />
-                <h3 id="impact-note-title" className="font-black text-[#123B63]">ข้อมูลเพื่อสาธารณะ</h3>
-              </div>
-              <p className="mt-3 text-sm leading-7 text-slate-600">
-                Dashboard นี้สรุปกิจกรรมที่จัดขึ้นแล้วและได้รับการเผยแพร่ เพื่อให้ผู้สนใจติดตามการทำงานร่วมกับชุมชนได้อย่างโปร่งใส
-              </p>
-              <div className="mt-4 rounded-2xl border border-[#DCE9E1] bg-white p-4">
-                <p className="text-xs font-semibold text-slate-500">ขอบเขตข้อมูล</p>
-                <p className="mt-1 text-sm font-bold text-[#123B63]">กิจกรรมที่เผยแพร่และวันจัดกิจกรรมผ่านไปแล้ว</p>
-                <p className="mt-2 text-xs leading-5 text-slate-500">จำนวนผู้เข้าร่วมเป็นผลรวมตามข้อมูลที่บันทึกในแต่ละกิจกรรม อาจนับคนเดิมซ้ำหากเข้าร่วมหลายกิจกรรม</p>
-                <p className="mt-2 text-xs leading-5 text-slate-500">คะแนนประเมินแสดงแยกเป็นรายกิจกรรมในหน้ารายละเอียด เมื่อมีผู้ตอบอย่างน้อย 5 คน</p>
-              </div>
-            </section>
-          </div>
+          <section className="mt-4 rounded-3xl border border-slate-200 bg-[#F5F8F6] p-5 sm:p-6" aria-labelledby="impact-note-title">
+            <div className="flex items-center gap-2 text-[#27866B]">
+              <TrendingUp className="h-5 w-5" />
+              <h3 id="impact-note-title" className="font-black text-[#123B63]">ข้อมูลเพื่อสาธารณะ</h3>
+            </div>
+            <p className="mt-3 text-sm leading-7 text-slate-600">
+              Dashboard นี้สรุปกิจกรรมที่จัดขึ้นแล้วและได้รับการเผยแพร่ เพื่อให้ผู้สนใจติดตามการทำงานร่วมกับชุมชนได้อย่างโปร่งใส
+            </p>
+            <div className="mt-4 rounded-2xl border border-[#DCE9E1] bg-white p-4">
+              <p className="text-xs font-semibold text-slate-500">ขอบเขตข้อมูล</p>
+              <p className="mt-1 text-sm font-bold text-[#123B63]">กิจกรรมที่เผยแพร่และวันจัดกิจกรรมผ่านไปแล้ว</p>
+              <p className="mt-2 text-xs leading-5 text-slate-500">จำนวนผู้เข้าร่วมเป็นผลรวมตามข้อมูลที่บันทึกในแต่ละกิจกรรม อาจนับคนเดิมซ้ำหากเข้าร่วมหลายกิจกรรม</p>
+              <p className="mt-2 text-xs leading-5 text-slate-500">คะแนนประเมินแสดงบนการ์ดกิจกรรมแต่ละรายการ เมื่อมีผู้ตอบอย่างน้อย 5 คน</p>
+            </div>
+          </section>
         </section>
 
         <section aria-labelledby="activity-list-title">
