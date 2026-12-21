@@ -56,9 +56,15 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     });
     const raw = rows.find((row) => String(row.id) === slug || String(row.slug ?? "") === slug);
     if (!raw) return json({ error: "Activity not found" }, 404);
-    const media = await supabaseRpc<MediaRow[]>(env, "get_public_activity_media", {
-      p_activity_ids: [String(raw.id)],
-    });
+    let media: MediaRow[] = [];
+    try {
+      media = await supabaseRpc<MediaRow[]>(env, "get_public_activity_media", {
+        p_activity_ids: [String(raw.id)],
+      });
+    } catch (error) {
+      // The featured image remains available if the public gallery RPC is not deployed yet.
+      console.warn("Public activity gallery is temporarily unavailable", error);
+    }
     const activity = toActivity(raw, media);
     const participantCount = await supabaseRest<number>(
       env,
