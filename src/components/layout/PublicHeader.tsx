@@ -197,13 +197,13 @@ export function PublicHeader() {
             {text("เข้าสู่ระบบ", "Log in")}
           </Link>
           {viewerName && <div className="flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm"><UserRound size={16} aria-hidden="true" /><Link to="/viewer/status" className="max-w-[150px] truncate font-semibold text-white hover:text-[#F4E8C5]">{viewerName}</Link><button type="button" onClick={logoutViewer} className="text-xs font-medium text-white/75 hover:text-white">{text("ออกจากระบบ", "Log out")}</button></div>}
-          <Link
+          {!viewerName && <Link
             to="/register"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D6A84F] px-4 py-2 text-sm font-semibold text-[#F4E8C5] transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
             <UserPlus size={16} aria-hidden="true" />
             {text("สมัครสมาชิก", "Sign up")}
-          </Link>
+          </Link>}
         </div>
 
         <button
@@ -272,14 +272,14 @@ export function PublicHeader() {
               >
                 {language === "th" ? "TH / EN" : "EN / TH"}
               </button>
-              <Link
+              {!viewerName && <Link
                 to="/register"
                 onClick={closeMenus}
                 className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/25 px-3 py-3 text-sm font-semibold text-white"
               >
                 <UserPlus size={16} aria-hidden="true" />
                 {text("สมัครสมาชิก", "Sign up")}
-              </Link>
+              </Link>}
               {viewerName ? <div className="flex min-h-11 flex-[2] items-center justify-center gap-2 rounded-full border border-white/20 px-3 py-2 text-sm"><UserRound size={16} aria-hidden="true" /><Link to="/viewer/status" onClick={closeMenus} className="max-w-[120px] truncate font-semibold">{viewerName}</Link><button type="button" onClick={() => { closeMenus(); void logoutViewer(); }} className="text-xs text-white/75">{text("ออกจากระบบ", "Log out")}</button></div> : <Link
                 to="/account/login"
                 onClick={closeMenus}
