@@ -387,7 +387,27 @@ export function computeExecutiveMetrics(
     }))
     .filter((x) => x.count > 0);
 
-  const comments = responses.map((r) => r.feedback?.trim()).filter((x): x is string => Boolean(x));
+  // Free-text feedback is stored in survey_answers.answer_text for text-type
+  // questions; survey_responses.feedback is a legacy field and is often empty.
+  // Include only prompts intended as suggestions/comments, not every text response
+  // (for example, answers describing how participants will apply what they learned).
+  const feedbackQuestionIds = new Set(
+    surveyQuestions
+      .filter(
+        (question) =>
+          question.question_type === "text" &&
+          (question.section_key === "feedback" ||
+            /ข้อเสนอแนะ|ความคิดเห็น/.test(question.question_text)),
+      )
+      .map((question) => question.id),
+  );
+  const comments = [
+    ...responses.map((r) => r.feedback?.trim()).filter((x): x is string => Boolean(x)),
+    ...surveyAnswers
+      .filter((answer) => responseIds.has(answer.response_id) && feedbackQuestionIds.has(answer.question_id))
+      .map((answer) => answer.answer_text?.trim())
+      .filter((value): value is string => Boolean(value)),
+  ];
 
   return {
     participants,
