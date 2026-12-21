@@ -26,6 +26,12 @@ import {
   AdminEmptyState,
 } from "@/components/admin/ui/AdminPrimitives";
 
+type ActivityEvaluationSummary = {
+  activityId: string;
+  respondents: number;
+  answeredScores: number;
+  averageScore: number | null;
+};
 type ActivityMedia = {
   id: string;
   public_url: string;
@@ -154,6 +160,8 @@ function Field({ label, required, children }: { label: string; required?: boolea
 
 export function ActivitiesManagementPage() {
   const [activities, setActivities] = useState<AdminActivity[]>([]);
+  const [evaluationSummaries, setEvaluationSummaries] = useState<ActivityEvaluationSummary[]>([]);
+  const [evaluationOverview, setEvaluationOverview] = useState<{ respondents: number; averageScore: number | null; evaluatedActivities: number } | null>(null);
   const [centers, setCenters] = useState<LearningCenter[]>([]);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"all" | ActivityStatus>("all");
@@ -247,8 +255,30 @@ export function ActivitiesManagementPage() {
   async function load() {
     setLoading(true);
     try {
-      const rows = await getAdminActivities();
+      const [rows, evaluationResult] = await Promise.all([
+        getAdminActivities(),
+        fetch("/api/admin/survey-responses", {
+          credentials: "include",
+          headers: { Accept: "application/json" },
+        }).then(async (response) => {
+          const body = await response.json().catch(() => null);
+          if (!response.ok) throw new Error(body?.error || "โหลดภาพรวมผลประเมินไม่สำเร็จ");
+          return body?.data as {
+            activitySummaries?: ActivityEvaluationSummary[];
+            summary?: { respondents?: number; averageScore?: number | null };
+          };
+        }).catch((error) => {
+          console.warn("Activity evaluation summary unavailable", error);
+          return null;
+        }),
+      ]);
       setActivities(rows);
+      setEvaluationSummaries(evaluationResult?.activitySummaries ?? []);
+      setEvaluationOverview(evaluationResult ? {
+        respondents: Number(evaluationResult.summary?.respondents ?? 0),
+        averageScore: evaluationResult.summary?.averageScore == null ? null : Number(evaluationResult.summary.averageScore),
+        evaluatedActivities: evaluationResult.activitySummaries?.length ?? 0,
+      } : null);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "โหลดกิจกรรมไม่สำเร็จ");
     } finally {
@@ -454,6 +484,29 @@ export function ActivitiesManagementPage() {
       />
 
 
+      <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="ภาพรวมผลการประเมินกิจกรรม">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">กิจกรรมทั้งหมด</p>
+          <p className="mt-1 text-2xl font-bold text-brand-navy">{activities.length}</p>
+          <p className="mt-1 text-xs text-slate-400">รายการในระบบ</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">กิจกรรมที่มีผลประเมิน</p>
+          <p className="mt-1 text-2xl font-bold text-brand-navy">{evaluationOverview?.evaluatedActivities ?? "—"}</p>
+          <p className="mt-1 text-xs text-slate-400">จากคำตอบแบบประเมินจริง</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">ผู้ตอบแบบประเมิน</p>
+          <p className="mt-1 text-2xl font-bold text-brand-navy">{evaluationOverview?.respondents.toLocaleString("th-TH") ?? "—"}</p>
+          <p className="mt-1 text-xs text-slate-400">จำนวนคำตอบสะสม</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">คะแนนเฉลี่ยรวม</p>
+          <p className="mt-1 text-2xl font-bold text-emerald-700">{evaluationOverview?.averageScore?.toFixed(2) ?? "—"}<span className="ml-1 text-sm font-medium text-slate-400">/ 5</span></p>
+          <p className="mt-1 text-xs text-slate-400">คำนวณจากคะแนนที่ได้รับจริง</p>
+        </div>
+      </section>
+
       <AdminFilterBar search={q} onSearchChange={setQ} placeholder="ค้นหาชื่อกิจกรรม รหัส URL หรือสถานที่">
         <select
           value={status}
@@ -484,8 +537,9 @@ export function ActivitiesManagementPage() {
                 <th className="w-[34%] px-5 py-3 text-left">กิจกรรม</th>
                 <th className="w-[12%] px-3 py-3 text-left whitespace-nowrap">วันที่</th>
                 <th className="w-[20%] px-3 py-3 text-left">สถานที่</th>
-                <th className="w-[9%] px-2 py-3 text-center whitespace-nowrap">ผู้เข้าร่วม</th>
-                <th className="w-[9%] px-2 py-3 text-center whitespace-nowrap">สถานะ</th>
+                <th className="w-[8%] px-2 py-3 text-center whitespace-nowrap">ผู้เข้าร่วม</th>
+                <th className="w-[12%] px-2 py-3 text-center whitespace-nowrap">ผลประเมิน</th>
+                <th className="w-[8%] px-2 py-3 text-center whitespace-nowrap">สถานะ</th>
                 <th className="w-[16%] px-3 py-3 text-center whitespace-nowrap">จัดการ</th>
               </tr>
             </AdminTableHeader>
@@ -510,6 +564,17 @@ export function ActivitiesManagementPage() {
                   </td>
                   <td className="max-w-[240px] px-4 py-4 text-slate-600"><span className="block truncate" title={activity.location || "—"}>{activity.location || "—"}</span></td>
                   <td className="px-4 py-4 text-center font-semibold text-slate-700">{activity.participantCount ?? 0}</td>
+                  <td className="px-2 py-4 text-center">
+                    {(() => {
+                      const result = evaluationSummaries.find((item) => item.activityId === activity.id);
+                      return result ? (
+                        <Link to={"/admin/surveys/analytics?activityId=" + encodeURIComponent(activity.id)} className="inline-flex flex-col items-center rounded-lg px-2 py-1 transition hover:bg-emerald-50" title="เปิดดูผลประเมิน">
+                          <span className="text-sm font-bold text-emerald-700">{result.averageScore?.toFixed(2) ?? "—"} / 5</span>
+                          <span className="text-[11px] text-slate-500">{result.respondents.toLocaleString("th-TH")} ผู้ตอบ</span>
+                        </Link>
+                      ) : <span className="text-xs text-slate-400">ยังไม่มีคะแนน</span>;
+                    })()}
+                  </td>
                   <td className="px-4 py-4 text-center"><AdminStatusBadge tone={statusTone(activity.status)}>{statusLabel[activity.status]}</AdminStatusBadge></td>
                   <td className="px-3 py-4 text-center">
                     <div className="flex items-center justify-center gap-1 whitespace-nowrap">
