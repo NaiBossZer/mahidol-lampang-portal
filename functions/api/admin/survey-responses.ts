@@ -157,6 +157,18 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
         .map(([, value]) => Number(value)),
     );
     const average = legacyScores.length ? legacyScores.reduce((a, value) => a + value, 0) / legacyScores.length : null;
+    const rpcRespondents = activitySummaries.reduce((sum, activity) => sum + activity.respondents, 0);
+    const rpcAnsweredScores = activitySummaries.reduce((sum, activity) => sum + activity.answeredScores, 0);
+    const rpcScoreTotal = activitySummaries.reduce(
+      (sum, activity) => sum + (activity.averageScore ?? 0) * activity.answeredScores,
+      0,
+    );
+    const rpcAverage = rpcAnsweredScores ? rpcScoreTotal / rpcAnsweredScores : null;
+    const summaryRespondents = responses.length || rpcRespondents;
+    const summaryAnsweredScores = answerRows.length || rpcAnsweredScores || legacyScores.length;
+    const summaryAverage = answerRows.length
+      ? answerRows.reduce((sum, answer) => sum + answer.score, 0) / answerRows.length
+      : rpcAnsweredScores ? rpcAverage : average;
     return json({
       success: true,
       data: {
@@ -164,14 +176,12 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
         questions,
         activitySummaries,
         summary: {
-          respondents: responses.length,
-          answeredScores: answerRows.length || legacyScores.length,
-          averageScore: answerRows.length
-            ? answerRows.reduce((sum, answer) => sum + answer.score, 0) / answerRows.length
-            : average,
-          satisfactionPercent: answerRows.length
-            ? Number(((answerRows.reduce((sum, answer) => sum + answer.score, 0) / answerRows.length / 5) * 100).toFixed(2))
-            : average == null ? null : Number(((average / 5) * 100).toFixed(2)),
+          respondents: summaryRespondents,
+          answeredScores: summaryAnsweredScores,
+          averageScore: summaryAverage,
+          satisfactionPercent: summaryAverage == null
+            ? null
+            : Number(((summaryAverage / 5) * 100).toFixed(2)),
         },
       },
     });
