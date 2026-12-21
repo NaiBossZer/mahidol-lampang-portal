@@ -85,12 +85,16 @@ export function ActivitiesPage() {
     (sum, item) => sum + (item.surveySummary?.responseCount ?? 0),
     0,
   );
-  const weightedScore = totalSurveyResponses > 0
-    ? evaluatedActivities.reduce(
-        (sum, item) => sum + (item.surveySummary?.averageScore ?? 0) * (item.surveySummary?.responseCount ?? 0),
-        0,
-      ) / totalSurveyResponses
-    : null;
+  const weightedScore =
+    totalSurveyResponses > 0
+      ? evaluatedActivities.reduce(
+          (sum, item) =>
+            sum +
+            (item.surveySummary?.averageScore ?? 0) *
+              (item.surveySummary?.responseCount ?? 0),
+          0,
+        ) / totalSurveyResponses
+      : null;
 
   const filtered = useMemo(
     () => activities.filter((item) => {
