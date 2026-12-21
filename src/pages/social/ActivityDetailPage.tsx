@@ -137,6 +137,12 @@ export function ActivityDetailPage() {
             <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="activity-evidence-title">
               <p className="text-xs font-bold uppercase tracking-widest text-local-terracotta">ACTIVITY EVIDENCE</p>
               <h2 id="activity-evidence-title" className="mt-2 text-xl font-black text-brand-navy">ข้อมูลกิจกรรม</h2>
+              <RouterLink
+                to={`/register/${activity.slug}`}
+                className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-blue"
+              >
+                ลงทะเบียนเข้าร่วมกิจกรรม
+              </RouterLink>
               <dl className="mt-5 space-y-4 text-sm">
                 {activity.centerName && <div><dt className="text-xs text-slate-400">ศูนย์ / พื้นที่</dt><dd className="mt-1 font-bold">{activity.centerName}</dd></div>}
                 {activity.projectTitle && <div><dt className="text-xs text-slate-400">โครงการ</dt><dd className="mt-1 font-bold">{activity.projectTitle}</dd></div>}
