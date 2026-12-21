@@ -57,6 +57,33 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
       const respondents = Number(summary?.respondents ?? 0);
       const answeredScores = Number(summary?.answeredScores ?? 0);
       if (!respondents && !answeredScores) return null;
+
+      // Return aggregate-only question and channel analytics. The RPC is SECURITY DEFINER
+      // and intentionally excludes respondent IDs, names, comments, and other personal data.
+      let details: {
+        questionScores?: Array<{
+          questionId?: string;
+          sectionKey?: string;
+          orderIndex?: number;
+          label?: string;
+          answeredScores?: number;
+          averageScore?: number | null;
+        }>;
+        channelDistribution?: Array<{ label?: string; count?: number }>;
+      } | null = null;
+      const detailResponse = await fetch(`${url}/rest/v1/rpc/get_public_activity_survey_details`, {
+        method: "POST",
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ target_activity_id: activity.id }),
+      });
+      if (detailResponse.ok) details = await detailResponse.json();
+      else console.error("Executive dashboard survey details RPC failed", activity.id, detailResponse.status);
+
       return {
         activityId: activity.id,
         title: String(activity.title ?? ""),
@@ -69,6 +96,18 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
           questionCount: Number(section.questionCount ?? 0),
           answeredScores: Number(section.answeredScores ?? 0),
           averageScore: section.averageScore == null ? null : Number(section.averageScore),
+        })),
+        questionScores: (details?.questionScores ?? []).map((item) => ({
+          questionId: String(item.questionId ?? ""),
+          sectionKey: String(item.sectionKey ?? "general"),
+          orderIndex: Number(item.orderIndex ?? 0),
+          label: String(item.label ?? ""),
+          answeredScores: Number(item.answeredScores ?? 0),
+          averageScore: item.averageScore == null ? null : Number(item.averageScore),
+        })),
+        channelDistribution: (details?.channelDistribution ?? []).map((item) => ({
+          label: String(item.label ?? "อื่นๆ"),
+          count: Number(item.count ?? 0),
         })),
       };
     }));
