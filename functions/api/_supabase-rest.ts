@@ -26,6 +26,26 @@ export async function supabaseRest<T>(
   return (await response.json()) as T;
 }
 
+export async function supabaseRpc<T>(env: Env, functionName: string, payload: Record<string, unknown>): Promise<T> {
+  const { url, key, configured } = getSupabaseRestConfig(env);
+  if (!configured) throw new Error("Supabase is not configured");
+  const response = await fetch(`${url}/rest/v1/rpc/${encodeURIComponent(functionName)}`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Supabase RPC ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ""}`);
+  }
+  return (await response.json()) as T;
+}
+
 export function json(body: unknown, status = 200, extraHeaders: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
     status,
