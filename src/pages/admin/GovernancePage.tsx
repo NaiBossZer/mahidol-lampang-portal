@@ -14,8 +14,9 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useAdminAuth } from "@/components/AdminGuard";
 import { hasAdminPermission } from "@/auth/permissions";
+import { DashboardViewerRequestsPage } from "@/pages/admin/DashboardViewerRequestsPage";
 
-type Tab = "users" | "audit";
+type Tab = "users" | "viewers" | "audit";
 type UserRow = {
   user_id: string;
   full_name: string;
@@ -51,9 +52,15 @@ const tabs: Array<{
     icon: Users,
   },
   {
+    id: "viewers",
+    label: "สมาชิก Viewer",
+    description: "ตรวจสอบและอนุมัติสมาชิก",
+    icon: CircleUserRound,
+  },
+  {
     id: "audit",
-    label: "Audit Log",
-    description: "Who · What · When · Before / After",
+    label: "ประวัติการเปลี่ยนแปลง",
+    description: "ตรวจสอบการแก้ไขย้อนหลัง",
     icon: FileSearch,
   },
 ];
@@ -110,6 +117,7 @@ function StudioModuleTabs({ active, onSelect }: { active: Tab; onSelect: (tab: T
 
 function ControlHeader({ tab, userCount, auditCount, loading, onRefresh }: { tab: Tab; userCount: number; auditCount: number; loading: boolean; onRefresh: () => void }) {
   const isUsers = tab === "users";
+  const isViewers = tab === "viewers";
   return (
     <header className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#002d62] via-[#0c2340] to-[#00152f] text-white shadow-sm">
       <div className="px-5 py-6 sm:px-7 sm:py-7">
@@ -120,12 +128,13 @@ function ControlHeader({ tab, userCount, auditCount, loading, onRefresh }: { tab
               AI STUDIO · CONTROL PLANE
             </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              {isUsers ? "ผู้ใช้งาน Admin / User" : "Audit Log"}
+              {isUsers ? "ผู้ใช้งาน & สิทธิ์การเข้าถึง" : isViewers ? "สมาชิก Viewer" : "ประวัติการเปลี่ยนแปลง"}
             </h1>
             <p className="mt-2 max-w-4xl text-sm leading-6 text-blue-100">
               {isUsers
-                ? "จัดการประเภทบัญชีเพียง 2 แบบ: Admin และ User โดย Admin ทุกบัญชีเข้าถึงเมนูจัดการได้ทั้งหมด"
-                : "บันทึก Who / What / When และ Before / After สำหรับการตรวจสอบย้อนหลัง"}
+                ? "ดูรายชื่อผู้ใช้งานและจัดการการเข้าใช้งานระบบจากที่เดียว"
+                : isViewers ? "ตรวจสอบคำขอสมัครและอนุมัติสมาชิกที่ต้องการดูข้อมูลสาธารณะ"
+                : "ดูประวัติการเปลี่ยนแปลงข้อมูลในระบบ"}
             </p>
           </div>
 
@@ -199,7 +208,7 @@ export function GovernancePage() {
     setLoading(true);
     try {
       if (tab === "users") setUsers(await getJson<UserRow[]>("/api/admin/users"));
-      else setAuditRows(await getJson<AuditRow[]>("/api/admin/audit-trail?limit=250"));
+      else if (tab === "audit") setAuditRows(await getJson<AuditRow[]>("/api/admin/audit-trail?limit=250"));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "โหลดข้อมูลไม่สำเร็จ");
     } finally {
@@ -278,12 +287,12 @@ export function GovernancePage() {
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-600">Control Module</p>
                 <div className="mt-1 flex items-center gap-2">
                   {tab === "users" ? <CircleUserRound className="h-4 w-4 text-violet-600" /> : <FileSearch className="h-4 w-4 text-emerald-600" />}
-                  <h2 className="text-sm font-bold text-[#002d62]">{tab === "users" ? "บัญชีผู้ดูแลระบบ" : "Audit Log"}</h2>
+                  <h2 className="text-sm font-bold text-[#002d62]">{tab === "users" ? "รายชื่อผู้ใช้งาน" : tab === "viewers" ? "คำขอสมัครสมาชิก Viewer" : "ประวัติการเปลี่ยนแปลง"}</h2>
                 </div>
-                <p className="mt-1 text-[10px] text-slate-500">{tab === "users" ? "กำหนดบัญชีผู้ดูแลหรือค้นหาบัญชีทั่วไปในระบบ" : "บันทึก Who / What / When และ Before / After สำหรับการตรวจสอบย้อนหลัง"}</p>
+                <p className="mt-1 text-[10px] text-slate-500">{tab === "users" ? "ค้นหาและจัดการบัญชีผู้ใช้งาน" : tab === "viewers" ? "อนุมัติหรือระงับสมาชิกที่สมัครเข้ามา" : "ตรวจสอบรายการเปลี่ยนแปลงย้อนหลัง"}</p>
               </div>
               <div className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${tab === "users" ? "bg-violet-50 text-violet-700" : "bg-sky-50 text-sky-700"}`}>
-                {tab === "users" ? `${users.length} users` : `${filteredAuditRows.length} events`}
+                {tab === "users" ? `${users.length} บัญชี` : tab === "viewers" ? "สมาชิก Viewer" : `${filteredAuditRows.length} รายการ`}
               </div>
             </div>
           </div>
@@ -335,6 +344,10 @@ export function GovernancePage() {
                 ))}
                 {!filteredUsers.length && <div className="p-10 text-center text-sm text-slate-500">{users.length ? "ไม่พบผู้ใช้งานตามตัวกรอง" : "ยังไม่มีข้อมูลผู้ใช้งาน"}</div>}
               </div>
+            </div>
+          ) : tab === "viewers" ? (
+            <div className="p-4 sm:p-5">
+              <DashboardViewerRequestsPage />
             </div>
           ) : tab === "audit" ? (
             <div>
