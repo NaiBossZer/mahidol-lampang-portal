@@ -90,6 +90,7 @@ DROP TRIGGER IF EXISTS sync_dashboard_viewer_access_request ON auth.users;
 CREATE TRIGGER sync_dashboard_viewer_access_request
   AFTER INSERT OR UPDATE OF email_confirmed_at, confirmed_at ON auth.users
   FOR EACH ROW EXECUTE FUNCTION private.sync_dashboard_viewer_access_request();
+REVOKE ALL ON FUNCTION private.sync_dashboard_viewer_access_request() FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.list_dashboard_viewer_access_requests()
 RETURNS jsonb
