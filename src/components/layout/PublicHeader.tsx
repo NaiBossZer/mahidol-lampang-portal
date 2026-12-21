@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Building2, CalendarDays, ChevronDown, Home, MapPinned, Menu, ShoppingCart, Store, UserPlus, UserRound, X } from "lucide-react";
+import { Building2, CalendarDays, ChevronDown, Home, MapPinned, Menu, ShoppingCart, Store, UserPlus, UserRound, BarChart3, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageContext";
 
@@ -173,6 +173,13 @@ export function PublicHeader() {
             <ShoppingCart size={18} aria-hidden="true" />
           </Link>
           <Link
+            to="/viewer/login"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
+          >
+            <BarChart3 size={16} aria-hidden="true" />
+            {text("Dashboard", "Dashboard")}
+          </Link>
+          <Link
             to="/account/login"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
@@ -261,6 +268,14 @@ export function PublicHeader() {
               >
                 <UserPlus size={16} aria-hidden="true" />
                 {text("สมัครสมาชิก", "Sign up")}
+              </Link>
+              <Link
+                to="/viewer/login"
+                onClick={closeMenus}
+                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/25 px-3 py-3 text-sm font-semibold text-white"
+              >
+                <BarChart3 size={16} aria-hidden="true" />
+                Dashboard
               </Link>
               <Link
                 to="/account/login"
