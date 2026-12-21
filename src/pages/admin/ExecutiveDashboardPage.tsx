@@ -357,7 +357,8 @@ function KpiCard({
 }
 
 export function ExecutiveDashboardPage() {
-  const [data, setData] = useState<AdminDashboardData | null>(null);\n  const [activitySurveySummaries, setActivitySurveySummaries] = useState<ActivitySurveySummary[]>([]);
+  const [data, setData] = useState<AdminDashboardData | null>(null);
+  const [activitySurveySummaries, setActivitySurveySummaries] = useState<ActivitySurveySummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
