@@ -8,6 +8,7 @@ export type SocialActivity = {
   participantCount?: number;
   featuredImage: string;
   system: "smart-farm" | "clean-energy" | "shellac" | "social";
+  category?: string;
   centerName?: string;
   projectTitle?: string;
   objective?: string;
