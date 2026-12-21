@@ -148,7 +148,7 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
           to={`/activities/${activity.slug}`}
           className="mt-auto inline-flex min-h-11 items-center gap-1 pt-4 text-sm font-bold text-[#1677A8] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A8] focus-visible:ring-offset-2"
         >
-          ดูหลักฐานกิจกรรม <ArrowUpRight className="h-4 w-4" />
+          ดูกิจกรรม <ArrowUpRight className="h-4 w-4" />
         </RouterLink>
       </div>
     </article>
