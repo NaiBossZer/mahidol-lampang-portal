@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, MapPin, Users, Target, Workflow, TrendingUp, Copy, ArrowLeft } from "lucide-react";
+import { CalendarDays, MapPin, Users, Target, Workflow, TrendingUp, Copy, ArrowLeft, Star } from "lucide-react";
 import { Link as RouterLink, useParams } from "react-router-dom";
 import { getActivity } from "@/services/socialEngagementApi";
 import type { SocialActivity } from "@/data/socialEngagement";
@@ -125,6 +125,39 @@ export function ActivityDetailPage() {
                   </figure>
                 ))}
               </div>
+            </section>
+          )}
+
+          {activity.surveySummary && (
+            <section className="mt-8 rounded-3xl border border-[#DCE9E1] bg-white p-5 shadow-sm sm:p-6" aria-labelledby="activity-survey-title">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#27866B]">ACTIVITY EVALUATION</p>
+                  <h2 id="activity-survey-title" className="mt-1 text-xl font-black text-brand-navy">ผลการประเมินความพึงพอใจ</h2>
+                  <p className="mt-1 text-xs text-slate-500">สรุปจากแบบประเมิน {activity.surveySummary.responseCount.toLocaleString("th-TH")} ชุด</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Star className="h-6 w-6 fill-[#D69B32] text-[#D69B32]" />
+                  <span className="text-3xl font-black tabular-nums text-[#27866B]">{activity.surveySummary.averageScore.toFixed(2)}</span>
+                  <span className="text-sm text-slate-500">/ 5.00</span>
+                </div>
+              </div>
+              {activity.surveySummary.sections.length > 0 && (
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {activity.surveySummary.sections.map((section) => (
+                    <div key={section.key} className="rounded-2xl bg-[#F5F8F6] p-4">
+                      <p className="text-sm font-bold text-brand-navy">{section.key}</p>
+                      <div className="mt-2 flex items-baseline justify-between gap-3">
+                        <span className="text-2xl font-black tabular-nums text-[#27866B]">{section.averageScore.toFixed(2)} <span className="text-xs font-medium text-slate-500">/ 5.00</span></span>
+                        <span className="text-xs text-slate-500">{section.responseCount.toLocaleString("th-TH")} แบบประเมิน</span>
+                      </div>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#DCE9E1]">
+                        <div className="h-full rounded-full bg-[#27866B]" style={{ width: `${Math.min(100, Math.max(0, section.averageScore / 5 * 100))}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           )}
 
