@@ -59,6 +59,15 @@ type ActivitySurveySummary = {
   answeredScores: number;
   averageScore: number | null;
   sections: Array<{ sectionKey: string; questionCount: number; answeredScores: number; averageScore: number | null }>;
+  questionScores: Array<{
+    questionId: string;
+    sectionKey: string;
+    orderIndex: number;
+    label: string;
+    answeredScores: number;
+    averageScore: number | null;
+  }>;
+  channelDistribution: Array<{ label: string; count: number }>;
 };
 
 function ScoreMeter({
@@ -545,15 +554,62 @@ export function ExecutiveDashboardPage() {
     responseRate,
     overallScore: overall,
     ratingLevel: level,
-    questionScores,
-    scoreGroups,
-    highestScore: highest,
-    lowestScore: lowest,
+    questionScores: computedQuestionScores,
+    scoreGroups: computedScoreGroups,
+    highestScore: computedHighest,
+    lowestScore: computedLowest,
     respondentDistribution,
     scoreDistribution,
-    channelDistribution,
+    channelDistribution: computedChannelDistribution,
     comments,
   } = metrics;
+  const selectedSurveyDetails = activity === "ALL"
+    ? null
+    : visibleSurveySummaries.find((summary) => summary.activityId === activity) ?? null;
+  const questionScores = selectedSurveyDetails?.questionScores?.length
+    ? selectedSurveyDetails.questionScores
+        .filter((item) => item.averageScore !== null)
+        .map((item) => ({
+          field: item.questionId,
+          questionId: item.questionId,
+          surveyId: activity,
+          sectionKey: item.sectionKey,
+          orderIndex: item.orderIndex,
+          label: item.label,
+          value: Number(item.averageScore),
+          respondentCount: item.answeredScores,
+        }))
+        .sort((a, b) => b.value - a.value)
+    : computedQuestionScores;
+  const sectionTitles: Record<string, string> = {
+    satisfaction_content: "เนื้อหาและวิทยากร",
+    satisfaction_practice: "กิจกรรมและการฝึกปฏิบัติ",
+    satisfaction_management: "การบริหารจัดการ",
+    satisfaction_overall: "ความพึงพอใจโดยภาพรวม",
+  };
+  const groupedQuestionScores = new Map<string, typeof questionScores>();
+  for (const item of questionScores) {
+    const current = groupedQuestionScores.get(item.sectionKey) ?? [];
+    current.push(item);
+    groupedQuestionScores.set(item.sectionKey, current);
+  }
+  const scoreGroups = selectedSurveyDetails?.questionScores?.length
+    ? [...groupedQuestionScores.entries()].map(([key, items]) => ({
+        key,
+        title: sectionTitles[key] ?? key,
+        fields: items.map((item) => item.field),
+        items,
+      }))
+    : computedScoreGroups;
+  const highest = questionScores[0] ?? computedHighest;
+  const lowest = questionScores.at(-1) ?? computedLowest;
+  const channelDistribution = selectedSurveyDetails?.channelDistribution?.length
+    ? selectedSurveyDetails.channelDistribution.map((item) => ({
+        label: item.label,
+        count: item.count,
+        color: CHANNEL_BRAND_COLORS[item.label] ?? CHANNEL_BRAND_COLORS["อื่นๆ"],
+      }))
+    : computedChannelDistribution;
   const channelTotal = channelDistribution.reduce((s, x) => s + x.count, 0);
   const evaluationRespondents = visibleSurveySummaries.reduce((sum, summary) => sum + summary.respondents, 0);
   const evaluationAnsweredScores = visibleSurveySummaries.reduce((sum, summary) => sum + summary.answeredScores, 0);
