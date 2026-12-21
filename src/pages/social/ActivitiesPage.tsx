@@ -28,6 +28,14 @@ export function ActivitiesPage() {
       ),
     [activities, query],
   );
+  const evaluatedActivities = activities.filter((item) => (item.surveySummary?.respondents ?? 0) > 0);
+  const respondentTotal = evaluatedActivities.reduce((sum, item) => sum + (item.surveySummary?.respondents ?? 0), 0);
+  const scoreTotal = evaluatedActivities.reduce(
+    (sum, item) => sum + (item.surveySummary?.averageScore ?? 0) * (item.surveySummary?.answeredScores ?? 0),
+    0,
+  );
+  const answeredScoreTotal = evaluatedActivities.reduce((sum, item) => sum + (item.surveySummary?.answeredScores ?? 0), 0);
+  const overallAverage = answeredScoreTotal > 0 ? scoreTotal / answeredScoreTotal : null;
   return (
     <PublicAppShell>
       <PublicPageHeader
@@ -35,6 +43,28 @@ export function ActivitiesPage() {
         subtitle="หลักฐานการดำเนินงานจากพื้นที่จริง โครงการจริง และความร่วมมือจริง"
       />
       <main className="container-content py-8 sm:py-10">
+        <section className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="ภาพรวมกิจกรรมและผลการประเมิน">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="text-xs font-medium text-slate-500">กิจกรรมที่จัดขึ้นและเผยแพร่</p>
+            <p className="mt-1 text-2xl font-bold text-[#123B63]">{activities.length.toLocaleString("th-TH")}</p>
+            <p className="mt-1 text-xs text-slate-400">กิจกรรมสาธารณะทั้งหมด</p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="text-xs font-medium text-slate-500">กิจกรรมที่มีผลประเมิน</p>
+            <p className="mt-1 text-2xl font-bold text-[#123B63]">{evaluatedActivities.length.toLocaleString("th-TH")}</p>
+            <p className="mt-1 text-xs text-slate-400">จากแบบประเมินที่มีผู้ตอบ</p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="text-xs font-medium text-slate-500">ผู้ตอบแบบประเมิน</p>
+            <p className="mt-1 text-2xl font-bold text-[#123B63]">{respondentTotal.toLocaleString("th-TH")}</p>
+            <p className="mt-1 text-xs text-slate-400">จำนวนผู้ตอบสะสมในกิจกรรมที่เผยแพร่</p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="text-xs font-medium text-slate-500">คะแนนประเมินเฉลี่ยรวม</p>
+            <p className="mt-1 text-2xl font-bold text-emerald-700">{overallAverage === null ? "—" : overallAverage.toFixed(2)}<span className="ml-1 text-sm font-medium text-slate-400">/ 5</span></p>
+            <p className="mt-1 text-xs text-slate-400">คำนวณถ่วงน้ำหนักจากคะแนนจริง</p>
+          </div>
+        </section>
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-500">กิจกรรมล่าสุด {activities.length} รายการ</p>
           <div className="relative w-full sm:w-80">
@@ -87,6 +117,15 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
       <div className="p-5">
         <h2 className="text-lg font-bold leading-snug text-[#123B63]">{activity.title}</h2>
         <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-500">{activity.summary}</p>
+        {activity.surveySummary && activity.surveySummary.respondents > 0 && (
+          <div className="mt-4 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2.5">
+            <div>
+              <p className="text-[11px] font-medium text-emerald-800">คะแนนประเมินเฉลี่ย</p>
+              <p className="mt-0.5 text-lg font-bold text-emerald-800">{activity.surveySummary.averageScore?.toFixed(2) ?? "—"} <span className="text-xs font-medium text-emerald-700">/ 5</span></p>
+            </div>
+            <p className="text-right text-xs text-emerald-800">{activity.surveySummary.respondents.toLocaleString("th-TH")}<br />ผู้ตอบ</p>
+          </div>
+        )}
         <div className="mt-4 space-y-2 text-xs text-slate-500">
           <div className="flex gap-2">
             <CalendarDays className="h-4 w-4 shrink-0" />
