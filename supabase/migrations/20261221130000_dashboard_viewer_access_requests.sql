@@ -92,6 +92,19 @@ CREATE TRIGGER sync_dashboard_viewer_access_request
   FOR EACH ROW EXECUTE FUNCTION private.sync_dashboard_viewer_access_request();
 REVOKE ALL ON FUNCTION private.sync_dashboard_viewer_access_request() FROM PUBLIC, anon, authenticated;
 
+-- Shared MFA gate used by the Viewer approval RPCs. Admin authorization is checked separately.
+CREATE OR REPLACE FUNCTION private.central_admin_aal2_gate()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY INVOKER
+SET search_path = ''
+AS $function$
+  SELECT COALESCE(auth.jwt() ->> 'aal' = 'aal2', false);
+$function$;
+REVOKE ALL ON FUNCTION private.central_admin_aal2_gate() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.central_admin_aal2_gate() TO authenticated;
+
 CREATE OR REPLACE FUNCTION public.list_dashboard_viewer_access_requests()
 RETURNS jsonb
 LANGUAGE plpgsql
