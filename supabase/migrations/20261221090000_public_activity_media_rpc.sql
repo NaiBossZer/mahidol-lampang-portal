@@ -30,6 +30,14 @@ AS $function$
   ORDER BY media.activity_id, media.display_order, media.created_at DESC;
 $function$;
 
+-- Anonymous viewers may read published activity rows, but must never write them.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+  ON TABLE public.activities FROM anon;
+
+-- Gallery access is provided only through the narrow SECURITY DEFINER RPC.
+-- Do not grant direct table access to anonymous viewers.
+REVOKE ALL ON TABLE public.activity_media FROM anon;
+
 REVOKE ALL ON FUNCTION public.get_public_activity_media(uuid[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_public_activity_media(uuid[]) TO anon, authenticated;
 
