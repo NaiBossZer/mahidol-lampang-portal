@@ -42,7 +42,7 @@ export function ActivitiesPage() {
         subtitle="หลักฐานการดำเนินงานจากพื้นที่จริง โครงการจริง และความร่วมมือจริง"
       />
       <main className="container-content py-8 sm:py-10">
-        <section className="mb-8 grid max-w-3xl gap-4 sm:grid-cols-2" aria-label="ภาพรวมกิจกรรมและผลการประเมิน">
+        <section className="mb-8 grid w-full grid-cols-1 gap-4 sm:grid-cols-2" aria-label="ภาพรวมกิจกรรมและผลการประเมิน">
           <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#1677A8]">
               <ClipboardList className="h-6 w-6" aria-hidden="true" />
