@@ -123,8 +123,6 @@ export function ActivitiesPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <MetricCard icon={Activity} label="กิจกรรมที่จัดขึ้น" value={yearActivities.length.toLocaleString("th-TH")} note="รายการกิจกรรมที่เผยแพร่สู่สาธารณะ" />
             <MetricCard icon={Users} label="ผู้เข้าร่วมสะสม" value={totalParticipants.toLocaleString("th-TH")} note="คน-ครั้ง · จากข้อมูลที่ระบุไว้" />
-            <MetricCard icon={MapPin} label="พื้นที่ดำเนินงาน" value={locations.toLocaleString("th-TH")} note="พื้นที่ที่ปรากฏในกิจกรรม" />
-            <MetricCard icon={CalendarDays} label="ปีที่ดำเนินงาน" value={new Set(yearActivities.map((item) => getYear(item.activityDate)).filter(Boolean)).size.toLocaleString("th-TH")} note="ปีที่มีกิจกรรมเผยแพร่" />
           </div>
 
           <section className="mt-4 rounded-3xl border border-slate-200 bg-[#F5F8F6] p-5 sm:p-6" aria-labelledby="impact-note-title">
