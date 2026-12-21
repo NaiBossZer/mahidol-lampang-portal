@@ -15,7 +15,6 @@ const navGroups: readonly NavGroup[] = [
     { to: "/admin/activities", label: "รายการกิจกรรมโครงการ", icon: Activity, permission: "activities.read" },
     { to: "/admin/activity-registrations", label: "ลงทะเบียนผู้เข้าร่วม", icon: Users, permission: "activities.read" },
     { to: "/admin/surveys", label: "รายการแบบประเมิน", icon: FileText, permission: "survey.read" },
-    { to: "/admin/surveys/analytics", label: "ผลการประเมินกิจกรรม", icon: BarChart3, permission: "survey.read" },
   ] },
 
 ];
