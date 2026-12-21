@@ -78,5 +78,5 @@ as $$
   where exists (select 1 from eligible);
 $$;
 
-revoke all on function public.get_public_activity_survey_details(uuid) from public;
+revoke all on function public.get_public_activity_survey_details(uuid) from public, anon, authenticated;
 grant execute on function public.get_public_activity_survey_details(uuid) to authenticated;
