@@ -102,7 +102,9 @@ export function SurveyAnalyticsPage() {
           ? null
           : Number(((selectedActivity.averageScore / 5) * 100).toFixed(2)),
       }
-    : data?.summary;
+    : selectedActivityId
+      ? { respondents: 0, answeredScores: 0, averageScore: null, satisfactionPercent: null }
+      : data?.summary;
   const visibleActivitySummaries = selectedActivityId
     ? (selectedActivity ? [selectedActivity] : [])
     : (data?.activitySummaries ?? []);
