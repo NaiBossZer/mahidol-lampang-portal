@@ -190,7 +190,7 @@ export function PublicHeader() {
             <ShoppingCart size={18} aria-hidden="true" />
           </Link>
           <Link
-            to="/viewer/login"
+            to="/account/login"
             className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] ${viewerName ? "hidden" : ""}`}
           >
             <UserRound size={16} aria-hidden="true" />
@@ -281,7 +281,7 @@ export function PublicHeader() {
                 {text("สมัครสมาชิก", "Sign up")}
               </Link>
               {viewerName ? <div className="flex min-h-11 flex-[2] items-center justify-center gap-2 rounded-full border border-white/20 px-3 py-2 text-sm"><UserRound size={16} aria-hidden="true" /><Link to="/viewer/status" onClick={closeMenus} className="max-w-[120px] truncate font-semibold">{viewerName}</Link><button type="button" onClick={() => { closeMenus(); void logoutViewer(); }} className="text-xs text-white/75">{text("ออกจากระบบ", "Log out")}</button></div> : <Link
-                to="/viewer/login"
+                to="/account/login"
                 onClick={closeMenus}
                 className="flex min-h-11 flex-[2] items-center justify-center gap-2 rounded-full bg-[#00A878] px-3 py-3 text-sm font-semibold text-white"
               >
