@@ -100,7 +100,9 @@ STABLE
 SECURITY INVOKER
 SET search_path = ''
 AS $function$
-  SELECT COALESCE(auth.jwt() ->> 'aal' = 'aal2', false);
+  SELECT
+    COALESCE(auth.jwt() -> 'app_metadata' ->> 'is_admin', 'false') <> 'true'
+    OR COALESCE(auth.jwt() ->> 'aal', 'aal1') = 'aal2';
 $function$;
 REVOKE ALL ON FUNCTION private.central_admin_aal2_gate() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.central_admin_aal2_gate() TO authenticated;
