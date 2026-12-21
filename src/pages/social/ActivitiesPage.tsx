@@ -8,6 +8,7 @@ import {
   Activity,
   Filter,
   BarChart3,
+  TrendingUp,
 } from "lucide-react";
 import { Link as RouterLink } from "react-router-dom";
 import { getActivities } from "@/services/socialEngagementApi";
