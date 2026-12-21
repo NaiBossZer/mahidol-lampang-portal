@@ -1,3 +1,14 @@
+export type SocialActivitySurveySummary = {
+  respondents: number;
+  answeredScores: number;
+  averageScore: number | null;
+  sections: Array<{
+    sectionKey: string;
+    questionCount: number;
+    answeredScores: number;
+    averageScore: number | null;
+  }>;
+};
 export type SocialActivity = {
   id: string;
   slug: string;
@@ -14,6 +25,7 @@ export type SocialActivity = {
   process?: string;
   outcome?: string;
   impact?: string;
+  surveySummary?: SocialActivitySurveySummary | null;
   photos?: { imageUrl: string; caption?: string }[];
   partners?: string[];
 };
