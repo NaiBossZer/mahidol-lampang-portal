@@ -190,7 +190,7 @@ export function GovernancePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
   const tab: Tab =
-    requestedTab === "audit" ? "audit" : "users";
+    requestedTab === "audit" ? "audit" : requestedTab === "viewers" ? "viewers" : "users";
   const [users, setUsers] = useState<UserRow[]>([]);
   const [auditRows, setAuditRows] = useState<AuditRow[]>([]);
   const [loading, setLoading] = useState(false);
