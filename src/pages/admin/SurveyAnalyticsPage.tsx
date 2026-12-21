@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3, RefreshCw, Star, Users } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
 type Response = Record<string, unknown>;
@@ -62,6 +62,8 @@ const labels: Record<string, string> = {
 };
 
 export function SurveyAnalyticsPage() {
+  const [searchParams] = useSearchParams();
+  const selectedActivityId = searchParams.get("activityId");
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
   async function load() {
@@ -84,21 +86,40 @@ export function SurveyAnalyticsPage() {
     void load();
   }, []);
 
+  const selectedActivity = data?.activitySummaries?.find((item) => item.activityId === selectedActivityId) ?? null;
+  const visibleResponses = useMemo(
+    () => selectedActivityId
+      ? (data?.responses ?? []).filter((response) => String(response.activity_id ?? "") === selectedActivityId)
+      : (data?.responses ?? []),
+    [data, selectedActivityId],
+  );
+  const visibleSummary = selectedActivity
+    ? {
+        respondents: selectedActivity.respondents,
+        answeredScores: selectedActivity.answeredScores,
+        averageScore: selectedActivity.averageScore,
+        satisfactionPercent: selectedActivity.averageScore == null
+          ? null
+          : Number(((selectedActivity.averageScore / 5) * 100).toFixed(2)),
+      }
+    : data?.summary;
+  const visibleActivitySummaries = selectedActivityId
+    ? (selectedActivity ? [selectedActivity] : [])
+    : (data?.activitySummaries ?? []);
   const groupScores = useMemo(
     () =>
       groups.map((g) => {
-        const values =
-          data?.responses.flatMap((r) =>
-            g.fields.map((f) => r[f]).filter((v): v is number => typeof v === "number"),
-          ) ?? [];
+        const values = visibleResponses.flatMap((r) =>
+          g.fields.map((f) => r[f]).filter((v): v is number => typeof v === "number"),
+        );
         return {
           ...g,
           average: values.length ? values.reduce((a, b) => a + b, 0) / values.length : null,
         };
       }),
-    [data],
+    [visibleResponses],
   );
-  const feedback = data?.responses.filter((r) => String(r.feedback ?? "").trim()).slice(0, 6) ?? [];
+  const feedback = visibleResponses.filter((r) => String(r.feedback ?? "").trim()).slice(0, 6);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -110,7 +131,14 @@ export function SurveyAnalyticsPage() {
           <h1 className="mt-1 text-2xl font-bold text-brand-navy lg:text-3xl">
             ผลการประเมินกิจกรรม
           </h1>
-          <p className="mt-1 text-sm text-slate-600">ข้อมูลจากคำตอบจริงในฐานข้อมูลกลางของ Portal</p>
+          <p className="mt-1 text-sm text-slate-600">
+            {selectedActivity ? selectedActivity.title : "ข้อมูลจากคำตอบจริงในฐานข้อมูลกลางของ Portal"}
+          </p>
+          {selectedActivityId && (
+            <Link to="/admin/activities" className="mt-2 inline-flex text-xs font-semibold text-emerald-700 hover:underline">
+              กลับไปยังกิจกรรม
+            </Link>
+          )}
         </div>
         <button
           type="button"
@@ -133,7 +161,7 @@ export function SurveyAnalyticsPage() {
                 <Users className="h-5 w-5 text-emerald-700" />
                 <p className="mt-4 text-xs text-slate-500">ผู้ตอบแบบสอบถาม</p>
                 <p className="mt-1 text-3xl font-bold text-brand-navy">
-                  {data.summary.respondents}
+                  {visibleSummary?.respondents ?? 0}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">responses</p>
               </div>
@@ -141,37 +169,37 @@ export function SurveyAnalyticsPage() {
                 <Star className="h-5 w-5 text-emerald-700" />
                 <p className="mt-4 text-xs text-slate-500">คะแนนเฉลี่ย</p>
                 <p className="mt-1 text-3xl font-bold text-brand-navy">
-                  {data.summary.averageScore?.toFixed(2) ?? "—"}
+                  {visibleSummary?.averageScore?.toFixed(2) ?? "—"}
                   <span className="ml-1 text-base font-medium text-slate-400">/ 5</span>
                 </p>
-                <p className="mt-1 text-xs text-slate-500">{data.summary.answeredScores} คะแนน</p>
+                <p className="mt-1 text-xs text-slate-500">{visibleSummary?.answeredScores ?? 0} คะแนน</p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <BarChart3 className="h-5 w-5 text-emerald-700" />
                 <p className="mt-4 text-xs text-slate-500">ความพึงพอใจ</p>
                 <p className="mt-1 text-3xl font-bold text-brand-navy">
-                  {data.summary.satisfactionPercent?.toFixed(2) ?? "—"}
+                  {visibleSummary?.satisfactionPercent?.toFixed(2) ?? "—"}
                   <span className="ml-1 text-base font-medium text-slate-400">%</span>
                 </p>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
                   <div
                     className="h-full rounded-full bg-emerald-600"
-                    style={{ width: `${Math.min(100, data.summary.satisfactionPercent ?? 0)}%` }}
+                    style={{ width: `${Math.min(100, visibleSummary?.satisfactionPercent ?? 0)}%` }}
                   />
                 </div>
               </div>
             </div>
-            {data.activitySummaries && data.activitySummaries.length > 0 && (
+            {visibleActivitySummaries.length > 0 && (
               <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-bold text-brand-navy">ผลประเมินแยกตามกิจกรรม</h2>
                     <p className="mt-1 text-sm text-slate-500">คำนวณจากคำตอบคะแนนจริงใน survey_answers และเชื่อมด้วยกิจกรรม / รอบกิจกรรม / แบบประเมิน</p>
                   </div>
-                  <span className="text-xs font-semibold text-slate-500">{data.activitySummaries.length} กิจกรรมที่มีผลประเมิน</span>
+                  <span className="text-xs font-semibold text-slate-500">{visibleActivitySummaries.length} กิจกรรมที่มีผลประเมิน</span>
                 </div>
                 <div className="mt-4 grid gap-4">
-                  {data.activitySummaries.map((activity) => (
+                  {visibleActivitySummaries.map((activity) => (
                     <article key={activity.activityId} className="rounded-xl border border-slate-200 p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
@@ -224,7 +252,7 @@ export function SurveyAnalyticsPage() {
                   </div>
                   <div className="mt-4 space-y-3">
                     {g.fields.map((f) => {
-                      const values = data.responses
+                      const values = visibleResponses
                         .map((r) => r[f])
                         .filter((v): v is number => typeof v === "number");
                       const avg = values.length
@@ -279,7 +307,7 @@ export function SurveyAnalyticsPage() {
               <div className="border-b border-slate-100 p-5">
                 <h2 className="font-bold text-brand-navy">รายการคำตอบ</h2>
               </div>
-              {data.responses.length === 0 ? (
+              {visibleResponses.length === 0 ? (
                 <p className="p-6 text-sm text-slate-500">ยังไม่มีคำตอบ</p>
               ) : (
                 <div className="overflow-x-auto">
@@ -293,7 +321,7 @@ export function SurveyAnalyticsPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {data.responses.map((r) => (
+                      {visibleResponses.map((r) => (
                         <tr key={String(r.id)} className="border-b border-slate-100 last:border-0">
                           <td className="whitespace-nowrap p-3">
                             {new Date(String(r.submitted_at)).toLocaleString("th-TH")}
