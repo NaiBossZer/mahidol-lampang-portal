@@ -34,6 +34,32 @@ async function sb<T>(env: Env, token: string, path: string) {
   }
   return rows as T;
 }
+async function activitySurveySummary(env: Env, token: string, activityId: string) {
+  const { url, key, configured } = supabaseConfig(env);
+  if (!configured) throw new Error("Supabase is not configured");
+  const response = await fetch(`${url}/rest/v1/rpc/get_public_activity_survey_summary`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ target_activity_id: activityId }),
+  });
+  if (!response.ok) throw new Error(`Survey summary RPC ${response.status}`);
+  return await response.json() as {
+    respondents?: number;
+    answeredScores?: number;
+    averageScore?: number | null;
+    sections?: Array<{
+      sectionKey?: string;
+      questionCount?: number;
+      answeredScores?: number;
+      averageScore?: number | null;
+    }>;
+  } | null;
+}
 function numeric(value: unknown): number | null {
   const n = Number(value);
   return value !== null && value !== undefined && value !== "" && Number.isFinite(n) ? n : null;
@@ -72,20 +98,41 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
       return [{ activityId: String(response.activity_id), responseId: String(response.id), sectionKey: String(question.section_key ?? "general"), questionId: String(question.id), score }];
     });
 
-    const activitySummaries = activities.map((activity) => {
+    // The current ADMIN designation is stored as app_metadata.is_admin=true.
+    // Legacy RLS policies still hide raw survey tables from this canonical role,
+    // so use the existing SECURITY DEFINER summary RPC for published activities.
+    // It returns aggregate scores only and does not expose respondent details.
+    const activitySummaries = await Promise.all(activities.map(async (activity) => {
       const activityId = String(activity.id);
+      let rpcSummary: Awaited<ReturnType<typeof activitySurveySummary>> = null;
+      try {
+        rpcSummary = await activitySurveySummary(env, token, activityId);
+      } catch (error) {
+        console.error("Activity survey summary RPC failed", activityId, error);
+      }
+
       const activityResponses = responses.filter((r) => String(r.activity_id) === activityId);
       const scores = answerRows.filter((a) => a.activityId === activityId);
-      const sections = [...new Set(scores.map((a) => a.sectionKey))].map((sectionKey) => {
-        const sectionScores = scores.filter((a) => a.sectionKey === sectionKey);
-        const questionIds = new Set(sectionScores.map((a) => a.questionId));
-        return {
-          sectionKey,
-          questionCount: questionIds.size,
-          answeredScores: sectionScores.length,
-          averageScore: sectionScores.length ? sectionScores.reduce((sum, a) => sum + a.score, 0) / sectionScores.length : null,
-        };
-      });
+      const rpcRespondents = Number(rpcSummary?.respondents ?? 0);
+      const rpcAnsweredScores = Number(rpcSummary?.answeredScores ?? 0);
+      const useRpc = rpcRespondents > 0 || rpcAnsweredScores > 0;
+      const sections = useRpc
+        ? (rpcSummary?.sections ?? []).map((section) => ({
+            sectionKey: String(section.sectionKey ?? "general"),
+            questionCount: Number(section.questionCount ?? 0),
+            answeredScores: Number(section.answeredScores ?? 0),
+            averageScore: section.averageScore == null ? null : Number(section.averageScore),
+          }))
+        : [...new Set(scores.map((a) => a.sectionKey))].map((sectionKey) => {
+            const sectionScores = scores.filter((a) => a.sectionKey === sectionKey);
+            const questionIds = new Set(sectionScores.map((a) => a.questionId));
+            return {
+              sectionKey,
+              questionCount: questionIds.size,
+              answeredScores: sectionScores.length,
+              averageScore: sectionScores.length ? sectionScores.reduce((sum, a) => sum + a.score, 0) / sectionScores.length : null,
+            };
+          });
       const occurrenceIds = new Set(occurrences.filter((o) => String(o.activity_id) === activityId).map((o) => String(o.id)));
       const linkedSurveys = surveys.filter((s) => occurrenceIds.has(String(s.occurrence_id)));
       return {
@@ -93,14 +140,16 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
         title: String(activity.title ?? ""),
         slug: String(activity.slug ?? ""),
         status: String(activity.status ?? ""),
-        respondents: new Set(activityResponses.map((r) => String(r.id))).size,
-        answeredScores: scores.length,
-        averageScore: scores.length ? scores.reduce((sum, a) => sum + a.score, 0) / scores.length : null,
+        respondents: useRpc ? rpcRespondents : new Set(activityResponses.map((r) => String(r.id))).size,
+        answeredScores: useRpc ? rpcAnsweredScores : scores.length,
+        averageScore: useRpc
+          ? (rpcSummary?.averageScore == null ? null : Number(rpcSummary.averageScore))
+          : scores.length ? scores.reduce((sum, a) => sum + a.score, 0) / scores.length : null,
         sections,
         surveyCount: linkedSurveys.length,
         enabledSurveyCount: linkedSurveys.filter((s) => s.enabled === true).length,
       };
-    }).filter((summary) => summary.respondents > 0 || summary.answeredScores > 0);
+    })).then((items) => items.filter((summary) => summary.respondents > 0 || summary.answeredScores > 0));
 
     const legacyScores = responses.flatMap((r) =>
       Object.entries(r)
