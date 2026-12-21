@@ -8,6 +8,16 @@ type MediaRow = {
   display_order: number;
   created_at: string;
 };
+type SurveySummaryRow = {
+  activity_id: string;
+  response_count: number;
+  average_score: number | string;
+  section_scores: Array<{
+    section_key: string;
+    response_count: number;
+    average_score: number | string;
+  }> | null;
+};
 const SELECT =
   "id,title,slug,summary,activity_date,category,location,featured_image,objective,key_activities,outcomes,impact,participant_count,participants,status";
 
@@ -18,7 +28,20 @@ function canonicalParticipantCount(row: ActivityRow) {
   return Number.isFinite(legacy) && legacy >= 0 ? legacy : undefined;
 }
 
-function toActivity(row: ActivityRow, media: MediaRow[] = []) {
+function toSurveySummary(row?: SurveySummaryRow) {
+  if (!row) return undefined;
+  return {
+    responseCount: Number(row.response_count),
+    averageScore: Number(row.average_score),
+    sections: (Array.isArray(row.section_scores) ? row.section_scores : []).map((section) => ({
+      key: String(section.section_key),
+      responseCount: Number(section.response_count),
+      averageScore: Number(section.average_score),
+    })),
+  };
+}
+
+function toActivity(row: ActivityRow, media: MediaRow[] = [], surveySummary?: SurveySummaryRow) {
   const stored = media
     .filter((item) => item.public_url)
     .sort((a, b) => a.display_order - b.display_order || b.created_at.localeCompare(a.created_at))
@@ -42,6 +65,7 @@ function toActivity(row: ActivityRow, media: MediaRow[] = []) {
     category: String(row.category ?? ""),
     status: String(row.status ?? "draft"),
     images,
+    surveySummary: toSurveySummary(surveySummary),
   };
 }
 
@@ -55,15 +79,17 @@ export async function onRequestGet({ env }: { env: Env }) {
       order: "activity_date.desc",
     });
     let media: MediaRow[] = [];
+    let summaries: SurveySummaryRow[] = [];
     if (rows.length) {
-      try {
-        media = await supabaseRpc<MediaRow[]>(env, "get_public_activity_media", {
-          p_activity_ids: rows.map((row) => String(row.id)),
-        });
-      } catch (error) {
-        // Keep published activity summaries available while the database migration is pending.
-        console.warn("Public activity gallery is temporarily unavailable", error);
-      }
+      const ids = rows.map((row) => String(row.id));
+      const results = await Promise.allSettled([
+        supabaseRpc<MediaRow[]>(env, "get_public_activity_media", { p_activity_ids: ids }),
+        supabaseRpc<SurveySummaryRow[]>(env, "get_public_activity_survey_summary", { p_activity_ids: ids }),
+      ]);
+      if (results[0].status === "fulfilled") media = results[0].value;
+      else console.warn("Public activity gallery is temporarily unavailable", results[0].reason);
+      if (results[1].status === "fulfilled") summaries = results[1].value;
+      else console.warn("Public activity survey summaries are temporarily unavailable", results[1].reason);
     }
     const grouped = new Map<string, MediaRow[]>();
     for (const item of media) {
@@ -71,9 +97,12 @@ export async function onRequestGet({ env }: { env: Env }) {
       current.push(item);
       grouped.set(item.activity_id, current);
     }
+    const summaryByActivity = new Map(summaries.map((item) => [item.activity_id, item]));
     return json({
       success: true,
-      data: rows.map((row) => toActivity(row, grouped.get(String(row.id)) ?? [])),
+      data: rows.map((row) =>
+        toActivity(row, grouped.get(String(row.id)) ?? [], summaryByActivity.get(String(row.id))),
+      ),
     });
   } catch (error) {
     console.error("GET /api/activities", error);
