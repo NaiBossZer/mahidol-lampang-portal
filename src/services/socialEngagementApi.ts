@@ -18,6 +18,10 @@ function normalizeActivity(value: unknown): SocialActivity | null {
     system: "social",
   };
 
+  if (typeof item["category"] === "string" && item["category"].trim()) {
+    result.category = item["category"].trim();
+  }
+
   const photos = Array.isArray(item["images"])
     ? item["images"].filter((url): url is string => typeof url === "string" && url.trim().length > 0)
     : [];
