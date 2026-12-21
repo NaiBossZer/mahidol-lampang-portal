@@ -136,9 +136,17 @@ export function ActivitiesPage() {
             </label>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <MetricCard icon={Activity} label="กิจกรรมที่จัดขึ้น" value={yearActivities.length.toLocaleString("th-TH")} note="รายการกิจกรรมที่เผยแพร่สู่สาธารณะ" />
             <MetricCard icon={Users} label="ผู้เข้าร่วมสะสม" value={totalParticipants.toLocaleString("th-TH")} note="คน-ครั้ง · จากข้อมูลที่ระบุไว้" />
+            <MetricCard
+              icon={Star}
+              label="คะแนนประเมินเฉลี่ยรวม"
+              value={weightedScore === null ? "—" : weightedScore.toFixed(2)}
+              note={totalSurveyResponses > 0
+                ? `จาก ${totalSurveyResponses.toLocaleString("th-TH")} แบบประเมิน · ${evaluatedActivities.length.toLocaleString("th-TH")} กิจกรรม`
+                : "ยังไม่มีข้อมูลแบบประเมินที่ผ่านเกณฑ์"}
+            />
           </div>
 
         </section>
