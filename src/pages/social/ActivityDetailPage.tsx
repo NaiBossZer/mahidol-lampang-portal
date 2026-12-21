@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, MapPin, Users, Target, Workflow, TrendingUp, Copy, ArrowLeft, Star } from "lucide-react";
+import { CalendarDays, MapPin, Users, Target, Workflow, TrendingUp, Copy, ArrowLeft } from "lucide-react";
 import { Link as RouterLink, useParams } from "react-router-dom";
 import { getActivity } from "@/services/socialEngagementApi";
-import type { SocialActivity, SocialActivitySurveySummary } from "@/data/socialEngagement";
+import type { SocialActivity } from "@/data/socialEngagement";
 import { PublicAppShell } from "@/components/layout/PublicAppShell";
 
 export function ActivityDetailPage() {
@@ -98,7 +98,6 @@ export function ActivityDetailPage() {
             height="600"
             loading="eager"
           />
-          {activity.surveySummary && <SurveyResults summary={activity.surveySummary} />}
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <Meta icon={CalendarDays} label="วันที่" value={formatDate(activity.activityDate)} />
@@ -158,59 +157,6 @@ export function ActivityDetailPage() {
       </div>
     </PublicAppShell>
   );
-}
-
-function SurveyResults({ summary }: { summary: SocialActivitySurveySummary }) {
-  return (
-    <section className="mt-6 rounded-3xl border border-[#DCE9E1] bg-white p-5 shadow-sm sm:p-6" aria-labelledby="survey-results-title">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#A97835]">ACTIVITY EVALUATION</p>
-          <h2 id="survey-results-title" className="mt-1 text-xl font-black text-brand-navy">ผลการประเมินกิจกรรม</h2>
-          <p className="mt-1 text-xs text-slate-500">สรุปจากแบบประเมินที่ส่งเข้าระบบ</p>
-        </div>
-        <div className="rounded-2xl bg-[#EAF3EF] px-5 py-3">
-          <div className="flex items-center gap-2">
-            <Star className="h-5 w-5 fill-[#D69B32] text-[#D69B32]" />
-            <span className="text-3xl font-black tabular-nums text-[#27866B]">{summary.averageScore.toFixed(2)}</span>
-            <span className="text-sm text-slate-500">/ 5.00</span>
-          </div>
-          <p className="mt-1 text-xs text-slate-500">{summary.responseCount.toLocaleString("th-TH")} แบบประเมิน</p>
-        </div>
-      </div>
-      {summary.sections.length > 0 && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {summary.sections.map((section) => (
-            <div key={section.key}>
-              <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
-                <span className="font-semibold text-slate-700">{sectionLabel(section.key)}</span>
-                <span className="shrink-0 font-bold tabular-nums text-brand-navy">{section.averageScore.toFixed(2)} / 5</span>
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full rounded-full bg-[#27866B]" style={{ width: `${Math.min(100, (section.averageScore / 5) * 100)}%` }} />
-              </div>
-              <p className="mt-1 text-[11px] text-slate-400">{section.responseCount.toLocaleString("th-TH")} แบบประเมินในหัวข้อนี้</p>
-            </div>
-          ))}
-        </div>
-      )}
-      <p className="mt-4 text-xs text-slate-400">เผยแพร่เฉพาะคะแนนสรุปที่มีผู้ตอบอย่างน้อย 5 คน ไม่แสดงข้อมูลหรือข้อความตอบกลับรายบุคคล</p>
-    </section>
-  );
-}
-
-function sectionLabel(key: string) {
-  const labels: Record<string, string> = {
-    opening: "การเปิดกิจกรรม",
-    learning: "การเรียนรู้",
-    learning_room: "ฐานการเรียนรู้ห้องครั่ง",
-    outcomes: "ผลลัพธ์การเรียนรู้",
-    satisfaction_content: "เนื้อหาและสาระ",
-    satisfaction_management: "การบริหารจัดการ",
-    satisfaction_overall: "ภาพรวมกิจกรรม",
-    satisfaction_practice: "การนำไปใช้ประโยชน์",
-  };
-  return labels[key] ?? key;
 }
 
 function Meta({ icon: Icon, label, value }: { icon: typeof CalendarDays; label: string; value: string }) {
