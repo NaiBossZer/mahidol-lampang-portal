@@ -9,6 +9,7 @@ import {
   Filter,
   BarChart3,
   TrendingUp,
+  Star,
 } from "lucide-react";
 import { Link as RouterLink } from "react-router-dom";
 import { getActivities } from "@/services/socialEngagementApi";
@@ -272,6 +273,24 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
       <div className="p-5">
         <h3 className="text-lg font-bold leading-snug text-[#123B63]">{activity.title}</h3>
         <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-500">{activity.summary}</p>
+        {activity.surveySummary && (
+          <div className="mt-4 rounded-2xl border border-[#DCE9E1] bg-[#F5F8F6] p-3" aria-label={`ผลประเมิน ${activity.title}`}>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#48645A]">
+                <Star className="h-4 w-4 fill-[#D69B32] text-[#D69B32]" />
+                คะแนนความพึงพอใจ
+              </div>
+              <div className="text-right">
+                <span className="text-xl font-black tabular-nums text-[#27866B]">{activity.surveySummary.averageScore.toFixed(2)}</span>
+                <span className="ml-1 text-xs text-slate-500">/ 5.00</span>
+              </div>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#DCE9E1]">
+              <div className="h-full rounded-full bg-[#27866B]" style={{ width: `${Math.min(100, Math.max(0, activity.surveySummary.averageScore / 5 * 100))}%` }} />
+            </div>
+            <p className="mt-2 text-[11px] text-slate-500">จาก {activity.surveySummary.responseCount.toLocaleString("th-TH")} แบบประเมิน</p>
+          </div>
+        )}
         <div className="mt-4 space-y-2 text-xs text-slate-500">
           <div className="flex gap-2"><CalendarDays className="h-4 w-4 shrink-0" />{formatDate(activity.activityDate)}</div>
           <div className="flex gap-2"><MapPin className="h-4 w-4 shrink-0" />{activity.location || "ไม่ได้ระบุพื้นที่"}</div>
