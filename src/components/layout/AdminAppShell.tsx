@@ -24,6 +24,7 @@ const electricityItem: NavItem = { to: "/admin/electricity-reports", label: "ร
 const adminUtilityItems: readonly NavItem[] = [
   { to: "/admin/governance?tab=users", label: "ผู้ใช้งาน & สิทธิ์การเข้าถึง", icon: Users, permission: "system.manage" },
   { to: "/admin/notifications", label: "การแจ้งเตือน", icon: Bell, permission: "system.read" },
+  { to: "/admin/viewers", label: "อนุมัติ Dashboard Viewer", icon: Users, permission: "system.manage" },
 ];
 const PATH_TITLE_MAP: Record<string, { group: string; title: string }> = {
   "/dashboard": { group: "รายงานผลสัมฤทธิ์ & สถิติ", title: "ภาพรวมสถิติ (Executive Dashboard)" },
@@ -36,6 +37,7 @@ const PATH_TITLE_MAP: Record<string, { group: string; title: string }> = {
   "/admin/electricity-reports": { group: "อาคาร & สาธารณูปโภค", title: "รายงานค่าไฟฟ้าและพลังงาน (EE Report)" },
   "/admin/ai-studio-workspace": { group: "AI Studio", title: "AI Studio Unified Workspace" },
   "/admin/governance": { group: "ผู้ดูแลระบบ", title: "ผู้ใช้งาน & สิทธิ์การเข้าถึง" },
+  "/admin/viewers": { group: "ผู้ดูแลระบบ", title: "อนุมัติ Dashboard Viewer" },
   "/admin/notifications": { group: "ผู้ดูแลระบบ", title: "การแจ้งเตือน" },
 };
 
