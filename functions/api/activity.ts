@@ -71,26 +71,18 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
       is_post_event: "eq.true",
     });
     const activity = toActivity(raw, media);
-    const [participantCount, surveySummary] = await Promise.all([
-      supabaseRest<number>(
-        env,
-        "rpc/get_public_activity_registration_count",
-        { target_activity_id: String(raw.id) },
-      ),
-      supabaseRest<Record<string, unknown> | null>(
-        env,
-        "rpc/get_public_activity_survey_summary",
-        { target_activity_id: String(raw.id) },
-      ).catch((error) => {
-        console.error("Public activity survey summary unavailable", error);
-        return null;
-      }),
-    ]);
+    const surveySummary = await supabaseRest<Record<string, unknown> | null>(
+      env,
+      "rpc/get_public_activity_survey_summary",
+      { target_activity_id: String(raw.id) },
+    ).catch((error) => {
+      console.error("Public activity survey summary unavailable", error);
+      return null;
+    });
     return json({
       success: true,
       data: {
         ...activity,
-        participantCount: Number(participantCount),
         surveySummary,
       },
     });
