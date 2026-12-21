@@ -70,6 +70,37 @@ export function ActivitiesPage() {
   );
   const totalParticipants = yearActivities.reduce((sum, item) => sum + (item.participantCount ?? 0), 0);
   const locations = new Set(yearActivities.map((item) => item.location.trim()).filter(Boolean)).size;
+  const evaluatedActivities = yearActivities.filter((item) => item.surveySummary);
+  const evaluationResponseCount = evaluatedActivities.reduce(
+    (sum, item) => sum + (item.surveySummary?.responseCount ?? 0),
+    0,
+  );
+  const averageEvaluationScore = evaluationResponseCount
+    ? evaluatedActivities.reduce(
+        (sum, item) => sum + (item.surveySummary?.averageScore ?? 0) * (item.surveySummary?.responseCount ?? 0),
+        0,
+      ) / evaluationResponseCount
+    : null;
+  const sectionStats = useMemo(() => {
+    const grouped = new Map<string, { weightedScore: number; responses: number }>();
+    for (const activity of yearActivities) {
+      for (const section of activity.surveySummary?.sections ?? []) {
+        const current = grouped.get(section.key) ?? { weightedScore: 0, responses: 0 };
+        current.weightedScore += section.averageScore * section.responseCount;
+        current.responses += section.responseCount;
+        grouped.set(section.key, current);
+      }
+    }
+    return [...grouped.entries()]
+      .map(([key, value]) => ({
+        key,
+        label: sectionLabel(key),
+        averageScore: value.weightedScore / value.responses,
+        responseCount: value.responses,
+      }))
+      .sort((a, b) => b.averageScore - a.averageScore)
+      .slice(0, 4);
+  }, [yearActivities]);
 
   const filtered = useMemo(
     () => yearActivities.filter((item) => {
@@ -126,6 +157,46 @@ export function ActivitiesPage() {
             <MetricCard icon={MapPin} label="พื้นที่ดำเนินงาน" value={locations.toLocaleString("th-TH")} note="พื้นที่ที่ปรากฏในกิจกรรม" />
             <MetricCard icon={CalendarDays} label="ปีที่ดำเนินงาน" value={new Set(yearActivities.map((item) => getYear(item.activityDate)).filter(Boolean)).size.toLocaleString("th-TH")} note="ปีที่มีกิจกรรมเผยแพร่" />
           </div>
+
+          <section className="mt-4 rounded-3xl border border-[#DCE9E1] bg-white p-5 shadow-sm sm:p-6" aria-labelledby="evaluation-summary-title">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#A97835]">PUBLIC EVALUATION INSIGHTS</p>
+                <h3 id="evaluation-summary-title" className="mt-1 text-xl font-black text-[#123B63]">ผลการประเมินจากผู้เข้าร่วม</h3>
+                <p className="mt-1 text-sm text-slate-500">สรุปคะแนนจากแบบประเมินจริงของกิจกรรมที่เผยแพร่</p>
+              </div>
+              <div className="rounded-2xl bg-[#EAF3EF] px-5 py-3 sm:min-w-48">
+                <p className="text-xs font-semibold text-slate-500">คะแนนเฉลี่ยความพึงพอใจ</p>
+                {averageEvaluationScore !== null ? (
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <span className="text-3xl font-black tabular-nums text-[#27866B]">{averageEvaluationScore.toFixed(2)}</span>
+                    <span className="text-sm text-slate-500">/ 5.00</span>
+                  </div>
+                ) : <p className="mt-1 text-sm font-bold text-slate-500">ยังไม่มีข้อมูล</p>}
+                <p className="mt-1 text-xs text-slate-500">{evaluationResponseCount.toLocaleString("th-TH")} แบบประเมิน</p>
+              </div>
+            </div>
+            {sectionStats.length > 0 ? (
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {sectionStats.map((section) => (
+                  <div key={section.key}>
+                    <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                      <span className="font-semibold text-slate-700">{section.label}</span>
+                      <span className="shrink-0 font-bold tabular-nums text-[#123B63]">{section.averageScore.toFixed(2)} / 5</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-[#27866B]" style={{ width: `${Math.min(100, (section.averageScore / 5) * 100)}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-5 rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-500">
+                ยังไม่มีผลประเมินที่เผยแพร่ได้สำหรับตัวกรองนี้
+              </p>
+            )}
+            <p className="mt-4 text-xs text-slate-400">แสดงเฉพาะผลรวมที่มีผู้ตอบอย่างน้อย 5 คนต่อกิจกรรม/หัวข้อ และไม่เปิดเผยคำตอบรายบุคคล</p>
+          </section>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_0.85fr]">
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="yearly-activity-title">
@@ -237,6 +308,20 @@ function EmptyDashboardMessage({ text }: { text: string }) {
   return <div className="mt-6 rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-400">{text}</div>;
 }
 
+function sectionLabel(key: string) {
+  const labels: Record<string, string> = {
+    opening: "การเปิดกิจกรรม",
+    learning: "การเรียนรู้",
+    learning_room: "ฐานการเรียนรู้ห้องครั่ง",
+    outcomes: "ผลลัพธ์การเรียนรู้",
+    satisfaction_content: "เนื้อหาและสาระ",
+    satisfaction_management: "การบริหารจัดการ",
+    satisfaction_overall: "ภาพรวมกิจกรรม",
+    satisfaction_practice: "การนำไปใช้ประโยชน์",
+  };
+  return labels[key] ?? key;
+}
+
 function categoryClass(active: boolean) {
   return `min-h-9 rounded-full border px-4 py-2 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1677A8] ${active ? "border-[#123B63] bg-[#123B63] text-white" : "border-slate-200 bg-white text-slate-600 hover:border-[#1677A8] hover:text-[#1677A8]"}`;
 }
@@ -268,6 +353,17 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
             <div className="flex gap-2"><Users className="h-4 w-4 shrink-0" />ผู้เข้าร่วม {activity.participantCount.toLocaleString()} คน</div>
           )}
         </div>
+        {activity.surveySummary ? (
+          <div className="mt-5 flex items-center justify-between rounded-2xl border border-[#DCE9E1] bg-[#F5F8F6] px-4 py-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500">คะแนนประเมินเฉลี่ย</p>
+              <p className="mt-0.5 text-xs text-slate-500">{activity.surveySummary.responseCount.toLocaleString("th-TH")} แบบประเมิน</p>
+            </div>
+            <p className="text-2xl font-black tabular-nums text-[#27866B]">{activity.surveySummary.averageScore.toFixed(2)}<span className="ml-1 text-xs font-semibold text-slate-400">/ 5</span></p>
+          </div>
+        ) : (
+          <p className="mt-5 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-400">ยังไม่มีข้อมูลผลประเมินที่เผยแพร่</p>
+        )}
         <RouterLink
           to={`/activities/${activity.slug}`}
           className="mt-5 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#1677A8] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A8] focus-visible:ring-offset-2"
