@@ -1,4 +1,4 @@
-import { getSupabaseRestConfig, json, methodNotAllowed, supabaseRest } from "./_supabase-rest";
+import { getSupabaseRestConfig, json, methodNotAllowed, supabaseRest, supabaseRpc } from "./_supabase-rest";
 
 type Env = Record<string, unknown>;
 type ActivityRow = Record<string, unknown>;
@@ -9,7 +9,7 @@ type MediaRow = {
   created_at: string;
 };
 const SELECT =
-  "id,title,slug,summary,content,activity_date,category,location,featured_image,images,objective,key_activities,outcomes,impact,participant_count,participants,status,created_at,updated_at,survey_enabled,survey_open_at,survey_close_at,survey_welcome_text";
+  "id,title,slug,summary,activity_date,category,location,featured_image,objective,key_activities,outcomes,impact,participant_count,participants,status";
 function canonicalParticipantCount(row: ActivityRow) {
   const canonical = Number(row.participant_count);
   if (Number.isFinite(canonical) && canonical >= 0) return canonical;
@@ -22,9 +22,7 @@ function toActivity(row: ActivityRow, media: MediaRow[] = []) {
     .filter((item) => item.public_url)
     .sort((a, b) => a.display_order - b.display_order || b.created_at.localeCompare(a.created_at))
     .map((item) => String(item.public_url));
-  const images = [...stored, ...(Array.isArray(row.images) ? row.images.map(String) : [])].filter(
-    (url, index, list) => url && list.indexOf(url) === index,
-  );
+  const images = stored.filter((url, index, list) => url && list.indexOf(url) === index);
   return {
     id: String(row.id),
     slug: String(row.slug ?? row.id),
@@ -43,12 +41,6 @@ function toActivity(row: ActivityRow, media: MediaRow[] = []) {
     category: String(row.category ?? ""),
     status: String(row.status ?? "draft"),
     images,
-    surveyEnabled: row.survey_enabled === true,
-    surveyOpenAt: row.survey_open_at ?? null,
-    surveyCloseAt: row.survey_close_at ?? null,
-    surveyWelcomeText: row.survey_welcome_text ?? null,
-    createdAt: String(row.created_at ?? ""),
-    updatedAt: String(row.updated_at ?? ""),
   };
 }
 export async function onRequestGet({ request, env }: { request: Request; env: Env }) {
@@ -64,11 +56,8 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     });
     const raw = rows.find((row) => String(row.id) === slug || String(row.slug ?? "") === slug);
     if (!raw) return json({ error: "Activity not found" }, 404);
-    const media = await supabaseRest<MediaRow[]>(env, "activity_media", {
-      select: "activity_id,public_url,display_order,created_at",
-      activity_id: `eq.${String(raw.id)}`,
-      status: "eq.active",
-      is_post_event: "eq.true",
+    const media = await supabaseRpc<MediaRow[]>(env, "get_public_activity_media", {
+      p_activity_ids: [String(raw.id)],
     });
     const activity = toActivity(raw, media);
     const participantCount = await supabaseRest<number>(
