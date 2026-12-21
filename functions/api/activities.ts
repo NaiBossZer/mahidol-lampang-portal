@@ -76,10 +76,21 @@ export async function onRequestGet({ env }: { env: Env }) {
       current.push(item);
       grouped.set(item.activity_id, current);
     }
-    return json({
-      success: true,
-      data: rows.map((row) => toActivity(row, grouped.get(String(row.id)) ?? [])),
-    });
+    // Return aggregate-only evaluation data for published activities.
+    // The RPC is SECURITY DEFINER and exposes no individual responses.
+    const data = await Promise.all(rows.map(async (row) => {
+      const activityId = String(row.id);
+      const surveySummary = await supabaseRest<Record<string, unknown> | null>(
+        env,
+        "rpc/get_public_activity_survey_summary",
+        { target_activity_id: activityId },
+      ).catch((error) => {
+        console.error("Public activity survey summary unavailable", activityId, error);
+        return null;
+      });
+      return { ...toActivity(row, grouped.get(activityId) ?? []), surveySummary };
+    }));
+    return json({ success: true, data });
   } catch (error) {
     console.error("GET /api/activities", error);
     return json({ error: "ไม่สามารถโหลดกิจกรรมได้" }, 500);
