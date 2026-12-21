@@ -534,13 +534,13 @@ export function ActivitiesManagementPage() {
           <>
             <AdminTableHeader>
               <tr>
-                <th className="w-[34%] px-5 py-3 text-left">กิจกรรม</th>
-                <th className="w-[12%] px-3 py-3 text-left whitespace-nowrap">วันที่</th>
-                <th className="w-[20%] px-3 py-3 text-left">สถานที่</th>
+                <th className="w-[30%] px-5 py-3 text-left">กิจกรรม</th>
+                <th className="w-[11%] px-3 py-3 text-left whitespace-nowrap">วันที่</th>
+                <th className="w-[17%] px-3 py-3 text-left">สถานที่</th>
                 <th className="w-[8%] px-2 py-3 text-center whitespace-nowrap">ผู้เข้าร่วม</th>
-                <th className="w-[12%] px-2 py-3 text-center whitespace-nowrap">ผลประเมิน</th>
+                <th className="w-[11%] px-2 py-3 text-center whitespace-nowrap">ผลประเมิน</th>
                 <th className="w-[8%] px-2 py-3 text-center whitespace-nowrap">สถานะ</th>
-                <th className="w-[16%] px-3 py-3 text-center whitespace-nowrap">จัดการ</th>
+                <th className="w-[15%] px-3 py-3 text-center whitespace-nowrap">จัดการ</th>
               </tr>
             </AdminTableHeader>
             <tbody className="divide-y divide-slate-100">
