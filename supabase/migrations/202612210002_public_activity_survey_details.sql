@@ -10,6 +10,7 @@ as $$
     select a.id as activity_id
     from public.activities a
     where a.id = target_activity_id and a.status = 'published'
+      and auth.jwt() -> 'app_metadata' ->> 'role' = 'ADMIN'
   ),
   scoped_surveys as (
     select s.id as survey_id
@@ -78,4 +79,4 @@ as $$
 $$;
 
 revoke all on function public.get_public_activity_survey_details(uuid) from public;
-grant execute on function public.get_public_activity_survey_details(uuid) to anon, authenticated;
+grant execute on function public.get_public_activity_survey_details(uuid) to authenticated;
