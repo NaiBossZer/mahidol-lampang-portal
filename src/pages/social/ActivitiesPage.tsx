@@ -117,19 +117,6 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
       <div className="flex flex-1 flex-col p-5">
         <h2 className="line-clamp-3 min-h-[5.25rem] text-lg font-bold leading-snug text-[#123B63]">{activity.title}</h2>
         <p className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-500">{activity.summary}</p>
-        <div className={`mt-4 flex min-h-[4.5rem] items-center justify-between rounded-xl px-3 py-2.5 ${activity.surveySummary && activity.surveySummary.respondents > 0 ? "bg-emerald-50" : "border border-dashed border-slate-200 bg-slate-50"}`}>
-          {activity.surveySummary && activity.surveySummary.respondents > 0 ? (
-            <>
-              <div>
-                <p className="text-[11px] font-medium text-emerald-800">คะแนนประเมินเฉลี่ย</p>
-                <p className="mt-0.5 text-lg font-bold text-emerald-800">{activity.surveySummary.averageScore?.toFixed(2) ?? "—"} <span className="text-xs font-medium text-emerald-700">/ 5</span></p>
-              </div>
-              <p className="text-right text-xs text-emerald-800">{activity.surveySummary.respondents.toLocaleString("th-TH")}<br />ผู้ตอบ</p>
-            </>
-          ) : (
-            <p className="w-full text-center text-xs text-slate-400">ยังไม่มีข้อมูลผลประเมิน</p>
-          )}
-        </div>
         <div className="mt-4 min-h-[5.5rem] space-y-2 text-xs leading-5 text-slate-500">
           <div className="flex gap-2">
             <CalendarDays className="h-4 w-4 shrink-0" />
