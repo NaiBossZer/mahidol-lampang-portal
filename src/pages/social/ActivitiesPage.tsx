@@ -95,15 +95,15 @@ export function ActivitiesPage() {
     <PublicAppShell>
       <PublicPageHeader
         title="กิจกรรมพันธกิจเพื่อสังคม"
-        subtitle="ติดตามภาพรวมผลการดำเนินงาน กิจกรรม และการสร้างประโยชน์ร่วมกับชุมชน"
+        subtitle="ติดตามภาพรวมกิจกรรมที่จัดขึ้นและการสร้างประโยชน์ร่วมกับชุมชน"
       />
       <main className="container-content py-8 sm:py-10">
         <section aria-labelledby="public-dashboard-title" className="mb-10">
           <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#A97835]">PUBLIC IMPACT DASHBOARD</p>
-              <h2 id="public-dashboard-title" className="mt-1 text-2xl font-black text-[#123B63] sm:text-3xl">ภาพรวมผลการดำเนินงาน</h2>
-              <p className="mt-2 text-sm text-slate-500">สรุปจากกิจกรรมที่เผยแพร่สู่สาธารณะเท่านั้น</p>
+              <h2 id="public-dashboard-title" className="mt-1 text-2xl font-black text-[#123B63] sm:text-3xl">ภาพรวมกิจกรรมที่จัดขึ้น</h2>
+              <p className="mt-2 text-sm text-slate-500">สรุปจากกิจกรรมที่จัดขึ้นและเผยแพร่สู่สาธารณะ</p>
             </div>
             <label className="flex min-h-10 items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 sm:self-auto">
               <Filter className="h-4 w-4 text-[#1677A8]" />
@@ -121,7 +121,7 @@ export function ActivitiesPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <MetricCard icon={Activity} label="กิจกรรมที่เผยแพร่" value={yearActivities.length.toLocaleString("th-TH")} note="รายการกิจกรรมสาธารณะ" />
+            <MetricCard icon={Activity} label="กิจกรรมที่จัดขึ้น" value={yearActivities.length.toLocaleString("th-TH")} note="รายการกิจกรรมที่เผยแพร่สู่สาธารณะ" />
             <MetricCard icon={Users} label="ผู้เข้าร่วมสะสม" value={totalParticipants.toLocaleString("th-TH")} note="คน-ครั้ง · จากข้อมูลที่ระบุไว้" />
             <MetricCard icon={MapPin} label="พื้นที่ดำเนินงาน" value={locations.toLocaleString("th-TH")} note="พื้นที่ที่ปรากฏในกิจกรรม" />
             <MetricCard icon={CalendarDays} label="ปีที่ดำเนินงาน" value={new Set(yearActivities.map((item) => getYear(item.activityDate)).filter(Boolean)).size.toLocaleString("th-TH")} note="ปีที่มีกิจกรรมเผยแพร่" />
