@@ -31,10 +31,10 @@ export function DashboardViewerRegisterPage() {
   }
 
   const steps = [
-    { number: "01", title: "กรอกข้อมูล", detail: "ระบุข้อมูลผู้สมัครและหน่วยงาน" },
-    { number: "02", title: "ยืนยันอีเมล", detail: "กดยืนยันผ่านลิงก์ที่ส่งไปยังอีเมล" },
-    { number: "03", title: "รอ Admin อนุมัติ", detail: "เจ้าหน้าที่ตรวจสอบคำขอสมัคร" },
-    { number: "04", title: "เริ่มใช้งาน", detail: "เข้าสู่ Dashboard Viewer ได้หลังอนุมัติ" },
+    { number: "01", title: "กรอกข้อมูล", detail: "กรอกข้อมูลให้ครบ" },
+    { number: "02", title: "ยืนยันอีเมล", detail: "ยืนยันอีเมลของคุณ" },
+    { number: "03", title: "รอ Admin อนุมัติ", detail: "รอผู้ดูแลอนุมัติ" },
+    { number: "04", title: "เริ่มใช้งาน", detail: "เข้าใช้งานได้หลังอนุมัติ" },
   ];
 
   return (
@@ -53,11 +53,11 @@ export function DashboardViewerRegisterPage() {
             <p className="text-xs font-bold tracking-[0.18em] text-blue-200">DASHBOARD VIEWER</p>
             <h1 className="mt-3 text-3xl font-black leading-tight">สมัครสมาชิก</h1>
             <p className="mt-3 text-sm leading-7 text-blue-100">
-              ขอสิทธิ์เข้าใช้งาน Dashboard เพื่อติดตามข้อมูลกิจกรรมและผลการดำเนินงานที่เผยแพร่ของงานพันธกิจเพื่อสังคม
+              สมัครเพื่อดู Dashboard และข้อมูลกิจกรรมที่เผยแพร่
             </p>
 
             <div className="mt-9">
-              <h2 className="text-sm font-bold text-white">ขั้นตอนการขอใช้งาน</h2>
+              <h2 className="text-sm font-bold text-white">ขั้นตอนสมัคร</h2>
               <ol className="mt-5 space-y-5">
                 {steps.map((step, index) => (
                   <li key={step.number} className="flex gap-3">
@@ -74,10 +74,10 @@ export function DashboardViewerRegisterPage() {
             <div className="mt-9 rounded-2xl border border-white/15 bg-white/10 p-4">
               <div className="flex items-center gap-2 text-sm font-bold text-white">
                 <span aria-hidden="true">ⓘ</span>
-                ขอบเขตสิทธิ์ Viewer
+                สิทธิ์การใช้งาน
               </div>
               <p className="mt-2 text-xs leading-6 text-blue-100">
-                ดูได้เฉพาะข้อมูลที่เผยแพร่และ Dashboard สาธารณะ ไม่สามารถแก้ไขข้อมูลหรือจัดการระบบได้ บัญชี Viewer ไม่ต้องใช้การยืนยันตัวตน 2 ขั้นตอน (2FA)
+                ดูข้อมูลที่เผยแพร่ได้เท่านั้น ไม่สามารถแก้ไขข้อมูลได้
               </p>
             </div>
           </aside>
@@ -99,8 +99,8 @@ export function DashboardViewerRegisterPage() {
               <>
                 <div className="mb-7">
                   <p className="text-xs font-bold tracking-widest text-brand-blue">CREATE YOUR ACCOUNT</p>
-                  <h2 className="mt-2 text-2xl font-black text-brand-navy">ข้อมูลสำหรับสมัครสมาชิก</h2>
-                  <p className="mt-2 text-sm leading-6 text-muted-ink">กรุณากรอกข้อมูลให้ครบถ้วน ช่องที่มีเครื่องหมาย * จำเป็นต้องกรอก</p>
+                  <h2 className="mt-2 text-2xl font-black text-brand-navy">กรอกข้อมูลสมัครสมาชิก</h2>
+                  <p className="mt-2 text-sm leading-6 text-muted-ink">กรอกข้อมูลที่จำเป็นให้ครบ</p>
                 </div>
 
                 <form onSubmit={submit} className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
@@ -115,7 +115,7 @@ export function DashboardViewerRegisterPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="viewer-org" className="mb-1.5 block text-sm font-semibold text-ink">หน่วยงาน / สังกัด <span className="text-red-600">*</span></label>
+                    <label htmlFor="viewer-org" className="mb-1.5 block text-sm font-semibold text-ink">หน่วยงาน <span className="text-red-600">*</span></label>
                     <input id="viewer-org" name="organization" required maxLength={200} value={form.organization} onChange={e => change("organization", e.target.value)} className="w-full rounded-xl border border-input bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15" autoComplete="organization" placeholder="ระบุหน่วยงานหรือสังกัด" />
                   </div>
 
@@ -125,12 +125,12 @@ export function DashboardViewerRegisterPage() {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label htmlFor="viewer-purpose" className="mb-1.5 block text-sm font-semibold text-ink">เหตุผลในการขอใช้งาน <span className="text-red-600">*</span></label>
-                    <textarea id="viewer-purpose" name="purpose" required maxLength={1000} rows={3} value={form.purpose} onChange={e => change("purpose", e.target.value)} className="w-full resize-y rounded-xl border border-input bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15" placeholder="อธิบายวัตถุประสงค์ในการเข้าใช้งาน" />
+                    <label htmlFor="viewer-purpose" className="mb-1.5 block text-sm font-semibold text-ink">ต้องการใช้งานเพื่อ <span className="text-red-600">*</span></label>
+                    <textarea id="viewer-purpose" name="purpose" required maxLength={1000} rows={3} value={form.purpose} onChange={e => change("purpose", e.target.value)} className="w-full resize-y rounded-xl border border-input bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15" placeholder="ระบุสั้น ๆ" />
                   </div>
 
                   <div className="sm:col-span-2 border-t border-surface-subtle pt-5">
-                    <h3 className="text-base font-bold text-brand-navy">กำหนดรหัสผ่าน</h3>
+                    <h3 className="text-base font-bold text-brand-navy">ตั้งรหัสผ่าน</h3>
                     <p className="mt-1 text-xs text-muted-ink">รหัสผ่านต้องมีความยาวอย่างน้อย 8 ตัวอักษร</p>
                   </div>
 
@@ -150,7 +150,7 @@ export function DashboardViewerRegisterPage() {
                     <button type="submit" disabled={loading} className="w-full rounded-xl bg-brand-navy px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
                       {loading ? "กำลังส่งคำขอ…" : "สมัครสมาชิกและส่งคำขออนุมัติ"}
                     </button>
-                    <p className="mt-3 text-center text-xs leading-5 text-muted-ink">การสมัครสมาชิกถือเป็นการขอสิทธิ์ Dashboard Viewer เท่านั้น</p>
+                    <p className="mt-3 text-center text-xs leading-5 text-muted-ink">สมัครแล้วรอผู้ดูแลอนุมัติ</p>
                   </div>
                 </form>
               </>
