@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   Search,
   Activity,
-  TrendingUp,
   Filter,
   BarChart3,
 } from "lucide-react";
@@ -25,7 +24,7 @@ const labels: Record<SocialActivity["system"], string> = {
 
 function getYear(value: string) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : String(date.getFullYear() + 543);
+  return Number.isNaN(date.getTime()) ? "" : String(date.getFullYear() + 543 + (date.getMonth() >= 9 ? 1 : 0));
 }
 
 function formatDate(value: string) {
@@ -107,7 +106,7 @@ export function ActivitiesPage() {
             </div>
             <label className="flex min-h-10 items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-600 sm:self-auto">
               <Filter className="h-4 w-4 text-[#1677A8]" />
-              <span>ปีงบประมาณ</span>
+              <span>ปีงบประมาณ (ต.ค.–ก.ย.)</span>
               <select
                 value={selectedYear}
                 onChange={(event) => setSelectedYear(event.target.value)}
@@ -122,9 +121,9 @@ export function ActivitiesPage() {
 
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard icon={Activity} label="กิจกรรมที่เผยแพร่" value={yearActivities.length.toLocaleString("th-TH")} note="รายการกิจกรรมสาธารณะ" />
-            <MetricCard icon={Users} label="ผู้เข้าร่วมรวม" value={totalParticipants.toLocaleString("th-TH")} note="คน · จากข้อมูลที่ระบุไว้" />
+            <MetricCard icon={Users} label="ผู้เข้าร่วมสะสม" value={totalParticipants.toLocaleString("th-TH")} note="คน-ครั้ง · จากข้อมูลที่ระบุไว้" />
             <MetricCard icon={MapPin} label="พื้นที่ดำเนินงาน" value={locations.toLocaleString("th-TH")} note="พื้นที่ที่ปรากฏในกิจกรรม" />
-            <MetricCard icon={CalendarDays} label="ปีที่ดำเนินงาน" value={new Set(yearActivities.map(getYear).filter(Boolean)).size.toLocaleString("th-TH")} note="ปีที่มีกิจกรรมเผยแพร่" />
+            <MetricCard icon={CalendarDays} label="ปีที่ดำเนินงาน" value={new Set(yearActivities.map((item) => getYear(item.activityDate)).filter(Boolean)).size.toLocaleString("th-TH")} note="ปีที่มีกิจกรรมเผยแพร่" />
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_0.85fr]">
