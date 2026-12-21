@@ -461,16 +461,6 @@ export function ExecutiveDashboardPage() {
   const visibleSurveySummaries = activity === "ALL"
     ? activitySurveySummaries
     : activitySurveySummaries.filter((summary) => summary.activityId === activity);
-  const evaluationRespondents = visibleSurveySummaries.reduce((sum, summary) => sum + summary.respondents, 0);
-  const evaluationAnsweredScores = visibleSurveySummaries.reduce((sum, summary) => sum + summary.answeredScores, 0);
-  const evaluationScoreTotal = visibleSurveySummaries.reduce(
-    (sum, summary) => sum + (summary.averageScore ?? 0) * summary.answeredScores,
-    0,
-  );
-  const evaluationAverage = evaluationAnsweredScores ? evaluationScoreTotal / evaluationAnsweredScores : null;
-  const effectiveOverall = evaluationAverage ?? overall;
-  const effectiveResponseCount = evaluationRespondents || responseCount;
-  const effectiveLevel = effectiveOverall === null ? "-" : effectiveOverall >= 4.5 ? "ดีมาก" : effectiveOverall >= 3.5 ? "ดี" : effectiveOverall >= 2.5 ? "ปานกลาง" : "ควรปรับปรุง";
   useEffect(() => {
     if (activity !== "ALL" && !activityIds.has(activity)) setActivity("ALL");
   }, [activity, activityIds]);
@@ -564,6 +554,17 @@ export function ExecutiveDashboardPage() {
     comments,
   } = metrics;
   const channelTotal = channelDistribution.reduce((s, x) => s + x.count, 0);
+  const evaluationRespondents = visibleSurveySummaries.reduce((sum, summary) => sum + summary.respondents, 0);
+  const evaluationAnsweredScores = visibleSurveySummaries.reduce((sum, summary) => sum + summary.answeredScores, 0);
+  const evaluationScoreTotal = visibleSurveySummaries.reduce(
+    (sum, summary) => sum + (summary.averageScore ?? 0) * summary.answeredScores,
+    0,
+  );
+  const evaluationAverage = evaluationAnsweredScores ? evaluationScoreTotal / evaluationAnsweredScores : null;
+  const effectiveOverall = evaluationAverage ?? overall;
+  const effectiveResponseCount = evaluationRespondents || responseCount;
+  const effectiveLevel = effectiveOverall === null ? "-" : effectiveOverall >= 4.5 ? "ดีมาก" : effectiveOverall >= 3.5 ? "ดี" : effectiveOverall >= 2.5 ? "ปานกลาง" : "ควรปรับปรุง";
+
 
   const dimensionOptions = useMemo(
     () =>
