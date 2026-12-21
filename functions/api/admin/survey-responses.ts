@@ -50,12 +50,12 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
     return json({ success: false, error: "Forbidden" }, 403);
   try {
     const [responses, questions, answers, activities, occurrences, surveys] = await Promise.all([
-      sb<Row[]>(env, token, "survey_responses?select=id,activity_id,occurrence_id,survey_id,submitted_at,age_group,affiliation,feedback,p2_location,p2_schedule,p2_readiness,p2_reception,p2_overall,p3_interest,p3_content,p3_clarity,p3_benefit,p3_application,p4_knowledge,p4_inspiration,p4_community_resource,p4_future_return&order=submitted_at.desc"),
-      sb<Row[]>(env, token, "survey_questions?select=id,survey_id,section_key,question_text,question_type,scale_min,scale_max,active&order=order_index.asc"),
-      sb<Row[]>(env, token, "survey_answers?select=id,response_id,question_id,answer_number"),
-      sb<Row[]>(env, token, "activities?select=id,title,slug,status&order=activity_date.desc"),
-      sb<Row[]>(env, token, "activity_occurrences?select=id,activity_id,occurrence_no,status"),
-      sb<Row[]>(env, token, "occurrence_surveys?select=id,occurrence_id,title,enabled"),
+      sb<Row[]>(env, token, "survey_responses?select=id,activity_id,occurrence_id,survey_id,submitted_at,age_group,affiliation,feedback,p2_location,p2_schedule,p2_readiness,p2_reception,p2_overall,p3_interest,p3_content,p3_clarity,p3_benefit,p3_application,p4_knowledge,p4_inspiration,p4_community_resource,p4_future_return&order=submitted_at.desc,id.asc"),
+      sb<Row[]>(env, token, "survey_questions?select=id,survey_id,section_key,question_text,question_type,scale_min,scale_max,active&order=order_index.asc,id.asc"),
+      sb<Row[]>(env, token, "survey_answers?select=id,response_id,question_id,answer_number&order=id.asc"),
+      sb<Row[]>(env, token, "activities?select=id,title,slug,status&order=activity_date.desc,id.asc"),
+      sb<Row[]>(env, token, "activity_occurrences?select=id,activity_id,occurrence_no,status&order=id.asc"),
+      sb<Row[]>(env, token, "occurrence_surveys?select=id,occurrence_id,title,enabled&order=id.asc"),
     ]);
 
     const questionById = new Map(questions.map((q) => [String(q.id), q]));
