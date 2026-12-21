@@ -18,7 +18,6 @@ const SiteMapPage = lazy(() => import("./pages/SiteMapPage").then((m) => ({ defa
 const FacilitySafetyInspectionPage = lazy(() => import("./pages/FacilitySafetyInspectionPage").then((m) => ({ default: m.FacilitySafetyInspectionPage })));
 const LoginPage = lazy(() => import("./pages/admin/LoginPage").then((m) => ({ default: m.LoginPage })));
 const DashboardViewerRegisterPage = lazy(() => import("./pages/account/DashboardViewerRegisterPage").then((m) => ({ default: m.DashboardViewerRegisterPage })));
-const DashboardViewerLoginPage = lazy(() => import("./pages/account/DashboardViewerLoginPage").then((m) => ({ default: m.DashboardViewerLoginPage })));
 const DashboardViewerStatusPage = lazy(() => import("./pages/account/DashboardViewerStatusPage").then((m) => ({ default: m.DashboardViewerStatusPage })));
 const DashboardViewerRequestsPage = lazy(() => import("./pages/admin/DashboardViewerRequestsPage").then((m) => ({ default: m.DashboardViewerRequestsPage })));
 const AccountLoginPage = lazy(() => import("./pages/account/AccountLoginPage").then((m) => ({ default: m.AccountLoginPage })));
