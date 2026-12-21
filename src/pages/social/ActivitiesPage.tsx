@@ -7,6 +7,7 @@ import {
   Search,
   Activity,
   Filter,
+  Star,
 } from "lucide-react";
 import { Link as RouterLink } from "react-router-dom";
 import { getActivities } from "@/services/socialEngagementApi";
@@ -77,6 +78,19 @@ export function ActivitiesPage() {
     [heldActivities, selectedYear],
   );
   const totalParticipants = yearActivities.reduce((sum, item) => sum + (item.participantCount ?? 0), 0);
+  const evaluatedActivities = yearActivities.filter(
+    (item) => item.surveySummary && item.surveySummary.responseCount >= 5,
+  );
+  const totalSurveyResponses = evaluatedActivities.reduce(
+    (sum, item) => sum + (item.surveySummary?.responseCount ?? 0),
+    0,
+  );
+  const weightedScore = totalSurveyResponses > 0
+    ? evaluatedActivities.reduce(
+        (sum, item) => sum + (item.surveySummary?.averageScore ?? 0) * (item.surveySummary?.responseCount ?? 0),
+        0,
+      ) / totalSurveyResponses
+    : null;
 
   const filtered = useMemo(
     () => activities.filter((item) => {
