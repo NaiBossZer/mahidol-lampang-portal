@@ -1,5 +1,35 @@
-import type { SocialActivity } from "@/data/socialEngagement";
+import type { SocialActivity, SocialActivitySurveySummary } from "@/data/socialEngagement";
 import { apiRequest } from "@/services/api";
+
+function normalizeSurveySummary(value: unknown): SocialActivitySurveySummary | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const summary = value as Record<string, unknown>;
+  const responseCount = Number(summary["responseCount"]);
+  const averageScore = Number(summary["averageScore"]);
+  if (!Number.isFinite(responseCount) || responseCount < 5 || !Number.isFinite(averageScore)) {
+    return undefined;
+  }
+  const sections = Array.isArray(summary["sections"])
+    ? summary["sections"].flatMap((entry) => {
+        if (!entry || typeof entry !== "object") return [];
+        const section = entry as Record<string, unknown>;
+        const sectionResponseCount = Number(section["responseCount"]);
+        const sectionAverageScore = Number(section["averageScore"]);
+        if (
+          typeof section["key"] !== "string" ||
+          !Number.isFinite(sectionResponseCount) ||
+          sectionResponseCount < 5 ||
+          !Number.isFinite(sectionAverageScore)
+        ) return [];
+        return [{
+          key: section["key"],
+          responseCount: sectionResponseCount,
+          averageScore: sectionAverageScore,
+        }];
+      })
+    : [];
+  return { responseCount, averageScore, sections };
+}
 
 function normalizeActivity(value: unknown): SocialActivity | null {
   if (!value || typeof value !== "object") return null;
@@ -16,6 +46,7 @@ function normalizeActivity(value: unknown): SocialActivity | null {
     featuredImage:
       typeof item["featuredImage"] === "string" ? item["featuredImage"] : "/main banner.jpg",
     system: "social",
+    surveySummary: normalizeSurveySummary(item["surveySummary"]),
   };
 
   if (typeof item["category"] === "string" && item["category"].trim()) {
