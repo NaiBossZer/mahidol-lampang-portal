@@ -6,7 +6,7 @@ export function AccountLoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedRedirect = searchParams.get("redirect");
-  const adminRedirect = requestedRedirect?.startsWith("/admin") || requestedRedirect === "/dashboard" ? requestedRedirect : "/";
+  const adminRedirect = requestedRedirect?.startsWith("/admin") || requestedRedirect === "/dashboard" ? requestedRedirect : "/dashboard";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -68,7 +68,7 @@ export function AccountLoginPage() {
       }
       if (adminCheck.ok && adminBody.data?.authorized && adminBody.data.role) {
         sessionStorage.setItem("dashboard_auth", "true");
-        navigate("/", { replace: true, state: { accountSignedIn: true } });
+        navigate(adminRedirect, { replace: true, state: { accountSignedIn: true } });
         return;
       }
 
