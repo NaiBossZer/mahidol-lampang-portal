@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  BarChart3, ClipboardList, RefreshCw, ShieldCheck, Users,
+  Activity, BarChart3, ClipboardList, RefreshCw, ShieldCheck, Users,
 } from "lucide-react";
 
 type ViewerQuestionScore = {
