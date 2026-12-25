@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Activity, BarChart3, ClipboardList, RefreshCw, ShieldCheck, Users,
+  Activity, BarChart3, ClipboardList, Download, Printer, RefreshCw, ShieldCheck, Users,
 } from "lucide-react";
 
 type ViewerQuestionScore = {
@@ -9,7 +9,7 @@ type ViewerQuestionScore = {
   answeredScores: number; averageScore: number | null;
 };
 type ViewerActivityOutcome = {
-  id: string; slug: string; title: string; activityDate: string; respondents: number;
+  id: string; slug: string; title: string; activityDate: string; featuredImage?: string | null; respondents: number;
   averageScore: number | null; answeredScores: number;
   sections: Array<{ sectionKey: string; questionCount: number; answeredScores: number; averageScore: number | null }>;
   questionScores: ViewerQuestionScore[];
@@ -132,6 +132,58 @@ export function DashboardViewerPage() {
   ).sort((a, b) => a.activityTitle.localeCompare(b.activityTitle, "th") || a.orderIndex - b.orderIndex),
   [filteredActivities]);
 
+  const escapeCsv = (value: unknown) => {
+    const text = String(value ?? "");
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+
+  function exportReportCsv() {
+    const rows = [
+      ["กิจกรรม", "วันที่จัดกิจกรรม", "หมวดประเมิน", "หัวข้อประเมิน", "จำนวนคำตอบ", "คะแนนเฉลี่ย (เต็ม 5)"],
+      ...questionRows.map(item => [
+        item.activityTitle,
+        filteredActivities.find(activity => activity.id === item.activityId)?.activityDate ?? "",
+        sectionLabels[item.sectionKey] ?? item.sectionKey,
+        item.label,
+        item.answeredScores,
+        item.averageScore == null ? "" : item.averageScore.toFixed(2),
+      ]),
+    ];
+    const csv = "\uFEFF" + rows.map(row => row.map(escapeCsv).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Mahidol_Viewer_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function printReport() {
+    const printWindow = window.open("", "_blank", "width=1100,height=850");
+    if (!printWindow) { window.print(); return; }
+    const safe = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[char] ?? char));
+    const imageCards = filteredActivities.filter(item => item.featuredImage).map(item =>
+      `<figure><img src="${safe(item.featuredImage)}" alt="${safe(item.title)}"><figcaption>${safe(item.title)}</figcaption></figure>`
+    ).join("");
+    const rows = questionRows.map(item =>
+      `<tr><td>${safe(item.activityTitle)}</td><td>${safe(sectionLabels[item.sectionKey] ?? item.sectionKey)}</td><td>${safe(item.label)}</td><td>${number(item.answeredScores)}</td><td>${score(item.averageScore)}</td></tr>`
+    ).join("");
+    printWindow.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงานผลสัมฤทธิ์ Viewer</title>
+      <style>body{font-family:Arial,sans-serif;color:#172033;margin:28px}h1{font-size:20px}p{color:#64748b;font-size:12px}.summary{display:flex;gap:24px;margin:20px 0;padding:14px;background:#f8fafc}.summary strong{display:block;font-size:20px} .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.photos img{width:100%;height:130px;object-fit:cover;border-radius:8px}.photos figure{margin:0}.photos figcaption{font-size:11px;margin-top:4px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}th{background:#f1f5f9}@media print{body{margin:12mm}}</style></head><body>
+      <h1>รายงานผลสัมฤทธิ์และแบบประเมินความพึงพอใจ</h1><p>งานพันธกิจเพื่อสังคม คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล</p>
+      <div class="summary"><div>กิจกรรมเผยแพร่<strong>${number(filteredStats.publishedActivityCount)}</strong></div><div>ผู้ตอบแบบประเมิน<strong>${number(filteredStats.respondents)}</strong></div><div>คะแนนรวม<strong>${number(filteredStats.answeredScores)}</strong></div><div>คะแนนเฉลี่ย<strong>${score(filteredStats.averageScore)} / 5</strong></div></div>
+      ${imageCards ? "<h2>ภาพกิจกรรม</h2><div class='photos'>" + imageCards + "</div>" : ""}
+      <h2>คะแนนประเมินรายข้อ</h2><table><thead><tr><th>กิจกรรม</th><th>หมวดประเมิน</th><th>หัวข้อประเมิน</th><th>คำตอบ</th><th>เฉลี่ย / 5</th></tr></thead><tbody>${rows || "<tr><td colspan='5'>ไม่มีข้อมูล</td></tr>"}</tbody></table>
+      <p>แสดงเฉพาะข้อมูลสรุปที่เผยแพร่ ไม่แสดงข้อมูลผู้ตอบรายบุคคล · พิมพ์เมื่อ ${new Date().toLocaleString("th-TH")}</p></body></html>`);
+    printWindow.document.close();
+    printWindow.focus();
+    window.setTimeout(() => printWindow.print(), 350);
+  }
+
   function resetFilters() {
     setActivityFilter("ALL");
     setPeriod("ALL");
@@ -158,6 +210,10 @@ export function DashboardViewerPage() {
             <button type="button" onClick={() => void load(true)} disabled={refreshing} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-xs hover:bg-slate-50 disabled:opacity-50" title="รีเฟรชข้อมูล"><RefreshCw size={16} className={refreshing ? "animate-spin" : ""}/></button>
           </div>
         </div>
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" onClick={exportReportCsv} disabled={!questionRows.length} className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40"><Download size={15}/>ส่งออก CSV</button>
+          <button type="button" onClick={printReport} className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700"><Printer size={15}/>พิมพ์ / บันทึก PDF</button>
+        </div>
         <section className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
           <div className="mb-3 flex items-center justify-between gap-2"><div><h2 className="flex items-center gap-2 text-[14px] font-bold text-slate-900"><BarChart3 size={16} className="text-sky-600"/>ตัวกรองรายงาน (Report Filters)</h2><p className="mt-0.5 text-[11px] text-slate-500">เลือกช่วงเวลาและกิจกรรมเพื่อปรับข้อมูลสถิติ</p></div><button onClick={resetFilters} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ล้างตัวกรอง</button></div>
           <div className="grid grid-cols-1 gap-2.5 text-[12px] sm:grid-cols-2 lg:grid-cols-5">
@@ -173,7 +229,7 @@ export function DashboardViewerPage() {
         {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div>}
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
           <div className="flex flex-col md:flex-row">
-            <div className="grid h-28 w-full shrink-0 place-items-center bg-slate-50 text-sky-600 md:h-32 md:w-36"><BarChart3 size={42}/></div>
+            <div className="h-28 w-full shrink-0 overflow-hidden bg-slate-50 md:h-32 md:w-52">{activityFilter !== "ALL" && filteredActivities.find(item => item.id === activityFilter)?.featuredImage ? <img src={filteredActivities.find(item => item.id === activityFilter)?.featuredImage ?? ""} alt="ภาพกิจกรรม" className="h-full w-full object-cover"/> : activityFilter === "ALL" && filteredActivities.some(item => item.featuredImage) ? <img src={filteredActivities.find(item => item.featuredImage)?.featuredImage ?? ""} alt="ภาพกิจกรรมที่เผยแพร่" className="h-full w-full object-cover"/> : <div className="grid h-full place-items-center text-sky-600"><BarChart3 size={42}/></div>}</div>
             <div className="min-w-0 flex-1 p-3.5">
               <div className="flex flex-wrap items-center gap-1 text-[12px] font-semibold tracking-wide text-sky-700"><span>กิจกรรม</span><span className="text-slate-300">|</span><span className="font-normal text-slate-500">งานพันธกิจเพื่อสังคม มหาวิทยาลัยมหิดล</span></div>
               <h2 className="mt-1 text-[18px] font-bold tracking-tight text-slate-900">{activityFilter === "ALL" ? "รายงานผลสัมฤทธิ์ทั้งหมด" : (filteredActivities.find(item => item.id === activityFilter)?.title ?? "รายงานผลสัมฤทธิ์")}</h2>
@@ -219,6 +275,11 @@ export function DashboardViewerPage() {
               <p className="mt-1 text-[10px] text-slate-400">{number(item.answers)} คำตอบ · {number(item.count)} หมวดข้อมูล</p>
             </div>)}</div> : <p className="py-12 text-center text-xs text-slate-400">ไม่มีข้อมูลคะแนนแยกตามหมวด</p>}
           </article>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-bold tracking-[.16em] text-slate-400">ACTIVITY GALLERY</p><h3 className="mt-1 text-sm font-bold text-slate-900">ภาพกิจกรรมที่เผยแพร่</h3><p className="mt-1 text-xs text-slate-500">ภาพหน้าปกของกิจกรรมที่อยู่ในตัวกรองปัจจุบัน</p></div><span className="text-[11px] text-slate-400">{number(filteredActivities.filter(item => item.featuredImage).length)} ภาพ</span></div>
+          {filteredActivities.some(item => item.featuredImage) ? <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{filteredActivities.filter(item => item.featuredImage).map(item=><figure key={item.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white"><img src={item.featuredImage ?? ""} alt={item.title} loading="lazy" className="aspect-[4/3] w-full object-cover"/><figcaption className="line-clamp-2 p-2.5 text-xs font-semibold leading-5 text-slate-700">{item.title}</figcaption></figure>)}</div> : <p className="py-8 text-center text-xs text-slate-400">กิจกรรมที่เลือกยังไม่มีภาพหน้าปก</p>}
         </section>
 
         <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
