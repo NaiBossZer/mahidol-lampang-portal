@@ -3,6 +3,12 @@ import { getSupabaseRestConfig, json, methodNotAllowed, supabaseRest } from "../
 type Env = Record<string, unknown>;
 type ActivityRow = { id: string; title: string; slug: string; activity_date: string | null; status: string };
 type SurveySummary = { respondents?: number; answeredScores?: number; averageScore?: number | null; sections?: Array<{ sectionKey?: string; questionCount?: number; answeredScores?: number; averageScore?: number | null }> };
+type SurveyDetails = {
+  questionScores?: Array<{
+    questionId?: string; sectionKey?: string; orderIndex?: number; label?: string;
+    answeredScores?: number; averageScore?: number | null;
+  }>;
+};
 
 export async function onRequestGet({ env }: { env: Env }) {
   if (!getSupabaseRestConfig(env).configured) return json({ success: false, error: "Supabase is not configured" }, 503);
@@ -25,6 +31,16 @@ export async function onRequestGet({ env }: { env: Env }) {
         // An unavailable aggregate must not expose raw survey answers or block published activities.
         console.error("Viewer public survey summary unavailable", activity.id, error);
       }
+      let surveyDetails: SurveyDetails | null = null;
+      try {
+        surveyDetails = await supabaseRest<SurveyDetails | null>(
+          env,
+          "rpc/get_public_activity_survey_details",
+          { target_activity_id: activity.id },
+        );
+      } catch (error) {
+        console.error("Viewer public survey details unavailable", activity.id, error);
+      }
       return {
         id: String(activity.id),
         title: String(activity.title ?? ""),
@@ -38,6 +54,14 @@ export async function onRequestGet({ env }: { env: Env }) {
           questionCount: Number(section.questionCount ?? 0),
           answeredScores: Number(section.answeredScores ?? 0),
           averageScore: section.averageScore == null ? null : Number(section.averageScore),
+        })),
+        questionScores: (surveyDetails?.questionScores ?? []).map((item) => ({
+          questionId: String(item.questionId ?? ""),
+          sectionKey: String(item.sectionKey ?? "general"),
+          orderIndex: Number(item.orderIndex ?? 0),
+          label: String(item.label ?? ""),
+          answeredScores: Number(item.answeredScores ?? 0),
+          averageScore: item.averageScore == null ? null : Number(item.averageScore),
         })),
       };
     }));
