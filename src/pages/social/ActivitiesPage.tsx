@@ -85,10 +85,26 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
           width="640"
           height="360"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent" />
         <span className="absolute left-4 top-4 inline-flex max-w-[calc(100%-2rem)] items-center rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#123B63] shadow-sm backdrop-blur">
           <span className="truncate">{labels[activity.system]}</span>
         </span>
+        <div className="absolute inset-x-4 bottom-3 flex flex-wrap items-end gap-x-4 gap-y-2 text-xs font-medium leading-5 text-white drop-shadow-sm sm:inset-x-5 sm:bottom-4">
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{formatDate(activity.activityDate)}</span>
+          </span>
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="line-clamp-1">{activity.location}</span>
+          </span>
+          {activity.participantCount !== undefined && (
+            <span className="inline-flex items-center gap-1.5">
+              <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{activity.participantCount.toLocaleString()} คน</span>
+            </span>
+          )}
+        </div>
       </RouterLink>
 
       <div className="flex flex-1 flex-col p-5 sm:p-5">
@@ -98,23 +114,6 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
         <p className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-600">
           {activity.summary}
         </p>
-
-        <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">
-          <div className="flex min-w-0 items-start gap-2.5">
-            <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-[#1677A8]" aria-hidden="true" />
-            <span>{formatDate(activity.activityDate)}</span>
-          </div>
-          <div className="flex min-w-0 items-start gap-2.5">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#1677A8]" aria-hidden="true" />
-            <span className="line-clamp-2 break-words">{activity.location}</span>
-          </div>
-          {activity.participantCount !== undefined && (
-            <div className="flex min-w-0 items-center gap-2.5">
-              <Users className="h-4 w-4 shrink-0 text-[#1677A8]" aria-hidden="true" />
-              <span>ผู้เข้าร่วม {activity.participantCount.toLocaleString()} คน</span>
-            </div>
-          )}
-        </div>
 
         <div className="mt-auto pt-5">
           <RouterLink
