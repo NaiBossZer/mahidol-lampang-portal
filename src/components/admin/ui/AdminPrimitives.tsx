@@ -46,7 +46,7 @@ export function AdminButton({ variant = "primary", icon, className = "", childre
 }
 
 export function AdminCard({ className = "", children, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div {...props} className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}>{children}</div>;
+  return <div {...props} className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>{children}</div>;
 }
 
 export function AdminFilterBar({ children, onRefresh, search, onSearchChange, placeholder = "ค้นหา..." }: { children?: ReactNode; onRefresh?: () => void; search?: string; onSearchChange?: (value: string) => void; placeholder?: string }) {

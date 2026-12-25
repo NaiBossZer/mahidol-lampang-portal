@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { CalendarDays, CheckCircle2, Copy, ExternalLink, ImagePlus, Lightbulb, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { CalendarDays, CheckCircle2, ClipboardList, Copy, ExternalLink, ImagePlus, Lightbulb, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   createActivity,
@@ -152,6 +153,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
 }
 
 export function ActivitiesManagementPage() {
+  const navigate = useNavigate();
   const [activities, setActivities] = useState<AdminActivity[]>([]);
   const [centers, setCenters] = useState<LearningCenter[]>([]);
   const [q, setQ] = useState("");
@@ -270,15 +272,7 @@ export function ActivitiesManagementPage() {
   }, [activities, q, status]);
 
   function create() {
-    setEdit(null);
-    setForm({ ...blankActivity, activityDate: new Date().toISOString().slice(0, 10) });
-    setSelectedCenters([]);
-    setOrganizers([]);
-    setMedia([]);
-    setSelectedMediaIds([]);
-    setCoverMediaId(null);
-    setFiles([]);
-    setOpen(true);
+    navigate("/admin/activities/create");
   }
 
   async function openEdit(activity: AdminActivity) {
@@ -467,7 +461,7 @@ export function ActivitiesManagementPage() {
         <span className="ml-auto inline-flex min-h-10 items-center rounded-xl bg-slate-100 px-3 text-xs font-semibold text-slate-600">แสดง {filtered.length} จาก {activities.length} กิจกรรม</span>
       </AdminFilterBar>
 
-      <AdminTable minWidth="1160px">
+      <AdminTable minWidth="0px">
         {loading ? (
           <AdminLoadingState label="กำลังโหลดกิจกรรม..." />
         ) : filtered.length === 0 ? (
@@ -480,23 +474,23 @@ export function ActivitiesManagementPage() {
           <>
             <AdminTableHeader>
               <tr>
-                <th className="w-[34%] px-5 py-3 text-left">กิจกรรม</th>
-                <th className="w-[12%] px-3 py-3 text-left whitespace-nowrap">วันที่</th>
-                <th className="w-[20%] px-3 py-3 text-left">สถานที่</th>
-                <th className="w-[9%] px-2 py-3 text-center whitespace-nowrap">ผู้เข้าร่วม</th>
-                <th className="w-[9%] px-2 py-3 text-center whitespace-nowrap">สถานะ</th>
-                <th className="w-[16%] px-3 py-3 text-center whitespace-nowrap">จัดการ</th>
+                <th className="w-[30%] px-3 py-3 text-left">กิจกรรม</th>
+                <th className="w-[13%] px-2 py-3 text-left">วันที่</th>
+                <th className="w-[18%] px-2 py-3 text-left">สถานที่</th>
+                <th className="w-[10%] px-2 py-3 text-center">ผู้เข้าร่วม</th>
+                <th className="w-[10%] px-2 py-3 text-center">สถานะ</th>
+                <th className="w-[132px] min-w-[132px] px-2 py-3 text-center">จัดการ</th>
               </tr>
             </AdminTableHeader>
             <tbody className="divide-y divide-slate-100">
               {filtered.map((activity) => (
                 <AdminTableRow key={activity.id}>
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
+                  <td className="min-w-0 px-3 py-3">
+                    <div className="flex min-w-0 items-center gap-2">
                       {activity.featuredImage ? (
-                        <img src={activity.featuredImage} alt="" className="h-12 w-16 rounded-lg object-cover" />
+                        <img src={activity.featuredImage} alt="" className="hidden h-10 w-14 shrink-0 rounded-lg object-cover sm:block" />
                       ) : (
-                        <div className="grid h-12 w-16 place-items-center rounded-lg bg-slate-100 text-slate-400"><ImagePlus className="h-5 w-5" /></div>
+                        <div className="hidden h-10 w-14 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-400 sm:grid"><ImagePlus className="h-5 w-5" /></div>
                       )}
                       <div className="min-w-0">
                         <p className="line-clamp-2 break-words font-semibold leading-5 text-slate-900" title={activity.title}>{activity.title}</p>
@@ -504,14 +498,17 @@ export function ActivitiesManagementPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-4 text-slate-600">
-                    <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-slate-400" />{new Date(activity.activityDate).toLocaleDateString("th-TH")}</span>
+                  <td className="px-2 py-3 text-sm text-slate-600">
+                    <span className="inline-flex items-center gap-1"><CalendarDays className="hidden h-4 w-4 shrink-0 text-slate-400 md:block" />{new Date(activity.activityDate).toLocaleDateString("th-TH")}</span>
                   </td>
-                  <td className="max-w-[240px] px-4 py-4 text-slate-600"><span className="block truncate" title={activity.location || "—"}>{activity.location || "—"}</span></td>
-                  <td className="px-4 py-4 text-center font-semibold text-slate-700">{activity.participantCount ?? 0}</td>
-                  <td className="px-4 py-4 text-center"><AdminStatusBadge tone={statusTone(activity.status)}>{statusLabel[activity.status]}</AdminStatusBadge></td>
-                  <td className="px-3 py-4 text-center">
-                    <div className="flex items-center justify-center gap-1 whitespace-nowrap">
+                  <td className="max-w-[180px] px-2 py-3 text-sm text-slate-600"><span className="block truncate" title={activity.location || "—"}>{activity.location || "—"}</span></td>
+                  <td className="px-2 py-3 text-center text-sm font-semibold text-slate-700">{activity.participantCount ?? 0}</td>
+                  <td className="px-2 py-3 text-center"><AdminStatusBadge tone={statusTone(activity.status)}>{statusLabel[activity.status]}</AdminStatusBadge></td>
+                  <td className="px-2 py-3 text-center">
+                    <div className="flex flex-wrap items-center justify-center gap-1">
+                      <a href={`/admin/activity-registrations?activityId=${encodeURIComponent(activity.id)}`} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 transition-colors hover:bg-emerald-100" title="จัดการผู้ลงทะเบียน" aria-label="จัดการผู้ลงทะเบียน">
+                        <ClipboardList className="h-4 w-4" />
+                      </a>
                       <button type="button" onClick={() => void openRegistrationSettings(activity)} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-800 transition-colors hover:bg-blue-100" title="ตั้งค่าการลงทะเบียน" aria-label="ตั้งค่าการลงทะเบียน">
                         <Settings2 className="h-4 w-4" />
                       </button>
@@ -582,188 +579,159 @@ export function ActivitiesManagementPage() {
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4" role="dialog" aria-modal="true">
-          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-2 sm:p-4" role="dialog" aria-modal="true">
+          <div className="flex max-h-[96vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-slate-50 shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-5 py-4 sm:px-7">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">MANUAL ACTIVITY</p>
-                <h2 className="text-lg font-bold text-[#002d62]">{edit ? "แก้ไขกิจกรรม" : "เพิ่มกิจกรรม"}</h2>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-700">MANUAL ACTIVITY</p>
+                <h2 className="mt-1 text-xl font-bold text-[#002d62]">{edit ? "แก้ไขกิจกรรม" : "เพิ่มกิจกรรม"}</h2>
+                <p className="mt-1 text-xs text-slate-500">จัดการข้อมูล เนื้อหา รูปภาพ และความเชื่อมโยงของกิจกรรมในหน้าเดียว</p>
               </div>
-              <button type="button" onClick={close} aria-label="ปิด" className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"><X className="h-5 w-5" /></button>
+              <button type="button" onClick={close} aria-label="ปิด" className="rounded-xl border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"><X className="h-5 w-5" /></button>
             </div>
 
-            <div className="overflow-y-auto p-5">
-              <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4 text-xs leading-5 text-blue-900">
-                กรอกข้อมูลหลักแล้วกดบันทึกได้ทันที ระบบจะบันทึกกิจกรรมก่อน แล้ว Reload & Verify จาก API อีกครั้ง เพื่อลดปัญหาการบันทึกบางส่วนล้มเหลว
+            <div className="overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
+              <div className="mb-4 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                <p>กรอกข้อมูลที่จำเป็น ได้แก่ <strong>ชื่อกิจกรรมและวันที่</strong> จากนั้นบันทึกได้ทันที ระบบจะตรวจสอบข้อมูลจาก API อีกครั้งหลังบันทึก</p>
               </div>
 
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                <Field label="ชื่อกิจกรรม" required>
-                  <input value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className="dashboard-control mt-1 w-full" placeholder="เช่น โครงการอบรมการจัดการสิ่งแวดล้อม" autoFocus />
-                </Field>
-                <Field label="รหัส URL ของกิจกรรม">
-                  <input value={form.slug} onChange={(event) => setForm((current) => ({ ...current, slug: event.target.value }))} className="dashboard-control mt-1 w-full" placeholder="เว้นว่างได้ ระบบสร้างรหัส URL ให้อัตโนมัติ" />
-                  <p className="mt-1 text-xs font-normal text-slate-400">ใช้สำหรับสร้าง URL ของหน้ากิจกรรม ไม่ใช่สถานะหรือรหัสฐานข้อมูล</p>
-                </Field>
-                <Field label="วันที่" required>
-                  <input type="date" value={form.activityDate.slice(0, 10)} onChange={(event) => setForm((current) => ({ ...current, activityDate: event.target.value }))} className="dashboard-control mt-1 w-full" />
-                </Field>
-                <Field label="สถานที่">
-                  <input value={form.location ?? ""} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} className="dashboard-control mt-1 w-full" placeholder="เช่น ศูนย์มหิดล ลำปาง" />
-                </Field>
-                <Field label="จำนวนผู้เข้าร่วมจริง">
-                  <input type="number" min="0" step="1" value={form.participantCount || ""} onChange={(event) => setForm((current) => ({ ...current, participantCount: Math.max(0, Math.trunc(Number(event.target.value) || 0)) }))} className="dashboard-control mt-1 w-full" placeholder="0" />
-                </Field>
-                <Field label="สถานะ">
-                  <select value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as ActivityStatus }))} className="dashboard-control mt-1 w-full">
-                    <option value="draft">ร่าง</option>
-                    <option value="published">เผยแพร่</option>
-                    <option value="archived">เก็บถาวร</option>
-                  </select>
-                </Field>
-                <Field label="รูปภาพหน้าปกกิจกรรม">
-                  <GoogleDriveImagePicker
-                    value={form.featuredImage}
-                    onChange={(url) => {
-                      setCoverMediaId(null);
-                      setForm((current) => ({ ...current, featuredImage: url }));
-                    }}
-                  />
-                  <p className="mt-1.5 text-xs font-normal text-slate-500">
-                    รูปปกต้องเลือกเองจาก Google Drive / URL หรือกด “ใช้เป็นรูปปก” จากรูปภาพกิจกรรมด้านล่าง
-                    ระบบจะไม่เลือกรูปแรกให้อัตโนมัติ
-                  </p>
-                  {form.featuredImage ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCoverMediaId(null);
-                        setForm((current) => ({ ...current, featuredImage: "" }));
-                      }}
-                      className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                      ไม่ใช้รูปปก
-                    </button>
-                  ) : null}
-                </Field>
-              </div>
-
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                {([
-                  ["summary", "สรุปกิจกรรม", 3],
-                  ["objective", "วัตถุประสงค์", 3],
-                  ["process", "กระบวนการ / กิจกรรมที่ดำเนินการ", 4],
-                  ["outcome", "ผลลัพธ์", 3],
-                  ["impact", "ผลกระทบ / ประโยชน์", 3],
-                  ["content", "รายละเอียดกิจกรรม", 6],
-                ] as const).map(([key, label, rows]) => (
-                  <Field key={key} label={label}>
-                    <textarea rows={rows} value={String(form[key] ?? "")} onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))} className="dashboard-control mt-1 w-full" />
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-sm font-bold text-blue-800">01</span>
+                  <div><h3 className="text-sm font-bold text-slate-900">ข้อมูลพื้นฐาน</h3><p className="text-xs text-slate-500">รายละเอียดหลักที่ใช้แสดงและค้นหากิจกรรม</p></div>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="md:col-span-2">
+                    <Field label="ชื่อกิจกรรม" required>
+                      <input value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className="dashboard-control mt-1 w-full" placeholder="เช่น โครงการอบรมการจัดการสิ่งแวดล้อม" autoFocus />
+                    </Field>
+                  </div>
+                  <Field label="วันที่" required>
+                    <input type="date" value={form.activityDate.slice(0, 10)} onChange={(event) => setForm((current) => ({ ...current, activityDate: event.target.value }))} className="dashboard-control mt-1 w-full" />
                   </Field>
-                ))}
-              </div>
+                  <Field label="สถานที่">
+                    <input value={form.location ?? ""} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} className="dashboard-control mt-1 w-full" placeholder="เช่น ศูนย์มหิดล ลำปาง" />
+                  </Field>
+                  <Field label="จำนวนผู้เข้าร่วมจริง">
+                    <input type="number" min="0" step="1" value={form.participantCount || ""} onChange={(event) => setForm((current) => ({ ...current, participantCount: Math.max(0, Math.trunc(Number(event.target.value) || 0)) }))} className="dashboard-control mt-1 w-full" placeholder="0" />
+                  </Field>
+                  <Field label="สถานะการเผยแพร่">
+                    <select value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as ActivityStatus }))} className="dashboard-control mt-1 w-full">
+                      <option value="draft">ร่าง</option>
+                      <option value="published">เผยแพร่</option>
+                      <option value="archived">เก็บถาวร</option>
+                    </select>
+                  </Field>
+                  <div className="md:col-span-2">
+                    <Field label="รหัส URL ของกิจกรรม">
+                      <input value={form.slug} onChange={(event) => setForm((current) => ({ ...current, slug: event.target.value }))} className="dashboard-control mt-1 w-full" placeholder="เว้นว่างได้ ระบบสร้างรหัส URL ให้อัตโนมัติ" />
+                      <p className="mt-1 text-xs font-normal text-slate-400">ใช้สำหรับสร้าง URL ของหน้ากิจกรรม ไม่ใช่สถานะหรือรหัสฐานข้อมูล</p>
+                    </Field>
+                  </div>
+                </div>
+              </section>
 
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <h3 className="text-sm font-bold text-[#002d62]">ศูนย์การเรียนรู้ที่เกี่ยวข้อง</h3>
-                <p className="mt-1 text-xs text-slate-500">เลือกจาก Master Data ได้ทันที หากไม่มีข้อมูลสามารถข้ามส่วนนี้ได้</p>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-violet-50 text-sm font-bold text-violet-800">02</span>
+                  <div><h3 className="text-sm font-bold text-slate-900">ภาพปกและสรุปกิจกรรม</h3><p className="text-xs text-slate-500">เลือกภาพหลักและเขียนสรุปสั้น ๆ สำหรับหน้าแสดงกิจกรรม</p></div>
+                </div>
+                <div className="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                  <div>
+                    <Field label="รูปภาพหน้าปกกิจกรรม">
+                      <GoogleDriveImagePicker value={form.featuredImage} onChange={(url) => { setCoverMediaId(null); setForm((current) => ({ ...current, featuredImage: url })); }} />
+                    </Field>
+                    {form.featuredImage ? (
+                      <div className="mt-3 flex items-center gap-3 rounded-xl border border-slate-200 p-2">
+                        <img src={form.featuredImage} alt="ภาพปกกิจกรรม" className="h-16 w-24 rounded-lg object-cover" />
+                        <div className="min-w-0 flex-1"><p className="text-xs font-semibold text-slate-700">ภาพปกที่เลือก</p><p className="truncate text-[11px] text-slate-400">ใช้แสดงเป็นภาพหลักของกิจกรรม</p></div>
+                        <button type="button" onClick={() => { setCoverMediaId(null); setForm((current) => ({ ...current, featuredImage: "" })); }} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-red-600" aria-label="ไม่ใช้รูปปก"><X className="h-4 w-4" /></button>
+                      </div>
+                    ) : <p className="mt-2 text-xs text-slate-400">ยังไม่ได้เลือกรูปปก สามารถเลือกจาก Google Drive หรือคลังรูปภาพด้านล่าง</p>}
+                  </div>
+                  <Field label="สรุปกิจกรรม">
+                    <textarea rows={5} value={String(form.summary ?? "")} onChange={(event) => setForm((current) => ({ ...current, summary: event.target.value }))} className="dashboard-control mt-1 w-full" placeholder="สรุปสาระสำคัญของกิจกรรมโดยย่อ" />
+                  </Field>
+                </div>
+              </section>
+
+              <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-sm font-bold text-emerald-800">03</span>
+                  <div><h3 className="text-sm font-bold text-slate-900">รายละเอียดและผลการดำเนินงาน</h3><p className="text-xs text-slate-500">บันทึกที่มา วิธีดำเนินงาน ผลลัพธ์ และประโยชน์ที่เกิดขึ้น</p></div>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {([
+                    ["objective", "วัตถุประสงค์", 3],
+                    ["process", "กระบวนการ / กิจกรรมที่ดำเนินการ", 4],
+                    ["outcome", "ผลลัพธ์", 3],
+                    ["impact", "ผลกระทบ / ประโยชน์", 3],
+                    ["content", "รายละเอียดกิจกรรมเพิ่มเติม", 5],
+                  ] as const).map(([key, label, rows]) => (
+                    <Field key={key} label={label}>
+                      <textarea rows={rows} value={String(form[key] ?? "")} onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))} className="dashboard-control mt-1 w-full" placeholder={label === "รายละเอียดกิจกรรมเพิ่มเติม" ? "ข้อมูลเพิ่มเติมที่ต้องการเผยแพร่" : ""} />
+                    </Field>
+                  ))}
+                </div>
+              </section>
+
+              <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-50 text-sm font-bold text-amber-800">04</span>
+                  <div><h3 className="text-sm font-bold text-slate-900">ศูนย์การเรียนรู้ที่เกี่ยวข้อง</h3><p className="text-xs text-slate-500">เชื่อมโยงกิจกรรมกับข้อมูลศูนย์การเรียนรู้กลาง (ไม่บังคับ)</p></div>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {centers.length ? centers.map((center) => (
-                    <label key={center.id} className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
-                      <input type="checkbox" checked={selectedCenters.includes(center.id)} onChange={(event) => setSelectedCenters((current) => event.target.checked ? [...new Set([...current, center.id])] : current.filter((id) => id !== center.id))} />
-                      {center.name}
+                    <label key={center.id} className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-medium text-slate-700 transition-colors hover:border-blue-200 hover:bg-blue-50/50">
+                      <input type="checkbox" checked={selectedCenters.includes(center.id)} onChange={(event) => setSelectedCenters((current) => event.target.checked ? [...new Set([...current, center.id])] : current.filter((id) => id !== center.id))} className="h-4 w-4 accent-[#12345b]" />
+                      <span>{center.name}</span>
                     </label>
                   )) : <p className="text-sm text-slate-500">ยังไม่มีข้อมูลศูนย์การเรียนรู้</p>}
                 </div>
-              </div>
+              </section>
 
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold text-[#002d62]">รูปภาพกิจกรรม</h3>
-                    <p className="mt-1 text-xs text-slate-500">JPEG, PNG หรือ WebP ไม่เกิน 10MB/ไฟล์ · เลือกรูปที่ต้องการลบได้จากภาพด้านล่าง</p>
+              <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-sky-50 text-sm font-bold text-sky-800">05</span>
+                    <div><h3 className="text-sm font-bold text-slate-900">คลังรูปภาพกิจกรรม</h3><p className="text-xs text-slate-500">เพิ่มรูป เลือกรูปปก หรือลบรูปที่ไม่ต้องการ · JPEG, PNG, WebP ไม่เกิน 10MB/ไฟล์</p></div>
                   </div>
-                  <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-[#002d62] transition-colors hover:bg-slate-50">
-                    <Upload className="h-4 w-4" />เพิ่มรูป
+                  <label className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-[#002d62] transition-colors hover:bg-slate-50">
+                    <Upload className="h-4 w-4" />เพิ่มรูปภาพ
                     <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(event) => setFiles(Array.from(event.target.files ?? []))} />
                   </label>
                 </div>
-                {files.length > 0 && <p className="mt-3 text-xs font-medium text-emerald-700">เตรียมอัปโหลด {files.length} ไฟล์เมื่อกดบันทึก</p>}
+                {files.length > 0 && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">เตรียมอัปโหลด {files.length} ไฟล์เมื่อกดบันทึก</p>}
                 {media.length > 0 && (
                   <>
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
                       <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
-                        <input
-                          type="checkbox"
-                          checked={media.length > 0 && selectedMediaIds.length === media.length}
-                          onChange={(event) => setSelectedMediaIds(event.target.checked ? media.map((image) => image.id) : [])}
-                        />
+                        <input type="checkbox" checked={media.length > 0 && selectedMediaIds.length === media.length} onChange={(event) => setSelectedMediaIds(event.target.checked ? media.map((image) => image.id) : [])} />
                         เลือกทั้งหมด
                       </label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-slate-400">เลือกแล้ว {selectedMediaIds.length} รูป</span>
-                        <button
-                          type="button"
-                          disabled={!selectedMediaIds.length || deletingMedia}
-                          onClick={() => void deleteSelectedMedia()}
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          {deletingMedia ? "กำลังลบ..." : "ลบที่เลือก"}
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs text-slate-500">เลือกแล้ว {selectedMediaIds.length} รูป</span>
+                        <button type="button" disabled={!selectedMediaIds.length || deletingMedia} onClick={() => void deleteSelectedMedia()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
+                          <Trash2 className="h-3.5 w-3.5" />{deletingMedia ? "กำลังลบ..." : "ลบที่เลือก"}
                         </button>
                       </div>
                     </div>
-                    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                       {media.map((image) => {
                         const selected = selectedMediaIds.includes(image.id);
                         const isCover = coverMediaId === image.id;
                         return (
-                          <div
-                            key={image.id}
-                            className={`relative overflow-hidden rounded-xl border-2 bg-white transition ${selected ? "border-red-400 ring-2 ring-red-100" : isCover ? "border-amber-400 ring-2 ring-amber-100" : "border-slate-200 hover:border-slate-300"}`}
-                          >
+                          <div key={image.id} className={`relative overflow-hidden rounded-xl border-2 bg-white transition ${selected ? "border-red-400 ring-2 ring-red-100" : isCover ? "border-amber-400 ring-2 ring-amber-100" : "border-slate-200 hover:border-slate-300"}`}>
                             <img src={image.public_url} alt={image.caption ?? "ภาพกิจกรรม"} className="aspect-[4/3] w-full object-cover" />
-                            <label className="absolute left-2 top-2 rounded-md bg-white/95 p-1.5 shadow-sm">
-                              <input
-                                type="checkbox"
-                                checked={selected}
-                                onChange={(event) =>
-                                  setSelectedMediaIds((current) =>
-                                    event.target.checked
-                                      ? [...new Set([...current, image.id])]
-                                      : current.filter((id) => id !== image.id),
-                                  )
-                                }
-                                aria-label="เลือกรูปภาพเพื่อจัดการ"
-                              />
-                            </label>
-                            {isCover ? (
-                              <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-1 text-[10px] font-bold text-white shadow-sm">
-                                <CheckCircle2 className="h-3 w-3" />
-                                รูปปก
-                              </span>
-                            ) : null}
-                            {selected && !isCover ? (
-                              <span className="absolute right-2 top-2 rounded-full bg-red-500 p-1 text-white">
-                                <Trash2 className="h-3 w-3" />
-                              </span>
-                            ) : null}
+                            <label className="absolute left-2 top-2 rounded-md bg-white/95 p-1.5 shadow-sm"><input type="checkbox" checked={selected} onChange={(event) => setSelectedMediaIds((current) => event.target.checked ? [...new Set([...current, image.id])] : current.filter((id) => id !== image.id))} aria-label="เลือกรูปภาพเพื่อจัดการ" /></label>
+                            {isCover ? <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-1 text-[10px] font-bold text-white shadow-sm"><CheckCircle2 className="h-3 w-3" />รูปปก</span> : null}
+                            {selected && !isCover ? <span className="absolute right-2 top-2 rounded-full bg-red-500 p-1 text-white"><Trash2 className="h-3 w-3" /></span> : null}
                             <div className="border-t border-slate-100 bg-white p-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setCoverMediaId(image.id);
-                                  setForm((current) => ({ ...current, featuredImage: image.public_url }));
-                                }}
-                                disabled={isCover || saving || deletingMedia}
-                                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-default disabled:opacity-70"
-                              >
-                                <Star className="h-3.5 w-3.5" />
-                                {isCover ? "ใช้เป็นรูปปกแล้ว" : "ใช้เป็นรูปปก"}
+                              <button type="button" onClick={() => { setCoverMediaId(image.id); setForm((current) => ({ ...current, featuredImage: image.public_url })); }} disabled={isCover || saving || deletingMedia} className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-default disabled:opacity-70">
+                                <Star className="h-3.5 w-3.5" />{isCover ? "ใช้เป็นรูปปกแล้ว" : "ใช้เป็นรูปปก"}
                               </button>
-                              {image.caption ? (
-                                <p className="mt-1.5 truncate text-xs text-slate-500">{image.caption}</p>
-                              ) : null}
+                              {image.caption ? <p className="mt-1.5 truncate text-xs text-slate-500">{image.caption}</p> : null}
                             </div>
                           </div>
                         );
@@ -771,11 +739,12 @@ export function ActivitiesManagementPage() {
                     </div>
                   </>
                 )}
-              </div>
+                {!media.length && !files.length && <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-xs text-slate-400">ยังไม่มีรูปภาพกิจกรรม</div>}
+              </section>
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-slate-400">* ชื่อกิจกรรมและวันที่เป็นข้อมูลจำเป็น</p>
+            <div className="flex shrink-0 flex-col gap-3 border-t border-slate-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+              <p className="text-xs text-slate-500">* ชื่อกิจกรรมและวันที่เป็นข้อมูลจำเป็น</p>
               <div className="flex justify-end gap-2">
                 <AdminButton variant="secondary" onClick={close} disabled={saving || uploading || deletingMedia}>ยกเลิก</AdminButton>
                 <AdminButton variant="primary" onClick={() => void save()} disabled={saving || uploading || deletingMedia}>
