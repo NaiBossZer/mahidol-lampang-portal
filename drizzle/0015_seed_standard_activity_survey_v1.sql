@@ -26,8 +26,7 @@ template_ref as (
 version_row as (
   insert into public.survey_template_versions (template_id, version, status)
   select id, 1, 'draft' from template_ref
-  on conflict (template_id, version) do update
-    set status = 'draft'
+  on conflict (template_id, version) do nothing
   returning id
 ),
 version_ref as (
