@@ -19,7 +19,7 @@ function Type({ value }: { value: string }) {
 }
 
 export function ActivityRegistrationsPage() {
-  const [activityId, setActivityId] = useState("");
+  const [activityId, setActivityId] = useState(() => new URLSearchParams(window.location.search).get("activityId") ?? "");
   const [activities, setActivities] = useState<ActivityOption[]>([]);
   const [rows, setRows] = useState<Registration[]>([]);
   const [query, setQuery] = useState("");
