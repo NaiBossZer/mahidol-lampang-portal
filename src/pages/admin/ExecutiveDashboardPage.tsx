@@ -209,12 +209,14 @@ function OverallGauge({
   participants,
   responseRate,
   level,
+  showAdminMetrics = true,
 }: {
   scoreValue: number | null;
   respondents: number;
   participants: number;
   responseRate: number | null;
   level: string;
+  showAdminMetrics?: boolean;
 }) {
   const percentage = scoreValue === null ? 0 : Math.min(100, (scoreValue / 5) * 100);
   return (
@@ -252,18 +254,13 @@ function OverallGauge({
           <Metric
             icon="person"
             label="ผู้ตอบแบบประเมิน"
+            disabled={isViewer}
             value={`${formatNumber(respondents)} คน`}
           />
-          <Metric
-            icon="groups"
-            label="ผู้เข้าร่วมกิจกรรม"
-            value={`${formatNumber(participants)} คน`}
-          />
-          <Metric
-            icon="sync"
-            label="Response Rate"
-            value={responseRate === null ? "-" : `${Math.min(100, responseRate).toFixed(1)}%`}
-          />
+          {showAdminMetrics && <>
+            <Metric icon="groups" label="ผู้เข้าร่วมกิจกรรม" value={`${formatNumber(participants)} คน`} />
+            <Metric icon="sync" label="Response Rate" value={responseRate === null ? "-" : `${Math.min(100, responseRate).toFixed(1)}%`} />
+          </>}
         </div>
       </div>
     </Card>
@@ -330,6 +327,7 @@ function KpiCard({
   suffix,
   onClick,
   iconClass,
+  disabled = false,
 }: {
   icon: ReactNode;
   label: string;
@@ -337,12 +335,15 @@ function KpiCard({
   suffix?: string;
   onClick?: () => void;
   iconClass: string;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-xs transition-all hover:border-slate-300 hover:shadow-sm"
+      disabled={disabled}
+      aria-disabled={disabled}
+      className="group flex w-full min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-xs transition-all hover:border-slate-300 hover:shadow-sm disabled:cursor-default disabled:hover:border-slate-200 disabled:hover:shadow-xs"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -518,8 +519,8 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
   const selectedActivity =
     activity === "ALL" ? null : (data?.activities.find((a) => a.id === activity) ?? null);
   const visibleSurveySummaries = activity === "ALL"
-    ? activitySurveySummaries
-    : activitySurveySummaries.filter((summary) => summary.activityId === activity);
+    ? activitySurveySummaries.filter((summary) => activityIds.has(summary.activityId))
+    : activitySurveySummaries.filter((summary) => summary.activityId === activity && activityIds.has(summary.activityId));
   useEffect(() => {
     if (activity !== "ALL" && !activityIds.has(activity)) setActivity("ALL");
   }, [activity, activityIds]);
@@ -1461,13 +1462,13 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
                       : "รวมตามตัวกรอง"}
                   </strong>
                 </span>
-                <span className="inline-flex items-center gap-1.5">
+                {!isViewer && <span className="inline-flex items-center gap-1.5">
                   <Users className="h-4 w-4 text-slate-400" />
                   ผู้เข้าร่วม:{" "}
                   <strong className="font-semibold text-slate-800">
                     {formatNumber(participants)} คน
                   </strong>
-                </span>
+                </span>}
               </div>
             </div>
             <div className="flex min-w-[180px] flex-col justify-center border-t border-slate-100 bg-slate-50 p-3.5 md:border-l md:border-t-0">
@@ -1522,14 +1523,14 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
           </section>
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard
+          {!isViewer && <KpiCard
             icon={<Users className="h-5 w-5" />}
             label="ผู้เข้าร่วมกิจกรรม"
             value={formatNumber(participants)}
             suffix="คน"
             onClick={() => setKpiMetric("ผู้เข้าร่วมกิจกรรม")}
             iconClass="bg-sky-50 text-sky-600"
-          />
+          />}
           <KpiCard
             icon={<CheckCircle2 className="h-5 w-5" />}
             label="ผู้ตอบแบบประเมิน"
@@ -1541,6 +1542,7 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
           <KpiCard
             icon={<ActivityIcon className="h-5 w-5" />}
             label="อัตราการตอบกลับ"
+            disabled={isViewer}
             value={responseRate === null ? "-" : Math.min(100, responseRate).toFixed(1)}
             suffix="%"
             onClick={isViewer ? undefined : () => setKpiMetric("อัตราการตอบกลับ")}
@@ -1549,6 +1551,7 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
           <KpiCard
             icon={<Star className="h-5 w-5" />}
             label="คะแนนประเมินเฉลี่ย"
+            disabled={isViewer}
             value={effectiveOverall === null ? "-" : effectiveOverall.toFixed(2)}
             suffix="/ 5.00"
             onClick={isViewer ? undefined : () => setKpiMetric("คะแนนประเมินเฉลี่ย")}
@@ -1564,6 +1567,7 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
               participants={participants}
               responseRate={responseRate}
               level={effectiveLevel}
+              showAdminMetrics={!isViewer}
             />
             {visibleSurveySummaries.length > 0 && (
               <Card
