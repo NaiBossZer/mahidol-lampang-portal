@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { CalendarDays, CheckCircle2, Copy, ExternalLink, ImagePlus, Lightbulb, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardList, Copy, ExternalLink, ImagePlus, Lightbulb, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   createActivity,
@@ -512,6 +512,9 @@ export function ActivitiesManagementPage() {
                   <td className="px-4 py-4 text-center"><AdminStatusBadge tone={statusTone(activity.status)}>{statusLabel[activity.status]}</AdminStatusBadge></td>
                   <td className="px-3 py-4 text-center">
                     <div className="flex items-center justify-center gap-1 whitespace-nowrap">
+                      <a href={`/admin/activity-registrations?activityId=${encodeURIComponent(activity.id)}`} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 transition-colors hover:bg-emerald-100" title="จัดการผู้ลงทะเบียน" aria-label="จัดการผู้ลงทะเบียน">
+                        <ClipboardList className="h-4 w-4" />
+                      </a>
                       <button type="button" onClick={() => void openRegistrationSettings(activity)} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-800 transition-colors hover:bg-blue-100" title="ตั้งค่าการลงทะเบียน" aria-label="ตั้งค่าการลงทะเบียน">
                         <Settings2 className="h-4 w-4" />
                       </button>
