@@ -37,7 +37,6 @@ const AIStudioWorkspacePage = lazy(() => import("./pages/admin/AIStudioWorkspace
 const AIStudioOutcomeWorkspacePage = lazy(() => import("./pages/admin/AIStudioOutcomeWorkspacePage").then((m) => ({ default: m.AIStudioOutcomeWorkspacePage })));
 const LearningCentersManagementPage = lazy(() => import("./pages/admin/LearningCentersManagementPage").then((m) => ({ default: m.LearningCentersManagementPage })));
 const OrganizationsManagementPage = lazy(() => import("./pages/admin/OrganizationsManagementPage").then((m) => ({ default: m.OrganizationsManagementPage })));
-const AuditTrailPage = lazy(() => import("./pages/admin/AuditTrailPage").then((m) => ({ default: m.AuditTrailPage })));
 const AnalyticsPage = lazy(() => import("./pages/admin/AnalyticsPage").then((m) => ({ default: m.AnalyticsPage })));
 const GovernancePage = lazy(() => import("./pages/admin/GovernancePage").then((m) => ({ default: m.GovernancePage })));
 const NotificationsPage = lazy(() => import("./pages/admin/NotificationsPage").then((m) => ({ default: m.NotificationsPage })));
