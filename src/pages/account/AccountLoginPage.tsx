@@ -33,12 +33,12 @@ export function AccountLoginPage() {
         cache: "no-store",
       });
       const viewerBody = (await viewerCheck.json().catch(() => ({}))) as {
-        data?: { authenticated?: boolean; status?: string };
+        data?: { authenticated?: boolean; status?: string; dashboardAccess?: boolean };
         error?: string;
       };
 
       if (viewerBody.data?.authenticated) {
-        navigate("/viewer/status", { replace: true });
+        navigate(viewerBody.data.dashboardAccess ? "/viewer/dashboard" : "/viewer/status", { replace: true });
         return;
       }
 
