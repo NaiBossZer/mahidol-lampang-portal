@@ -1525,6 +1525,14 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
           </section>
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {isViewer && <KpiCard
+            icon={<ActivityIcon className="h-5 w-5" />}
+            label="กิจกรรมที่เผยแพร่"
+            value={formatNumber(activities.length)}
+            suffix="กิจกรรม"
+            disabled
+            iconClass="bg-sky-50 text-sky-600"
+          />}
           {!isViewer && <KpiCard
             icon={<Users className="h-5 w-5" />}
             label="ผู้เข้าร่วมกิจกรรม"
