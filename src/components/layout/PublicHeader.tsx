@@ -214,6 +214,7 @@ export function PublicHeader() {
             <span className="text-white/35">/</span>
             <span className={language === "en" ? "text-[#F4E8C5]" : "text-white/55"}>EN</span>
           </button>
+          <div aria-hidden="true" className="h-11 w-11 shrink-0" />
           {isAuthenticated ? <div className="relative">
             <button type="button" onClick={() => setAccountMenuOpen((open) => !open)} aria-expanded={accountMenuOpen} aria-haspopup="menu" aria-controls="account-submenu" className="inline-flex min-h-11 max-w-[230px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]">
               <UserRound size={16} aria-hidden="true" /><span className="max-w-[155px] truncate">{viewerName || text("บัญชีผู้ใช้", "Account")}</span><ChevronDown size={14} className={accountMenuOpen ? "rotate-180 transition-transform" : "transition-transform"} aria-hidden="true" />
