@@ -1,4 +1,5 @@
 import { getSupabaseRestConfig, json, methodNotAllowed, supabaseRest } from "../_supabase-rest";
+import { getAccessToken } from "../auth/_shared";
 
 type Env = Record<string, unknown>;
 type ActivityRow = { id: string; title: string; slug: string; activity_date: string | null; status: string };
@@ -10,10 +11,12 @@ type SurveyDetails = {
   }>;
 };
 
-export async function onRequestGet({ env }: { env: Env }) {
+export async function onRequestGet({ request, env }: { request: Request; env: Env }) {
   if (!getSupabaseRestConfig(env).configured) return json({ success: false, error: "Supabase is not configured" }, 503);
   try {
     // Public dataset only: the database query itself excludes drafts and archived records.
+    const viewerToken = getAccessToken(request);
+    if (!viewerToken) return json({ success: false, error: "Unauthorized" }, 401);
     const rows = await supabaseRest<ActivityRow[]>(env, "activities", {
       select: "id,title,slug,activity_date,status",
       status: "eq.published",
@@ -33,11 +36,23 @@ export async function onRequestGet({ env }: { env: Env }) {
       }
       let surveyDetails: SurveyDetails | null = null;
       try {
-        surveyDetails = await supabaseRest<SurveyDetails | null>(
-          env,
-          "rpc/get_public_activity_survey_details",
-          { target_activity_id: activity.id },
-        );
+        const { url, key } = getSupabaseRestConfig(env);
+        const detailResponse = await fetch(`${url}/rest/v1/rpc/get_public_activity_survey_details`, {
+          method: "POST",
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${viewerToken}`,
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({ target_activity_id: activity.id }),
+          cache: "no-store",
+        });
+        if (!detailResponse.ok) {
+          const detailError = await detailResponse.text().catch(() => "");
+          throw new Error(`Survey details RPC failed (${detailResponse.status}): ${detailError.slice(0, 240)}`);
+        }
+        surveyDetails = await detailResponse.json() as SurveyDetails | null;
       } catch (error) {
         console.error("Viewer public survey details unavailable", activity.id, error);
       }
@@ -85,6 +100,6 @@ export async function onRequestGet({ env }: { env: Env }) {
 }
 
 export function onRequest({ request, env }: { request: Request; env: Env }) {
-  if (request.method === "GET") return onRequestGet({ env });
+  if (request.method === "GET") return onRequestGet({ request, env });
   return methodNotAllowed("GET");
 }
