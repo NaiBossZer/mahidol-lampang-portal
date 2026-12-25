@@ -254,7 +254,6 @@ function OverallGauge({
           <Metric
             icon="person"
             label="ผู้ตอบแบบประเมิน"
-            disabled={isViewer}
             value={`${formatNumber(respondents)} คน`}
           />
           {showAdminMetrics && <>
