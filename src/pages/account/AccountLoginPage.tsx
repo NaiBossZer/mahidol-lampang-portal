@@ -6,7 +6,7 @@ export function AccountLoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedRedirect = searchParams.get("redirect");
-  const adminRedirect = requestedRedirect?.startsWith("/admin") || requestedRedirect === "/dashboard" ? requestedRedirect : "/dashboard";
+  const adminRedirect = requestedRedirect?.startsWith("/admin") || requestedRedirect === "/dashboard" ? requestedRedirect : "/";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
