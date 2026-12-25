@@ -7,7 +7,7 @@ const typeLabels: Record<string, string> = { general: "บุคคลทั่�
 const dateText = (value: string) => new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 
 function StatCard({ label, value, note, icon: Icon, tone }: { label: string; value: number; note: string; icon: typeof Users; tone: string }) {
-  return <article className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-medium text-slate-500">{label}</p><p className="mt-1.5 text-2xl font-bold tracking-tight text-[#17365f]">{value.toLocaleString("th-TH")}</p><p className="mt-1 text-xs text-slate-400">{note}</p></div><span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon className="h-5 w-5" /></span></div></article>;
+  return <article className="flex min-h-[116px] items-stretch rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-medium text-slate-500">{label}</p><p className="mt-1.5 text-2xl font-bold tracking-tight text-[#17365f]">{value.toLocaleString("th-TH")}</p><p className="mt-1 text-xs text-slate-400">{note}</p></div><span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon className="h-5 w-5" /></span></div></article>;
 }
 function Status({ value }: { value: string }) {
   const checked = value === "checked_in", cancelled = value === "cancelled";
