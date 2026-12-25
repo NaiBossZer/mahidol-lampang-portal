@@ -55,10 +55,7 @@ export function ActivitiesPage() {
             ))}
           </div>
         ) : (
-          <div
-            className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500"
-            role="status"
-          >
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500" role="status">
             ไม่พบกิจกรรมที่ตรงกับการค้นหา
           </div>
         )}
@@ -76,51 +73,27 @@ export function ActivityCard({ activity }: { activity: SocialActivity }) {
         aria-label={`ดูรายละเอียดกิจกรรม ${activity.title}`}
         tabIndex={-1}
       >
-        <img
-          src={activity.featuredImage}
-          alt=""
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-          loading="lazy"
-          decoding="async"
-          width="640"
-          height="360"
-        />
+        <img src={activity.featuredImage} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" loading="lazy" decoding="async" width="640" height="360" />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/15 to-transparent" />
         <span className="absolute left-4 top-4 inline-flex max-w-[calc(100%-2rem)] items-center rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#123B63] shadow-sm backdrop-blur">
           <span className="truncate">{labels[activity.system]}</span>
         </span>
         <div className="absolute inset-x-4 bottom-3 flex flex-wrap items-end gap-x-4 gap-y-2 text-xs font-medium leading-5 text-white drop-shadow-sm sm:inset-x-5 sm:bottom-4">
-          <span className="inline-flex min-w-0 items-center gap-1.5">
-            <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{formatDate(activity.activityDate)}</span>
-          </span>
-          <span className="inline-flex min-w-0 items-center gap-1.5">
-            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="line-clamp-1">{activity.location}</span>
-          </span>
-          {activity.participantCount !== undefined && (
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{activity.participantCount.toLocaleString()} คน</span>
-            </span>
-          )}
+          <span className="inline-flex min-w-0 items-center gap-1.5"><CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{formatDate(activity.activityDate)}</span></span>
+          <span className="inline-flex min-w-0 items-center gap-1.5"><MapPin className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="line-clamp-1">{activity.location}</span></span>
+          {activity.participantCount !== undefined && <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{activity.participantCount.toLocaleString()} คน</span></span>}
         </div>
       </RouterLink>
 
       <div className="flex flex-1 flex-col p-5 sm:p-5">
-        <h2 className="line-clamp-2 min-h-[3.5rem] text-base font-bold leading-7 text-[#123B63] transition-colors group-hover:text-[#1677A8] sm:text-lg">
-          {activity.title}
-        </h2>
-        <p className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-600">
-          {activity.summary}
-        </p>
-
+        <h2 className="line-clamp-2 min-h-[3.5rem] text-base font-bold leading-7 text-[#123B63] transition-colors group-hover:text-[#1677A8] sm:text-lg">{activity.title}</h2>
+        <p className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-600">{activity.summary}</p>
         <div className="mt-auto pt-5">
           <RouterLink
             to={`/activities/${activity.slug}`}
             className="inline-flex min-h-10 w-full items-center justify-between rounded-xl bg-[#F0F7FB] px-4 py-2.5 text-sm font-bold text-[#126B98] transition-colors hover:bg-[#E2F0F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A8] focus-visible:ring-offset-2"
           >
-            <span>ดูหลักฐานกิจกรรม</span>
+            <span>ดูข้อมูลกิจกรรม</span>
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
           </RouterLink>
         </div>
