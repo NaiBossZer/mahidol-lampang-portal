@@ -10,12 +10,12 @@ type NavGroup = { id: string; label: string; icon: typeof Activity; items: reado
 
 const overviewItem: NavItem = { to: "/dashboard", label: "รายงานผลสัมฤทธิ์ & สถิติ", icon: BarChart3, permission: "overview.read" };
 const navGroups: readonly NavGroup[] = [
-  { id: "activities", label: "บริหารกิจกรรม & Survey", icon: Activity, items: [
-    { to: "/admin/activities", label: "รายการกิจกรรมโครงการ", icon: Activity, permission: "activities.read" },
-    { to: "/admin/activity-registrations", label: "ลงทะเบียนผู้เข้าร่วม", icon: Users, permission: "activities.read" },
-    { to: "/admin/surveys", label: "รายการแบบประเมิน", icon: FileText, permission: "survey.read" },
+  { id: "activities", label: "บริหารกิจกรรม", icon: Activity, items: [
+    { to: "/admin/activities", label: "พื้นที่บริหารกิจกรรม", icon: Activity, permission: "activities.read" },
   ] },
-
+  { id: "surveys", label: "แบบประเมิน", icon: FileText, items: [
+    { to: "/admin/surveys", label: "จัดการแบบประเมิน", icon: FileText, permission: "survey.read" },
+  ] },
 ];
 const facilityItem: NavItem = { to: "/admin/facility-safety", label: "อาคารและความปลอดภัย", icon: ShieldCheck, permission: "facility.read" };
 const electricityItem: NavItem = { to: "/admin/electricity-reports", label: "รายงานค่าไฟฟ้า & พลังงาน", icon: Zap, permission: "facility.read" };
@@ -25,9 +25,16 @@ const adminUtilityItems: readonly NavItem[] = [
 const PATH_TITLE_MAP: Record<string, { group: string; title: string }> = {
   "/dashboard": { group: "รายงานผลสัมฤทธิ์ & สถิติ", title: "ภาพรวมสถิติ (Executive Dashboard)" },
   "/admin": { group: "ระบบหลังบ้าน", title: "Central Admin" },
-  "/admin/activities": { group: "บริหารกิจกรรม & Survey", title: "รายการกิจกรรมโครงการ" },
-  "/admin/activity-registrations": { group: "บริหารกิจกรรม & Survey", title: "ลงทะเบียนผู้เข้าร่วม" },
-  "/admin/surveys": { group: "บริหารกิจกรรม & Survey", title: "รายการแบบประเมิน" },
+  "/admin/activities": { group: "บริหารกิจกรรม", title: "พื้นที่บริหารกิจกรรม" },
+  "/admin/activities/create": { group: "บริหารกิจกรรม", title: "สร้างกิจกรรม" },
+  "/admin/activities/occurrences": { group: "บริหารกิจกรรม", title: "รอบกิจกรรม" },
+  "/admin/activities/photos": { group: "บริหารกิจกรรม", title: "ภาพและสื่อกิจกรรม" },
+  "/admin/activities/relations": { group: "บริหารกิจกรรม", title: "ความสัมพันธ์กิจกรรม" },
+  "/admin/post-project": { group: "บริหารกิจกรรม", title: "สรุปหลังดำเนินงาน" },
+  "/admin/activity-registrations": { group: "บริหารกิจกรรม", title: "ลงทะเบียนผู้เข้าร่วม" },
+  "/admin/surveys": { group: "แบบประเมิน", title: "จัดการแบบประเมิน" },
+  "/admin/surveys/analytics": { group: "แบบประเมิน", title: "ผลการประเมิน" },
+  "/admin/surveys/response": { group: "แบบประเมิน", title: "รายละเอียดคำตอบ" },
   "/admin/facility-safety": { group: "อาคาร & ความปลอดภัย", title: "Facility-Safety Dashboard" },
   "/admin/electricity-reports": { group: "อาคาร & สาธารณูปโภค", title: "รายงานค่าไฟฟ้าและพลังงาน (EE Report)" },
   "/admin/governance": { group: "ผู้ดูแลระบบ", title: "ผู้ใช้งาน & สิทธิ์การเข้าถึง" },
