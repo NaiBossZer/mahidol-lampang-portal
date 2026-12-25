@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  Activity, ArrowUpRight, BarChart3, CalendarDays, ChevronRight, ClipboardList,
-  ExternalLink, Home, LogOut, Menu, RefreshCw, Search, ShieldCheck, Users, X,
+  Activity, BarChart3, CalendarDays, ChevronRight, ClipboardList,
+  ExternalLink, LogOut, Menu, RefreshCw, Search, ShieldCheck, X,
 } from "lucide-react";
 import { getActivities } from "@/services/socialEngagementApi";
 import type { SocialActivity } from "@/data/socialEngagement";
