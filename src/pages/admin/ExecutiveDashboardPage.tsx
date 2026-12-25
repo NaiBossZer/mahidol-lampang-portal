@@ -618,21 +618,57 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
   const selectedSurveyDetails = activity === "ALL"
     ? null
     : visibleSurveySummaries.find((summary) => summary.activityId === activity) ?? null;
-  const questionScores = selectedSurveyDetails?.questionScores?.length
-    ? selectedSurveyDetails.questionScores
-        .filter((item) => item.averageScore !== null)
-        .map((item) => ({
-          field: item.questionId,
-          questionId: item.questionId,
-          surveyId: activity,
-          sectionKey: item.sectionKey,
-          orderIndex: item.orderIndex,
-          label: item.label,
-          value: Number(item.averageScore),
-          respondentCount: item.answeredScores,
-        }))
-        .sort((a, b) => b.value - a.value)
-    : computedQuestionScores;
+  // Viewer ALL mode has no single survey. Aggregate public question-level
+  // statistics across published activities, weighted by the number of answers.
+  const viewerAllQuestionScores = useMemo(() => {
+    const grouped = new Map<string, {
+      sectionKey: string; label: string; answeredScores: number; weightedScore: number;
+      orderIndex: number; questionIds: string[];
+    }>();
+    for (const summary of visibleSurveySummaries) {
+      for (const item of summary.questionScores ?? []) {
+        if (item.averageScore === null || !Number.isFinite(Number(item.averageScore))) continue;
+        const key = `${item.sectionKey}::${item.label.trim().toLocaleLowerCase()}`;
+        const current = grouped.get(key) ?? {
+          sectionKey: item.sectionKey, label: item.label, answeredScores: 0,
+          weightedScore: 0, orderIndex: item.orderIndex, questionIds: [],
+        };
+        const count = Math.max(0, Number(item.answeredScores) || 0);
+        current.answeredScores += count;
+        current.weightedScore += Number(item.averageScore) * count;
+        current.orderIndex = Math.min(current.orderIndex, item.orderIndex);
+        current.questionIds.push(item.questionId);
+        grouped.set(key, current);
+      }
+    }
+    return [...grouped.entries()].map(([key, item]) => ({
+      field: key, questionId: item.questionIds.join(","), surveyId: "ALL",
+      sectionKey: item.sectionKey, orderIndex: item.orderIndex, label: item.label,
+      value: item.answeredScores ? item.weightedScore / item.answeredScores : 0,
+      respondentCount: item.answeredScores,
+    })).filter((item) => item.respondentCount > 0).sort((a, b) => b.value - a.value);
+  }, [visibleSurveySummaries]);
+  const questionScores = isViewer
+    ? activity === "ALL"
+      ? viewerAllQuestionScores
+      : (selectedSurveyDetails?.questionScores ?? [])
+          .filter((item) => item.averageScore !== null)
+          .map((item) => ({
+            field: item.questionId, questionId: item.questionId, surveyId: activity,
+            sectionKey: item.sectionKey, orderIndex: item.orderIndex, label: item.label,
+            value: Number(item.averageScore), respondentCount: item.answeredScores,
+          }))
+          .sort((a, b) => b.value - a.value)
+    : selectedSurveyDetails?.questionScores?.length
+      ? selectedSurveyDetails.questionScores
+          .filter((item) => item.averageScore !== null)
+          .map((item) => ({
+            field: item.questionId, questionId: item.questionId, surveyId: activity,
+            sectionKey: item.sectionKey, orderIndex: item.orderIndex, label: item.label,
+            value: Number(item.averageScore), respondentCount: item.answeredScores,
+          }))
+          .sort((a, b) => b.value - a.value)
+      : computedQuestionScores;
   const sectionTitles: Record<string, string> = {
     satisfaction_content: "เนื้อหาและวิทยากร",
     satisfaction_practice: "กิจกรรมและการฝึกปฏิบัติ",
@@ -1544,7 +1580,7 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
           <KpiCard
             icon={<CheckCircle2 className="h-5 w-5" />}
             label="ผู้ตอบแบบประเมิน"
-            value={formatNumber(responseCount)}
+            value={formatNumber(isViewer ? effectiveResponseCount : responseCount)}
             suffix="คน"
             disabled={isViewer}
             onClick={isViewer ? undefined : () => setKpiMetric("ผู้ตอบแบบประเมิน")}
