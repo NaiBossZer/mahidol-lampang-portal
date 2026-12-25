@@ -23,6 +23,23 @@ export function ActivityDetailPage() {
         </main>
       </PublicAppShell>
     );
+  const registration = activity.registrationSettings ?? {
+    enabled: true,
+    opens_at: null,
+    closes_at: null,
+    capacity: null,
+  };
+  const now = Date.now();
+  const registrationOpensAt = registration.opens_at ? Date.parse(registration.opens_at) : null;
+  const registrationClosesAt = registration.closes_at ? Date.parse(registration.closes_at) : null;
+  const registrationStatus = !registration.enabled
+    ? "unavailable"
+    : registrationOpensAt !== null && Number.isFinite(registrationOpensAt) && now < registrationOpensAt
+      ? "upcoming"
+      : registrationClosesAt !== null && Number.isFinite(registrationClosesAt) && now >= registrationClosesAt
+        ? "closed"
+        : "open";
+
   return (
     <PublicAppShell>
       <div className="min-h-screen bg-surface-warm text-slate-800">
@@ -111,32 +128,55 @@ export function ActivityDetailPage() {
               <h2 id="activity-evidence-title" className="mt-2 text-lg font-black text-brand-navy">
                 ข้อมูลกิจกรรม
               </h2>
-              <RouterLink
-                to={`/register/${activity.slug}`}
-                className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
-              >
-                ลงทะเบียนเข้าร่วมกิจกรรม
-              </RouterLink>
-              <dl className="mt-5 divide-y divide-slate-100 text-sm">
-                {activity.centerName && (
-                  <div className="py-3 first:pt-0">
-                    <dt className="flex items-center gap-2 text-xs font-medium text-slate-400">
-                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> ศูนย์ / พื้นที่
-                    </dt>
-                    <dd className="mt-1.5 break-words font-semibold leading-6 text-slate-700">
-                      {activity.centerName}
-                    </dd>
+
+              <div className="mt-4 rounded-xl bg-slate-50 p-4">
+                <p className="text-[11px] font-medium text-slate-400">ประเภทกิจกรรม</p>
+                <p className="mt-1.5 text-sm font-bold leading-6 text-brand-navy">
+                  {activity.category || "กิจกรรมเพื่อสังคม"}
+                </p>
+              </div>
+
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <p className="text-[11px] font-medium text-slate-400">สถานะการเข้าร่วม</p>
+                {registrationStatus === "open" ? (
+                  <>
+                    <p className="mt-1.5 text-sm font-semibold text-emerald-700">เปิดรับลงทะเบียน</p>
+                    {registration.capacity && (
+                      <p className="mt-1 text-xs leading-5 text-slate-500">
+                        จำนวนรับสมัครไม่เกิน {registration.capacity.toLocaleString("th-TH")} คน
+                      </p>
+                    )}
+                    <RouterLink
+                      to={`/register/${activity.slug}`}
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
+                    >
+                      ลงทะเบียนเข้าร่วมกิจกรรม
+                    </RouterLink>
+                  </>
+                ) : registrationStatus === "upcoming" ? (
+                  <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                    <p className="text-sm font-bold text-amber-800">ยังไม่เปิดรับลงทะเบียน</p>
+                    {registration.opens_at && (
+                      <p className="mt-1 text-xs leading-5 text-amber-700">
+                        เปิดรับ {new Date(registration.opens_at).toLocaleString("th-TH")}
+                      </p>
+                    )}
                   </div>
-                )}
-                {activity.projectTitle && (
-                  <div className="py-3 last:pb-0">
-                    <dt className="text-xs font-medium text-slate-400">โครงการ</dt>
-                    <dd className="mt-1.5 break-words font-semibold leading-6 text-slate-700">
-                      {activity.projectTitle}
-                    </dd>
+                ) : registrationStatus === "closed" ? (
+                  <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-sm font-bold text-slate-600">ปิดรับลงทะเบียนแล้ว</p>
+                    {registration.closes_at && (
+                      <p className="mt-1 text-xs leading-5 text-slate-500">
+                        ปิดรับ {new Date(registration.closes_at).toLocaleString("th-TH")}
+                      </p>
+                    )}
                   </div>
+                ) : (
+                  <p className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-600">
+                    กิจกรรมนี้ไม่เปิดรับลงทะเบียน
+                  </p>
                 )}
-              </dl>
+              </div>
             </aside>
           </div>
         </main>
