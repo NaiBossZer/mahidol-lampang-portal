@@ -142,17 +142,18 @@ export function DashboardViewerPage() {
     setTo("");
   }
 
-  return <div className="min-h-screen bg-[#ffffff] text-slate-800">
+  return <div className="min-h-screen bg-[#f8fafc] text-slate-800">
       <header className="flex min-h-[64px] items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-7">
-        <div className="min-w-0"><p className="text-[10px] font-semibold tracking-[.14em] text-sky-800">MAHIDOL UNIVERSITY · LAMPANG CAMPUS</p><h1 className="mt-1 truncate text-base font-bold text-slate-900">รายงานผลสัมฤทธิ์ &amp; สถิติ</h1></div>
+        <div className="flex min-w-0 items-center gap-3"><span className="text-slate-400"><BarChart3 size={19}/></span><div className="min-w-0 text-xs"><p className="truncate text-slate-400">รายงานผลสัมฤทธิ์ &amp; สถิติ <span className="mx-1">/</span> <span className="font-semibold text-slate-700">ภาพรวมสถิติ (Viewer Dashboard)</span></p></div></div>
         <div className="flex items-center gap-3"><span className="hidden max-w-[190px] truncate text-xs font-medium text-slate-600 sm:block">{name || "สมาชิก Viewer"}</span><span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">VIEWER · READ ONLY</span><button onClick={() => void load(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={14} className={refreshing ? "animate-spin" : ""}/><span className="hidden sm:inline">รีเฟรช</span></button></div>
       </header>
-      <main className="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6 xl:p-7">
+      <main className="mx-auto max-w-[1700px] space-y-3 p-4 sm:p-6 xl:px-8 xl:py-5">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-xl font-black tracking-tight text-slate-900">รายงานผลสัมฤทธิ์และแบบประเมินความพึงพอใจ (Performance &amp; Satisfaction Dashboard)</h1><p className="mt-1 text-xs text-slate-500">งานพันธกิจเพื่อสังคม คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล</p></div><span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-[10px] font-bold text-sky-700">Viewer · ข้อมูลสาธารณะ</span></div>
 
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-sm font-bold text-slate-900">ตัวกรองรายงาน</h2><p className="mt-0.5 text-[11px] text-slate-500">เลือกช่วงเวลาและกิจกรรมเพื่อปรับข้อมูลสถิติ</p></div><button onClick={resetFilters} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ล้างตัวกรอง</button></div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
             <label className="text-xs font-medium text-slate-600">กิจกรรม<select value={activityFilter} onChange={e=>setActivityFilter(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทุกกิจกรรม</option>{outcomes.activities.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
             <label className="text-xs font-medium text-slate-600">ช่วงเวลา<select value={period} onChange={e=>{setPeriod(e.target.value);setYear("ALL");setQuarter("ALL");setMonth("ALL");setFrom("");setTo("");}} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทั้งหมด</option><option value="YEAR">รายปี</option><option value="QUARTER">รายไตรมาส</option><option value="MONTH">รายเดือน</option><option value="CUSTOM">กำหนดเอง</option></select></label>
             {period==="YEAR" && <label className="text-xs font-medium text-slate-600">ปี<select value={year} onChange={e=>setYear(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทุกปี</option>{years.map(y=><option key={y} value={String(y)}>{y+543}</option>)}</select></label>}
@@ -164,13 +165,13 @@ export function DashboardViewerPage() {
         </section>
         {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div>}
 
-        <section className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+        <section className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
           {[
             { label: "กิจกรรมที่เผยแพร่", value: loading ? "…" : number(filteredStats.publishedActivityCount), unit: "กิจกรรม", icon: <Activity size={19}/>, tone: "bg-sky-50 text-sky-700" },
             { label: "ผู้ตอบแบบประเมิน", value: loading ? "…" : number(filteredStats.respondents), unit: "รายการตอบ", icon: <Users size={19}/>, tone: "bg-violet-50 text-violet-700" },
             { label: "คะแนนประเมินที่รวบรวม", value: loading ? "…" : number(filteredStats.answeredScores), unit: "คะแนน", icon: <ClipboardList size={19}/>, tone: "bg-amber-50 text-amber-700" },
             { label: "คะแนนเฉลี่ยรวม", value: loading ? "…" : score(filteredStats.averageScore), unit: filteredStats.averageScore == null ? "ยังไม่มีข้อมูล" : "/ 5.00", icon: <BarChart3 size={19}/>, tone: "bg-emerald-50 text-emerald-700" },
-          ].map((item, index) => <article key={item.label} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,.03)]">
+          ].map((item, index) => <article key={item.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex items-start justify-between"><p className="text-xs font-semibold text-slate-500">{item.label}</p><span className={`grid h-10 w-10 place-items-center rounded-xl ${item.tone}`}>{item.icon}</span></div>
             <div className="mt-4 flex items-baseline gap-2"><span className="text-3xl font-black tracking-tight text-slate-900">{item.value}</span><span className="text-[11px] font-medium text-slate-400">{item.unit}</span></div>
             <div className="mt-4 h-1 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${["bg-sky-500","bg-violet-500","bg-amber-500","bg-emerald-500"][index]}`} style={{width: loading ? "18%" : "100%"}}/></div>
@@ -203,7 +204,7 @@ export function DashboardViewerPage() {
           </article>
         </section>
 
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,.03)] sm:p-6">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           <div><p className="text-[10px] font-bold tracking-[.16em] text-slate-400">ACTIVITY COMPARISON</p><h3 className="mt-1 text-sm font-bold text-slate-900">เปรียบเทียบคะแนนเฉลี่ยรายกิจกรรม</h3><p className="mt-1 text-xs text-slate-500">แสดงเฉพาะกิจกรรมที่มีผลประเมินเผยแพร่</p></div>
           {activityScoreRows.length ? <div className="mt-5 space-y-4">{activityScoreRows.map(item=><div key={item.id} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(180px,2fr)_70px] sm:items-center">
             <p className="line-clamp-2 text-xs font-medium leading-5 text-slate-700">{item.title}</p>
@@ -232,7 +233,7 @@ export function DashboardViewerPage() {
           </div> : <div className="py-12 text-center"><BarChart3 className="mx-auto text-slate-300" size={30}/><p className="mt-3 text-sm font-semibold text-slate-600">ยังไม่มีคะแนนประเมินรายข้อ</p><p className="mt-1 text-xs text-slate-400">เมื่อมีแบบประเมินที่เผยแพร่และมีคำตอบ ระบบจะแสดงคะแนนในส่วนนี้</p></div>}
           <p className="mt-4 flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-[11px] leading-5 text-slate-500"><ShieldCheck size={15} className="shrink-0 text-emerald-600"/>แสดงเฉพาะคะแนนสรุปรายข้อและจำนวนคำตอบ ไม่แสดงข้อมูลผู้ตอบหรือคำตอบรายบุคคล</p>
         </section>
-        <footer className="flex flex-col gap-2 border-t border-slate-200 pt-5 text-[10px] text-slate-400 sm:flex-row sm:items-center sm:justify-between"><span>© 2026 งานพันธกิจเพื่อสังคม คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล</span><span className="inline-flex items-center gap-1"><ShieldCheck size={12}/> Viewer · Read-only dashboard</span></footer>
+        <footer className="flex flex-col gap-2 border-t border-slate-200 pt-4 text-[10px] text-slate-400 sm:flex-row sm:items-center sm:justify-between"><span>© 2026 งานพันธกิจเพื่อสังคม คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล</span><span className="inline-flex items-center gap-1"><ShieldCheck size={12}/> Viewer · Read-only dashboard</span></footer>
       </main>
   </div>;
 }
