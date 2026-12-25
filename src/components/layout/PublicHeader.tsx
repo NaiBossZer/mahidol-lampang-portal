@@ -33,12 +33,14 @@ export function PublicHeader() {
   const [accessRole, setAccessRole] = useState<"admin" | "viewer" | "viewer-pending" | "user" | "">("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [centersOpen, setCentersOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const isEnglish = language === "en";
   const text = (th: string, en: string) => (isEnglish ? en : th);
 
   const closeMenus = () => {
     setMobileOpen(false);
     setCentersOpen(false);
+    setAccountMenuOpen(false);
   };
 
   useEffect(() => {
@@ -222,10 +224,18 @@ export function PublicHeader() {
             <UserRound size={16} aria-hidden="true" />
             {text("เข้าสู่ระบบ", "Log in")}
           </Link>
-          {accessRole === "admin" && <Link to="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#00A878] px-3 py-2 text-xs font-bold text-white transition hover:brightness-110"><Building2 size={15} aria-hidden="true" />{text("Dashboard Admin", "Admin Dashboard")}</Link>}
-          {accessRole === "viewer" && <Link to="/viewer/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#00A878] px-3 py-2 text-xs font-bold text-white transition hover:brightness-110"><UserRound size={15} aria-hidden="true" />{text("Dashboard Viewer", "Viewer Dashboard")}</Link>}
-          {accessRole === "viewer-pending" && <Link to="/viewer/status" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#D6A84F] px-3 py-2 text-xs font-bold text-[#F4E8C5]"><UserRound size={15} aria-hidden="true" />{text("สถานะ Viewer", "Viewer status")}</Link>}
-          {isAuthenticated && <div className="flex items-center gap-2"><div className="inline-flex min-h-11 max-w-[190px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white" title={viewerName}><UserRound size={16} aria-hidden="true" /><span className="truncate">{viewerName || text("บัญชีผู้ใช้", "Account")}</span></div><button type="button" onClick={logoutViewer} className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/25 px-3 py-2 text-xs font-semibold text-white/85 transition hover:bg-white/10 hover:text-white">{text("ออกจากระบบ", "Log out")}</button></div>}
+          {isAuthenticated && <div className="relative">
+            <button type="button" onClick={() => setAccountMenuOpen((open) => !open)} aria-expanded={accountMenuOpen} aria-haspopup="menu" aria-controls="account-submenu" className="inline-flex min-h-11 max-w-[230px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]">
+              <UserRound size={16} aria-hidden="true" /><span className="max-w-[155px] truncate">{viewerName || text("บัญชีผู้ใช้", "Account")}</span><ChevronDown size={14} className={accountMenuOpen ? "rotate-180 transition-transform" : "transition-transform"} aria-hidden="true" />
+            </button>
+            {accountMenuOpen && <div id="account-submenu" role="menu" className="absolute right-0 top-full z-50 mt-3 min-w-[230px] overflow-hidden rounded-2xl border border-[#E8E2D7] bg-white p-1.5 text-[#1F2933] shadow-[0_18px_45px_rgba(15,53,83,0.22)]">
+              <div className="border-b border-[#E8E2D7] px-3 py-2"><p className="text-[11px] text-[#64748B]">{text("เข้าสู่ระบบแล้ว", "Signed in")}</p><p className="truncate text-sm font-semibold text-[#123B63]">{viewerName || text("บัญชีผู้ใช้", "Account")}</p></div>
+              {accessRole === "admin" && <Link role="menuitem" to="/dashboard" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#123B63] hover:bg-[#F1F7F5]"><Building2 size={16}/>{text("Dashboard Admin", "Admin Dashboard")}</Link>}
+              {accessRole === "viewer" && <Link role="menuitem" to="/viewer/dashboard" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#123B63] hover:bg-[#F1F7F5]"><UserRound size={16}/>{text("Dashboard Viewer", "Viewer Dashboard")}</Link>}
+              {accessRole === "viewer-pending" && <Link role="menuitem" to="/viewer/status" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#123B63] hover:bg-[#F1F7F5]"><UserRound size={16}/>{text("สถานะ Viewer", "Viewer status")}</Link>}
+              <button role="menuitem" type="button" onClick={() => { setAccountMenuOpen(false); void logoutViewer(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl border-t border-[#E8E2D7] px-3 py-2 text-left text-sm font-semibold text-[#B42318] hover:bg-[#FEF2F2]"><UserRound size={16}/>{text("ออกจากระบบ", "Log out")}</button>
+            </div>}
+          </div>}
           {!isAuthenticated && <Link
             to="/register"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D6A84F] px-4 py-2 text-sm font-semibold text-[#F4E8C5] transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
@@ -309,10 +319,13 @@ export function PublicHeader() {
                 <UserPlus size={16} aria-hidden="true" />
                 {text("สมัครสมาชิก", "Sign up")}
               </Link>}
-              {accessRole === "admin" && <Link to="/dashboard" onClick={closeMenus} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#00A878] px-3 text-sm font-bold text-white"><Building2 size={16}/>{text("เข้าสู่ Dashboard Admin","Admin Dashboard")}</Link>}
-              {accessRole === "viewer" && <Link to="/viewer/dashboard" onClick={closeMenus} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#00A878] px-3 text-sm font-bold text-white"><UserRound size={16}/>{text("เข้าสู่ Dashboard Viewer","Viewer Dashboard")}</Link>}
-              {accessRole === "viewer-pending" && <Link to="/viewer/status" onClick={closeMenus} className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D6A84F] px-3 text-sm font-bold text-[#F4E8C5]">{text("ตรวจสอบสถานะ Viewer","Viewer status")}</Link>}
-              {isAuthenticated ? <div className="flex min-h-11 flex-[2] items-center justify-center gap-2"><span className="min-w-0 flex-1 truncate rounded-full border border-white/20 px-3 py-3 text-center text-sm font-semibold">{viewerName || text("บัญชีผู้ใช้", "Account")}</span><button type="button" onClick={() => { closeMenus(); void logoutViewer(); }} className="min-h-11 rounded-full border border-white/20 px-3 text-xs font-semibold text-white/85">{text("ออกจากระบบ", "Log out")}</button></div> : <Link
+              {isAuthenticated ? <div className="w-full rounded-2xl border border-white/15 bg-white/5 p-2">
+                <div className="flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-white"><UserRound size={16}/><span className="truncate">{viewerName || text("บัญชีผู้ใช้", "Account")}</span></div>
+                {accessRole === "admin" && <Link to="/dashboard" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white hover:bg-white/10"><Building2 size={16}/>{text("Dashboard Admin","Admin Dashboard")}</Link>}
+                {accessRole === "viewer" && <Link to="/viewer/dashboard" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white hover:bg-white/10"><UserRound size={16}/>{text("Dashboard Viewer","Viewer Dashboard")}</Link>}
+                {accessRole === "viewer-pending" && <Link to="/viewer/status" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white hover:bg-white/10">{text("สถานะ Viewer","Viewer status")}</Link>}
+                <button type="button" onClick={() => { closeMenus(); void logoutViewer(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl border-t border-white/10 px-3 text-left text-sm font-semibold text-[#F4C7C3]">{text("ออกจากระบบ","Log out")}</button>
+              </div> : <Link
                 to="/account/login"
                 onClick={closeMenus}
                 className="flex min-h-11 flex-[2] items-center justify-center gap-2 rounded-full bg-[#00A878] px-3 py-3 text-sm font-semibold text-white"
