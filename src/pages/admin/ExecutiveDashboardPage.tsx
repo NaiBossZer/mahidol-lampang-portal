@@ -1539,6 +1539,7 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
             label="ผู้ตอบแบบประเมิน"
             value={formatNumber(responseCount)}
             suffix="คน"
+            disabled={isViewer}
             onClick={isViewer ? undefined : () => setKpiMetric("ผู้ตอบแบบประเมิน")}
             iconClass="bg-indigo-50 text-indigo-600"
           />
@@ -2020,7 +2021,7 @@ function ViewerAggregateReportModal({
         row.answeredScores,
       ]),
     ].map((row) => row.map(escapeCsv).join(",")).join("\r\n");
-    const blob = new Blob(["\\uFEFF", content], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF", content], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
