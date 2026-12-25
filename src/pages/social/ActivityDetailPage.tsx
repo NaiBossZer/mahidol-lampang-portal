@@ -23,138 +23,132 @@ export function ActivityDetailPage() {
         </main>
       </PublicAppShell>
     );
+  const registration = activity.registrationSettings ?? {
+    enabled: true,
+    opens_at: null,
+    closes_at: null,
+    capacity: null,
+  };
+  const now = Date.now();
+  const registrationOpensAt = registration.opens_at ? Date.parse(registration.opens_at) : null;
+  const registrationClosesAt = registration.closes_at ? Date.parse(registration.closes_at) : null;
+  const registrationStatus = !registration.enabled
+    ? "unavailable"
+    : registrationOpensAt !== null && Number.isFinite(registrationOpensAt) && now < registrationOpensAt
+      ? "upcoming"
+      : registrationClosesAt !== null && Number.isFinite(registrationClosesAt) && now >= registrationClosesAt
+        ? "closed"
+        : "open";
+
   return (
     <PublicAppShell>
-      <div className="bg-surface-warm text-slate-800">
+      <div className="min-h-screen bg-surface-warm text-slate-800">
         <section className="bg-brand-navy text-white" aria-labelledby="activity-detail-title">
-          <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             <RouterLink
               to="/activities"
-              className="inline-flex min-h-11 items-center text-sm font-bold text-northern-gold focus-visible:rounded-lg"
+              className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-northern-gold transition hover:text-white focus-visible:rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-northern-gold"
             >
-              ← กิจกรรมทั้งหมด
+              <span aria-hidden="true">←</span> กิจกรรมทั้งหมด
             </RouterLink>
-            <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-northern-gold">
+            <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-northern-gold">
               พันธกิจเพื่อสังคม
             </p>
             <h1
               id="activity-detail-title"
-              className="mt-2 max-w-4xl text-3xl font-black sm:text-5xl"
+              className="mt-2 max-w-4xl text-2xl font-black leading-tight sm:text-3xl lg:text-4xl"
             >
               {activity.title}
             </h1>
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-blue-100">{activity.summary}</p>
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-blue-100 sm:text-base">
+              {activity.summary}
+            </p>
           </div>
         </section>
-        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-          <img
-            src={activity.featuredImage}
-            alt={activity.title}
-            className="h-56 w-full rounded-3xl object-cover shadow-lg sm:h-96"
-            width="1200"
-            height="600"
-            loading="eager"
-          />
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <Meta icon={CalendarDays} label="วันที่" value={formatDate(activity.activityDate)} />
-            <Meta icon={MapPin} label="พื้นที่" value={activity.location} />
-            <Meta
-              icon={Users}
-              label="ผู้เข้าร่วม"
-              value={
-                activity.participantCount !== undefined
-                  ? `${activity.participantCount.toLocaleString()} คน`
-                  : "ไม่ได้ระบุ"
-              }
+
+        <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+          <figure className="relative isolate overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-900 shadow-sm">
+            <img
+              src={activity.featuredImage}
+              alt={activity.title}
+              className="aspect-[16/9] w-full object-cover"
+              width="1200"
+              height="675"
+              loading="eager"
             />
-          </div>
-          {activity.surveySummary && (
-            <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="activity-survey-summary-title">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-local-terracotta">PUBLIC EVALUATION INSIGHTS</p>
-                  <h2 id="activity-survey-summary-title" className="mt-2 text-xl font-black text-brand-navy">ผลการประเมินจากผู้เข้าร่วม</h2>
-                  <p className="mt-1 text-sm text-slate-500">สรุปจากคำตอบแบบประเมินจริงของกิจกรรมนี้</p>
-                </div>
-                <div className="min-w-32 rounded-2xl bg-emerald-50 px-4 py-3 text-right">
-                  <p className="text-3xl font-black text-emerald-800">{activity.surveySummary.averageScore?.toFixed(2) ?? "—"}<span className="ml-1 text-sm font-semibold text-emerald-700">/ 5.00</span></p>
-                  <p className="text-xs font-semibold text-emerald-800">คะแนนเฉลี่ย</p>
-                </div>
-              </div>
-              {activity.surveySummary.respondents > 0 ? (
-                <>
-                  <p className="mt-4 text-sm text-slate-600">ผู้ตอบแบบประเมิน {activity.surveySummary.respondents.toLocaleString("th-TH")} คน · {activity.surveySummary.answeredScores.toLocaleString("th-TH")} คำตอบคะแนน</p>
-                  {activity.surveySummary.sections.length > 0 && (
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      {activity.surveySummary.sections.map((section) => {
-                        const sectionLabels: Record<string, string> = {
-                          satisfaction_content: "เนื้อหาและวิทยากร",
-                          satisfaction_practice: "กิจกรรมและการฝึกปฏิบัติ",
-                          satisfaction_management: "การบริหารจัดการ",
-                          satisfaction_overall: "ความพึงพอใจโดยภาพรวม",
-                        };
-                        return (
-                          <div key={section.sectionKey} className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                            <p className="text-xs leading-5 text-slate-500">{sectionLabels[section.sectionKey] ?? section.sectionKey}</p>
-                            <p className="mt-1 text-xl font-black text-brand-navy">{section.averageScore?.toFixed(2) ?? "—"}<span className="ml-1 text-xs font-semibold text-slate-400">/ 5</span></p>
-                            <p className="mt-1 text-[11px] text-slate-400">{section.answeredScores.toLocaleString("th-TH")} คำตอบ · {section.questionCount} ข้อ</p>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <p className="mt-4 text-sm text-slate-500">ยังไม่มีข้อมูลการประเมินจากผู้เข้าร่วม</p>
-              )}
-            </section>
-          )}
-          <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-            <div className="space-y-6">
-              {activity.objective && (
-                <Section icon={Target} title="วัตถุประสงค์" text={activity.objective} />
-              )}
-              {activity.process && (
-                <Section icon={Workflow} title="กระบวนการดำเนินงาน" text={activity.process} />
-              )}
-              {activity.outcome && (
-                <Section icon={TrendingUp} title="ผลลัพธ์" text={activity.outcome} />
-              )}
-              {activity.impact && (
-                <Section
-                  icon={TrendingUp}
-                  title="ผลกระทบ / คุณค่าที่เกิดขึ้น"
-                  text={activity.impact}
+            <div
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/25 to-slate-950/10"
+              aria-hidden="true"
+            />
+            {activity.category && (
+              <figcaption className="absolute left-4 top-4 sm:left-6 sm:top-6">
+                <span className="inline-flex rounded-full border border-white/25 bg-slate-950/55 px-3 py-1.5 text-xs font-bold text-white shadow-sm backdrop-blur-sm">
+                  {activity.category}
+                </span>
+              </figcaption>
+            )}
+            <div className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-6 lg:p-7">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:gap-4">
+                <ImageMeta className="sm:col-span-3" icon={CalendarDays} label="วันที่จัดกิจกรรม" value={formatDate(activity.activityDate)} />
+                <ImageMeta className="sm:col-span-6" icon={MapPin} label="สถานที่" value={activity.location} />
+                <ImageMeta
+                  className="sm:col-span-3"
+                  icon={Users}
+                  label="ผู้เข้าร่วม"
+                  value={activity.participantCount !== undefined ? `${activity.participantCount.toLocaleString("th-TH")} คน` : "ไม่ได้ระบุ"}
                 />
-              )}
+              </div>
             </div>
+          </figure>
+
+          <div className="mt-6 grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
+            <section className="min-w-0 lg:col-span-8" aria-label="รายละเอียดการดำเนินกิจกรรม">
+              <div className="mb-4 flex items-center gap-3">
+                <span className="h-7 w-1 rounded-full bg-local-terracotta" />
+                <h2 className="text-lg font-black text-brand-navy sm:text-xl">รายละเอียดกิจกรรม</h2>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                {activity.objective && <Section icon={Target} title="วัตถุประสงค์" text={activity.objective} />}
+                {activity.process && <Section icon={Workflow} title="กระบวนการดำเนินงาน" text={activity.process} />}
+                {activity.outcome && <Section icon={TrendingUp} title="ผลลัพธ์" text={activity.outcome} />}
+                {activity.impact && <Section icon={TrendingUp} title="ผลกระทบ / คุณค่าที่เกิดขึ้น" text={activity.impact} />}
+              </div>
+            </section>
+
             <aside
-              className="h-fit rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+              className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-4 lg:mt-11 lg:p-6"
               aria-labelledby="activity-evidence-title"
             >
-              <p className="text-xs font-bold uppercase tracking-widest text-local-terracotta">
-                ACTIVITY EVIDENCE
-              </p>
-              <h2 id="activity-evidence-title" className="mt-2 text-xl font-black text-brand-navy">
-                ข้อมูลกิจกรรม
-              </h2>
-              <RouterLink to={`/register/${activity.slug}`} className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-blue">
-                ลงทะเบียนเข้าร่วมกิจกรรม
-              </RouterLink>
-              <dl className="mt-5 space-y-4 text-sm">
-                {activity.centerName && (
-                  <div>
-                    <dt className="text-xs text-slate-400">ศูนย์ / พื้นที่</dt>
-                    <dd className="mt-1 font-bold">{activity.centerName}</dd>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-local-terracotta">ACTIVITY INFORMATION</p>
+              <h2 id="activity-evidence-title" className="mt-2 text-lg font-black text-brand-navy">ข้อมูลกิจกรรม</h2>
+              <div className="mt-4 rounded-xl bg-slate-50 p-4">
+                <p className="text-[11px] font-medium text-slate-400">ประเภทกิจกรรม</p>
+                <p className="mt-1.5 text-sm font-bold leading-6 text-brand-navy">{activity.category || "กิจกรรมเพื่อสังคม"}</p>
+              </div>
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <p className="text-[11px] font-medium text-slate-400">สถานะการเข้าร่วม</p>
+                {registrationStatus === "open" ? (
+                  <>
+                    <p className="mt-1.5 text-sm font-semibold text-emerald-700">เปิดรับลงทะเบียน</p>
+                    {registration.capacity && <p className="mt-1 text-xs leading-5 text-slate-500">จำนวนรับสมัครไม่เกิน {registration.capacity.toLocaleString("th-TH")} คน</p>}
+                    <RouterLink to={`/register/${activity.slug}`} className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2">
+                      ลงทะเบียนเข้าร่วมกิจกรรม
+                    </RouterLink>
+                  </>
+                ) : registrationStatus === "upcoming" ? (
+                  <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                    <p className="text-sm font-bold text-amber-800">ยังไม่เปิดรับลงทะเบียน</p>
+                    {registration.opens_at && <p className="mt-1 text-xs leading-5 text-amber-700">เปิดรับ {new Date(registration.opens_at).toLocaleString("th-TH")}</p>}
                   </div>
-                )}
-                {activity.projectTitle && (
-                  <div>
-                    <dt className="text-xs text-slate-400">โครงการ</dt>
-                    <dd className="mt-1 font-bold">{activity.projectTitle}</dd>
+                ) : registrationStatus === "closed" ? (
+                  <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p className="text-sm font-bold text-slate-600">ปิดรับลงทะเบียนแล้ว</p>
+                    {registration.closes_at && <p className="mt-1 text-xs leading-5 text-slate-500">ปิดรับ {new Date(registration.closes_at).toLocaleString("th-TH")}</p>}
                   </div>
+                ) : (
+                  <p className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-600">กิจกรรมนี้ไม่เปิดรับลงทะเบียน</p>
                 )}
-              </dl>
+              </div>
             </aside>
           </div>
         </main>
@@ -163,25 +157,30 @@ export function ActivityDetailPage() {
   );
 }
 
-function Meta({
+function ImageMeta({
+  className = "",
   icon: Icon,
   label,
   value,
 }: {
+  className?: string;
   icon: typeof CalendarDays;
   label: string;
   value: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4">
-      <div className="flex items-center gap-2 text-xs text-slate-400">
-        <Icon className="h-4 w-4 text-brand-blue" aria-hidden="true" />
-        {label}
+    <div className={`flex min-w-0 items-start gap-2.5 rounded-xl border border-blue-200/25 bg-brand-navy/90 p-3 shadow-sm backdrop-blur-sm sm:gap-3 sm:p-4 ${className}`}>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white sm:h-9 sm:w-9">
+        <Icon className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[10px] font-medium text-blue-100/80 sm:text-[11px]">{label}</p>
+        <p className="mt-1 break-words text-xs font-bold leading-5 text-white sm:text-sm sm:leading-6">{value}</p>
       </div>
-      <p className="mt-2 text-sm font-bold text-brand-navy">{value}</p>
     </div>
   );
 }
+
 function Section({
   icon: Icon,
   title,
@@ -192,18 +191,17 @@ function Section({
   text: string;
 }) {
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex items-center gap-2 text-brand-navy">
-        <Icon className="h-5 w-5 text-local-terracotta" aria-hidden="true" />
-        <h2 className="font-black">{title}</h2>
+    <article className="h-full min-w-0 rounded-2xl border border-slate-200/90 border-t-2 border-t-[#D9A18C] bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.035)] transition-shadow hover:shadow-md sm:p-5">
+      <div className="flex items-start gap-2.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-local-terracotta"><Icon className="h-4 w-4" aria-hidden="true" /></span>
+        <h3 className="pt-1 text-sm font-extrabold leading-6 text-brand-navy">{title}</h3>
       </div>
-      <p className="mt-3 text-sm leading-7 text-slate-600">{text}</p>
-    </section>
+      <p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-slate-600">{text}</p>
+    </article>
   );
 }
+
 function formatDate(value: string) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? value
-    : new Intl.DateTimeFormat("th-TH", { dateStyle: "medium" }).format(date);
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("th-TH", { dateStyle: "medium" }).format(date);
 }

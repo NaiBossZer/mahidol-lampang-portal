@@ -16,6 +16,11 @@ function normalizeActivity(value: unknown): SocialActivity | null {
     featuredImage:
       typeof item["featuredImage"] === "string" ? item["featuredImage"] : "/main banner.jpg",
     system: "social",
+    category: typeof item["category"] === "string" ? item["category"] : "",
+    registrationSettings:
+      item["registrationSettings"] && typeof item["registrationSettings"] === "object"
+        ? (item["registrationSettings"] as SocialActivity["registrationSettings"])
+        : undefined,
     surveySummary:
       item["surveySummary"] && typeof item["surveySummary"] === "object"
         ? (item["surveySummary"] as SocialActivity["surveySummary"])
