@@ -24,6 +24,21 @@ function choiceOptions(question: SurveyQuestion): string[] {
   return Array.isArray(question.options) ? question.options.map((option) => String(option)) : [];
 }
 
+function ratingScaleLabel(question: SurveyQuestion, score: number): string {
+  if (Array.isArray(question.options)) {
+    const option = question.options.find(
+      (item) =>
+        typeof item === "object" &&
+        item !== null &&
+        Number((item as { value?: unknown }).value) === score,
+    ) as { label?: unknown } | undefined;
+    if (typeof option?.label === "string") return option.label;
+  }
+  if (score === question.scale_min) return "น้อยที่สุด";
+  if (score === question.scale_max) return "มากที่สุด";
+  return "";
+}
+
 function isAnswered(value: string | string[] | undefined): boolean {
   return Array.isArray(value) ? value.length > 0 : typeof value === "string" && value.trim().length > 0;
 }
@@ -515,8 +530,13 @@ export function PublicSurveyPage() {
                                       onChange={() => setAnswer(question, String(score))}
                                       className="peer sr-only"
                                     />
-                                    <span className="grid h-12 w-full place-items-center rounded-lg border border-[#d4dce6] bg-white text-base font-semibold text-[#183153] transition hover:border-[#b51f43]/60 peer-checked:border-[#b51f43] peer-checked:bg-[#b51f43] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#b51f43]/20">
-                                      {score}
+                                    <span className="grid min-h-12 w-full place-items-center rounded-lg border border-[#d4dce6] bg-white px-1 py-1 text-base font-semibold text-[#183153] transition hover:border-[#b51f43]/60 peer-checked:border-[#b51f43] peer-checked:bg-[#b51f43] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#b51f43]/20">
+                                      <span>{score}</span>
+                                      {ratingScaleLabel(question, score) && (
+                                        <span className="mt-0.5 text-[8px] font-medium leading-3 text-slate-500 peer-checked:text-white">
+                                          {ratingScaleLabel(question, score)}
+                                        </span>
+                                      )}
                                     </span>
                                   </label>
                                 ))}
