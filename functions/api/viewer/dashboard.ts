@@ -1,5 +1,5 @@
 import { getSupabaseRestConfig, json, methodNotAllowed, supabaseRest } from "../_supabase-rest";
-import { getAccessToken } from "../auth/_shared";
+import { getAccessToken, getSupabaseUser, isAdminRole } from "../auth/_shared";
 
 type Env = Record<string, unknown>;
 type ActivityRow = { id: string; title: string; slug: string; activity_date: string | null; status: string; featured_image?: string | null };
@@ -16,7 +16,19 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
   try {
     // Public dataset only: the database query itself excludes drafts and archived records.
     const viewerToken = getAccessToken(request);
-    if (!viewerToken) return json({ success: false, error: "Unauthorized" }, 401);
+    const user = await getSupabaseUser(request, env);
+    if (!viewerToken || !user) return json({ success: false, error: "Unauthorized" }, 401);
+    if (isAdminRole(user.app_metadata?.role)) return json({ success: false, error: "Forbidden" }, 403);
+
+    // Server-side authorization: only approved Viewer accounts may access this aggregate endpoint.
+    const { url, key } = getSupabaseRestConfig(env);
+    const accessResponse = await fetch(
+      `${url}/rest/v1/dashboard_viewer_access_requests?select=status&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
+      { headers: { apikey: key, Authorization: `Bearer ${viewerToken}`, Accept: "application/json" }, cache: "no-store" },
+    );
+    if (!accessResponse.ok) return json({ success: false, error: "ไม่สามารถตรวจสอบสิทธิ์ Viewer ได้" }, 502);
+    const accessRows = await accessResponse.json() as Array<{ status?: string }>;
+    if (accessRows[0]?.status !== "approved") return json({ success: false, error: "Forbidden" }, 403);
     const rows = await supabaseRest<ActivityRow[]>(env, "activities", {
       select: "id,title,slug,activity_date,status,featured_image",
       status: "eq.published",
