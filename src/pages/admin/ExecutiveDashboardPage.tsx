@@ -681,7 +681,7 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
     current.push(item);
     groupedQuestionScores.set(item.sectionKey, current);
   }
-  const scoreGroups = selectedSurveyDetails?.questionScores?.length
+  const scoreGroups = (isViewer ? questionScores.length > 0 : Boolean(selectedSurveyDetails?.questionScores?.length))
     ? [...groupedQuestionScores.entries()].map(([key, items]) => ({
         key,
         title: sectionTitles[key] ?? key,
