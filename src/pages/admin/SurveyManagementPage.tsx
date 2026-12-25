@@ -237,10 +237,10 @@ export function SurveyManagementPage() {
             order_index: question.order,
             options:
               question.type === "rating"
-                ? STANDARD_ACTIVITY_SURVEY_V1.scale
+                ? [...STANDARD_ACTIVITY_SURVEY_V1.scale]
                 : [],
-            scale_min: question.type === "rating" ? 1 : 0,
-            scale_max: question.type === "rating" ? 5 : 0,
+            scale_min: 1,
+            scale_max: 5,
             active: true,
           });
         }
