@@ -118,6 +118,29 @@ export const createAdminQuestion = (
     }),
   });
 
+export const createAdminQuestions = (
+  surveyId: string,
+  questions: Array<Omit<SurveyQuestion, "id" | "survey_id" | "active"> & { active?: boolean }>,
+) =>
+  request<SurveyQuestion[]>("/api/admin/surveys", {
+    method: "POST",
+    body: JSON.stringify({
+      surveyId,
+      questions: questions.map((input) => ({
+        surveyId,
+        sectionKey: input.section_key,
+        questionText: input.question_text,
+        questionType: input.question_type,
+        required: input.required,
+        orderIndex: input.order_index,
+        options: input.options,
+        scaleMin: input.scale_min,
+        scaleMax: input.scale_max,
+        active: input.active,
+      })),
+    }),
+  });
+
 export const updateAdminQuestion = (input: SurveyQuestion) =>
   request<SurveyQuestion>("/api/admin/surveys", {
     method: "PUT",
