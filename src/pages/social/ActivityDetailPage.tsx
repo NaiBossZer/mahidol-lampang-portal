@@ -78,11 +78,11 @@ export function ActivityDetailPage() {
             />
           </figure>
 
-          <section className="mt-4 grid gap-3 sm:grid-cols-4" aria-label="ข้อมูลสรุปกิจกรรม">
-            <Meta className="sm:col-span-1" icon={CalendarDays} label="วันที่จัดกิจกรรม" value={formatDate(activity.activityDate)} />
+          <section className="mt-4 grid gap-3 sm:grid-cols-12" aria-label="ข้อมูลสรุปกิจกรรม">
+            <Meta className="sm:col-span-3" icon={CalendarDays} label="วันที่จัดกิจกรรม" value={formatDate(activity.activityDate)} />
             <Meta className="sm:col-span-2" icon={MapPin} label="สถานที่" value={activity.location} />
             <Meta
-              className="sm:col-span-1"
+              className="sm:col-span-3"
               icon={Users}
               label="ผู้เข้าร่วม"
               value={
