@@ -6,16 +6,10 @@ import { useAdminAuth } from "../AdminGuard";
 import type { AdminPermission } from "@/auth/permissions";
 
 type NavItem = { to: string; label: string; icon: typeof Activity; permission: AdminPermission; badge?: string; external?: boolean };
-type NavGroup = { id: string; label: string; icon: typeof Activity; items: readonly NavItem[] };
-
 const overviewItem: NavItem = { to: "/dashboard", label: "รายงานผลสัมฤทธิ์ & สถิติ", icon: BarChart3, permission: "overview.read" };
-const navGroups: readonly NavGroup[] = [
-  { id: "activities", label: "บริหารกิจกรรม", icon: Activity, items: [
-    { to: "/admin/activities", label: "พื้นที่บริหารกิจกรรม", icon: Activity, permission: "activities.read" },
-  ] },
-  { id: "surveys", label: "แบบประเมิน", icon: FileText, items: [
-    { to: "/admin/surveys", label: "จัดการแบบประเมิน", icon: FileText, permission: "survey.read" },
-  ] },
+const navItems: readonly NavItem[] = [
+  { to: "/admin/activities", label: "บริหารกิจกรรม", icon: Activity, permission: "activities.read" },
+  { to: "/admin/surveys", label: "แบบประเมิน", icon: FileText, permission: "survey.read" },
 ];
 const facilityItem: NavItem = { to: "/admin/facility-safety", label: "อาคารและความปลอดภัย", icon: ShieldCheck, permission: "facility.read" };
 const electricityItem: NavItem = { to: "/admin/electricity-reports", label: "รายงานค่าไฟฟ้า & พลังงาน", icon: Zap, permission: "facility.read" };
@@ -44,14 +38,12 @@ function isItemActive(pathname: string, item: NavItem, search = "") { const base
 
 export function AdminAppShell({ children }: { children: ReactNode }) {
   const location = useLocation(); const navigate = useNavigate(); const { role, permissions } = useAdminAuth();
-  const [mobileOpen, setMobileOpen] = useState(false); const [sidebarCollapsed, setSidebarCollapsed] = useState(false); const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ "ai-studio": true, activities: true });
+  const [mobileOpen, setMobileOpen] = useState(false); const [sidebarCollapsed, setSidebarCollapsed] = useState(false); 
   const hasPermission = (permission: AdminPermission) => permissions.includes(permission);
   const visibleOverview = useMemo(() => hasPermission(overviewItem.permission), [role, permissions]);
-  const visibleGroups = useMemo(() => navGroups.map((g) => ({ ...g, items: g.items.filter((i) => hasPermission(i.permission)) })).filter((g) => g.items.length > 0), [role, permissions]);
+  const visibleNavItems = useMemo(() => navItems.filter((i) => hasPermission(i.permission)), [role, permissions]);
   const visibleFacility = useMemo(() => hasPermission(facilityItem.permission), [role, permissions]);
   const visibleUtilityItems = useMemo(() => adminUtilityItems.filter((i) => hasPermission(i.permission)), [role, permissions]);
-  const isGroupOpen = (group: NavGroup) => Boolean(openGroups[group.id] ?? group.items.some((i) => isItemActive(location.pathname, i, location.search)));
-  const toggleGroup = (id: string) => setOpenGroups((current) => ({ ...current, [id]: !(current[id] ?? false) }));
   const currentBreadcrumb = PATH_TITLE_MAP[location.pathname] ?? { group: "ระบบหลังบ้าน", title: "Central Admin" };
   const roleText = role === "ADMIN" ? "Admin" : "Staff";
   async function logout() { try { await fetch("/api/auth/logout", { method: "POST", headers: { Accept: "application/json" } }); } finally { sessionStorage.removeItem("dashboard_auth"); navigate("/login", { replace: true }); } }
@@ -62,7 +54,7 @@ export function AdminAppShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-0 flex-col"><div className="flex h-16 items-center justify-between border-b border-white/10 px-4"><Link to="/dashboard" onClick={() => setMobileOpen(false)} className="flex min-w-0 items-center gap-3 text-left"><img src="/social-engagement-logo.png" alt="งานพันธกิจเพื่อสังคม" className="h-10 w-10 shrink-0 rounded-md bg-white object-contain" width="40" height="40" /><div className="flex min-w-0 flex-col"><span className="truncate text-[14px] font-bold leading-tight tracking-tight text-white">งานพันธกิจเพื่อสังคม</span><span className="mt-0.5 truncate text-[10px] font-semibold leading-tight text-slate-300">คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล</span></div></Link><div className="flex items-center gap-1"><button type="button" onClick={() => setSidebarCollapsed(true)} className="hidden rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white lg:inline-flex" aria-label="ซ่อน Sidebar" title="ซ่อน Sidebar"><X className="h-4 w-4" /></button><button type="button" onClick={() => setMobileOpen(false)} className="p-1 text-slate-400 hover:text-white lg:hidden" aria-label="ปิดเมนู"><X className="h-5 w-5" /></button></div></div>
       <nav className="max-h-[calc(100vh-140px)] space-y-1 overflow-y-auto p-3 text-[13px]" aria-label="Admin navigation">
         {visibleOverview && <Link to={overviewItem.to} onClick={() => setMobileOpen(false)} className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 transition-colors", isItemActive(location.pathname, overviewItem) ? "bg-[#163a66] font-medium text-white shadow-xs" : "text-slate-300 hover:bg-white/5 hover:text-white")}><BarChart3 className="h-[19px] w-[19px] shrink-0 text-amber-400" /><span className="truncate">{overviewItem.label}</span></Link>}
-        {visibleGroups.map((group) => { const GroupIcon = group.icon; const open = isGroupOpen(group); const active = group.items.some((i) => isItemActive(location.pathname, i)); return <div key={group.id} className="space-y-1"><button type="button" onClick={() => toggleGroup(group.id)} className={cn("flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition-colors", active ? "bg-[#163a66] font-medium text-white shadow-xs" : "text-slate-300 hover:bg-white/5 hover:text-white")} aria-expanded={open}><span className="flex min-w-0 items-center gap-3"><GroupIcon className="h-[19px] w-[19px] shrink-0" /><span className="truncate">{group.label}</span></span><ChevronDown className={cn("h-4 w-4 shrink-0 text-slate-400 transition-transform", open && "rotate-180")} /></button>{open && <div className="space-y-1 py-1 pl-9 pr-2 text-[12px]">{group.items.map((item) => { const ItemIcon = item.icon; const activeItem = isItemActive(location.pathname, item, location.search); const className = cn("flex w-full items-center justify-between rounded px-2 py-1.5 text-left transition-colors", activeItem ? "bg-white/10 font-semibold text-sky-300" : "text-slate-400 hover:bg-white/5 hover:text-white"); const content = <><span className="flex min-w-0 items-center gap-2"><ItemIcon className="h-3.5 w-3.5 shrink-0" /><span className="min-w-0 whitespace-normal break-words leading-4">{item.label}</span></span>{item.badge && <span className="ml-2 shrink-0 rounded bg-purple-600 px-1 py-0.5 text-[9px] font-bold text-white">{item.badge}</span>}{item.external && <ExternalLink className="ml-2 h-3 w-3 shrink-0 text-slate-500" />}</>; return <Link key={item.to} to={item.to} onClick={() => setMobileOpen(false)} className={className}>{content}</Link>; })}</div>}</div>; })}
+        {visibleNavItems.map((item) => { const ItemIcon = item.icon; const active = isItemActive(location.pathname, item, location.search); return <Link key={item.to} to={item.to} onClick={() => setMobileOpen(false)} className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 transition-colors", active ? "bg-[#163a66] font-medium text-white shadow-xs" : "text-slate-300 hover:bg-white/5 hover:text-white")}><ItemIcon className="h-[19px] w-[19px] shrink-0" /><span className="truncate">{item.label}</span></Link>; })}
         {visibleFacility && <>
           <Link to={facilityItem.to} onClick={() => setMobileOpen(false)} className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 transition-colors", isItemActive(location.pathname, facilityItem) ? "bg-[#163a66] font-medium text-white shadow-xs" : "text-slate-300 hover:bg-white/5 hover:text-white")}><ShieldCheck className="h-[19px] w-[19px] shrink-0" /><span className="truncate">{facilityItem.label}</span></Link>
           <Link to={electricityItem.to} onClick={() => setMobileOpen(false)} className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 transition-colors", isItemActive(location.pathname, electricityItem) ? "bg-[#163a66] font-medium text-white shadow-xs" : "text-slate-300 hover:bg-white/5 hover:text-white")}><Zap className="h-[19px] w-[19px] shrink-0 text-amber-400" /><span className="truncate">{electricityItem.label}</span></Link>
