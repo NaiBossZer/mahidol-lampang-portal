@@ -1,4 +1,4 @@
-import { getSupabaseRestConfig, json, methodNotAllowed, supabaseRest } from "./_supabase-rest";
+import { getSupabaseRestConfig, json, methodNotAllowed, supabaseRest } from "../_supabase-rest";
 
 type Env = Record<string, unknown>;
 type ActivityRow = { id: string; title: string; slug: string; activity_date: string | null; status: string };
