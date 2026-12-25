@@ -103,7 +103,41 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
       });
     }
 
-    const body = (await request.json()) as SurveyInput & { question?: QuestionInput };
+    const body = (await request.json()) as SurveyInput & {
+      question?: QuestionInput;
+      surveyId?: string;
+      questions?: QuestionInput[];
+    };
+    if (Array.isArray(body.questions)) {
+      if (method !== "POST") return json({ success: false, error: "สร้างชุดคำถามได้ด้วย POST เท่านั้น" }, 405);
+      if (!body.surveyId || body.questions.length === 0 || body.questions.length > 50)
+        return json({ success: false, error: "กรุณาระบุ surveyId และคำถาม 1–50 ข้อ" }, 400);
+      const invalid = body.questions.find(
+        (q) => q.surveyId !== body.surveyId || !q.questionText?.trim(),
+      );
+      if (invalid)
+        return json({ success: false, error: "ข้อมูลคำถามไม่ครบหรือ surveyId ไม่ตรงกัน" }, 400);
+      const rows = body.questions.map((q) => ({
+        survey_id: body.surveyId,
+        section_key: String(q.sectionKey ?? "general").trim() || "general",
+        question_text: q.questionText.trim(),
+        question_type: q.questionType ?? "rating",
+        required: q.required !== false,
+        order_index: Math.max(0, Number(q.orderIndex ?? 0)),
+        options: Array.isArray(q.options) ? q.options : [],
+        scale_min: Math.max(1, Number(q.scaleMin ?? 1)),
+        scale_max: Math.max(2, Number(q.scaleMax ?? 5)),
+        active: q.active !== false,
+      }));
+      const inserted = await sb<Row[]>(env, auth.token, "survey_questions", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(rows),
+      });
+      if (inserted.length !== rows.length)
+        throw new Error("บันทึกคำถามได้ไม่ครบตาม Template");
+      return json({ success: true, data: inserted }, 201);
+    }
     if (body.question) {
       const q = body.question;
       if (!q.surveyId || !q.questionText?.trim())
