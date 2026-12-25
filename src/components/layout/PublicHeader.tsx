@@ -52,13 +52,18 @@ export function PublicHeader() {
           fetch("/api/viewer/me", { credentials: "include", cache: "no-store" }),
           fetch("/api/auth/me", { credentials: "include", cache: "no-store" }),
         ]);
-        const accountBody = accountResponse.ok ? await accountResponse.json() as { data?: { authenticated?: boolean; user?: { fullName?: string; email?: string } } } : null;
-        const viewerBody = viewerResponse.ok ? await viewerResponse.json() as { data?: { authenticated?: boolean; dashboardAccess?: boolean; status?: string; profile?: { fullName?: string } } } : null;
-        const adminBody = adminResponse.ok ? await adminResponse.json() as { data?: { authenticated?: boolean; authorized?: boolean; user?: { email?: string } } } : null;
+        // Read JSON bodies even for 401/403/428 responses: Admin /api/auth/me
+        // intentionally returns HTTP 428 with authenticated=true while MFA is required.
+        const [accountBody, viewerBody, adminBody] = await Promise.all([
+          accountResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; user?: { fullName?: string; email?: string } } } | null>,
+          viewerResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; dashboardAccess?: boolean; status?: string; profile?: { fullName?: string } } } | null>,
+          adminResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; authorized?: boolean; mfaRequired?: boolean; user?: { email?: string } } } | null>,
+        ]);
         if (!active) return;
-        const isAdmin = Boolean(adminBody?.data?.authorized);
+        const isAdmin = Boolean(adminBody?.data?.authorized || (adminBody?.data?.authenticated && adminBody?.data?.mfaRequired));
         const isViewer = Boolean(viewerBody?.data?.authenticated);
-        const authenticated = isAdmin || isViewer || Boolean(accountBody?.data?.authenticated);
+        const isOrdinaryUser = Boolean(accountResponse.ok && accountBody?.data?.authenticated);
+        const authenticated = isAdmin || isViewer || isOrdinaryUser;
         const name = viewerBody?.data?.profile?.fullName?.trim()
           || accountBody?.data?.user?.fullName?.trim()
           || accountBody?.data?.user?.email?.trim()
@@ -66,7 +71,7 @@ export function PublicHeader() {
           || "";
         setIsAuthenticated(authenticated);
         setViewerName(authenticated ? name : "");
-        setAccessRole(isAdmin ? "admin" : isViewer ? (viewerBody?.data?.dashboardAccess ? "viewer" : "viewer-pending") : accountBody?.data?.authenticated ? "user" : "");
+        setAccessRole(isAdmin ? "admin" : isViewer ? (viewerBody?.data?.dashboardAccess ? "viewer" : "viewer-pending") : isOrdinaryUser ? "user" : "");
       } catch {
         if (active) { setIsAuthenticated(false); setViewerName(""); setAccessRole(""); }
       }
