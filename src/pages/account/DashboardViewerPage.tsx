@@ -132,6 +132,25 @@ export function DashboardViewerPage() {
   ).sort((a, b) => a.activityTitle.localeCompare(b.activityTitle, "th") || a.orderIndex - b.orderIndex),
   [filteredActivities]);
 
+  const rankedQuestionRows = useMemo(() => [...questionRows].sort(
+    (a, b) => (b.averageScore ?? 0) - (a.averageScore ?? 0),
+  ), [questionRows]);
+  const highestQuestion = rankedQuestionRows[0] ?? null;
+  const lowestQuestion = rankedQuestionRows.length ? rankedQuestionRows[rankedQuestionRows.length - 1] : null;
+  const sectionQuestionGroups = useMemo(() => {
+    const groups = new Map<string, typeof questionRows>();
+    for (const item of questionRows) {
+      const current = groups.get(item.sectionKey) ?? [];
+      current.push(item);
+      groups.set(item.sectionKey, current);
+    }
+    return [...groups.entries()].map(([key, items]) => ({
+      key,
+      title: sectionLabels[key] ?? key,
+      items: [...items].sort((a, b) => (b.averageScore ?? 0) - (a.averageScore ?? 0)),
+    }));
+  }, [questionRows]);
+
   const escapeCsv = (value: unknown) => {
     const text = String(value ?? "");
     return '"' + text.replace(/"/g, '""') + '"';
@@ -297,17 +316,42 @@ export function DashboardViewerPage() {
             <span className="rounded-lg bg-slate-50 px-3 py-2 text-[10px] font-semibold text-slate-500">คะแนนเต็ม 5.00</span>
           </div>
           {loading ? <div className="mt-6 space-y-3">{[1,2,3,4,5].map(i=><div key={i} className="h-12 animate-pulse rounded-lg bg-slate-100"/>)}</div>
-          : questionRows.length ? <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[680px] border-collapse text-left text-xs">
-              <thead><tr className="border-b border-slate-200 text-[10px] font-bold text-slate-500"><th className="px-3 py-3">กิจกรรม</th><th className="px-3 py-3">หมวดประเมิน</th><th className="px-3 py-3">หัวข้อประเมิน</th><th className="px-3 py-3 text-right">จำนวนคำตอบ</th><th className="px-3 py-3 text-right">คะแนนเฉลี่ย</th></tr></thead>
-              <tbody>{questionRows.map((item,index)=><tr key={item.activityId+":"+item.questionId+":"+index} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/70">
-                <td className="max-w-[220px] px-3 py-3 font-semibold leading-5 text-slate-700">{item.activityTitle}</td>
-                <td className="whitespace-nowrap px-3 py-3 text-slate-500">{item.sectionKey}</td>
-                <td className="min-w-[260px] px-3 py-3 leading-5 text-slate-700">{item.label}</td>
-                <td className="px-3 py-3 text-right tabular-nums text-slate-500">{number(item.answeredScores)}</td>
-                <td className="px-3 py-3 text-right"><span className="font-black tabular-nums text-emerald-700">{score(item.averageScore)}</span><span className="ml-1 text-[10px] text-slate-400">/ 5</span></td>
-              </tr>)}</tbody>
-            </table>
+          : questionRows.length ? <div className="mt-5 space-y-5">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3.5">
+                <p className="text-[10px] font-bold text-emerald-700">คะแนนสูงสุด</p>
+                <p className="mt-1 line-clamp-2 text-xs font-bold leading-5 text-slate-800">{highestQuestion?.label ?? "—"}</p>
+                <p className="mt-1 text-xl font-black tabular-nums text-emerald-700">{score(highestQuestion?.averageScore ?? null)} <span className="text-[10px] font-semibold">/ 5.00</span></p>
+              </div>
+              <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-3.5">
+                <p className="text-[10px] font-bold text-amber-700">ประเด็นที่ควรติดตาม</p>
+                <p className="mt-1 line-clamp-2 text-xs font-bold leading-5 text-slate-800">{lowestQuestion?.label ?? "—"}</p>
+                <p className="mt-1 text-xl font-black tabular-nums text-amber-700">{score(lowestQuestion?.averageScore ?? null)} <span className="text-[10px] font-semibold">/ 5.00</span></p>
+              </div>
+            </div>
+            <div className="grid gap-4 xl:grid-cols-2">
+              {sectionQuestionGroups.map(group=><article key={group.key} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3">
+                  <h4 className="text-xs font-bold text-slate-800">{group.title}</h4>
+                  <p className="mt-0.5 text-[10px] text-slate-400">{number(group.items.length)} ข้อประเมิน</p>
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {group.items.map((item,index)=><div key={item.activityId+":"+item.questionId} className="p-3.5">
+                    <div className="flex items-start gap-2.5">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-[10px] font-bold text-slate-500">{index+1}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <p className="min-w-0 flex-1 text-xs font-medium leading-5 text-slate-700">{item.label}</p>
+                          <p className="shrink-0 text-xs font-black tabular-nums text-slate-900">{score(item.averageScore)} <span className="text-[10px] font-normal text-slate-400">/ 5.00</span></p>
+                        </div>
+                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-sky-500" style={{width:`${Math.max(0,Math.min(100,(item.averageScore ?? 0)/5*100))}%`}}/></div>
+                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400"><span>{item.activityTitle}</span><span>{number(item.answeredScores)} คำตอบ</span></div>
+                      </div>
+                    </div>
+                  </div>)}
+                </div>
+              </article>)}
+            </div>
           </div> : <div className="py-12 text-center"><BarChart3 className="mx-auto text-slate-300" size={30}/><p className="mt-3 text-sm font-semibold text-slate-600">ยังไม่มีคะแนนประเมินรายข้อ</p><p className="mt-1 text-xs text-slate-400">เมื่อมีแบบประเมินที่เผยแพร่และมีคำตอบ ระบบจะแสดงคะแนนในส่วนนี้</p></div>}
           <p className="mt-4 flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-[11px] leading-5 text-slate-500"><ShieldCheck size={15} className="shrink-0 text-emerald-600"/>แสดงเฉพาะคะแนนสรุปรายข้อและจำนวนคำตอบ ไม่แสดงข้อมูลผู้ตอบหรือคำตอบรายบุคคล</p>
         </section>
