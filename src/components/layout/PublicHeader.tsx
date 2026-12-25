@@ -57,10 +57,10 @@ export function PublicHeader() {
         const [accountBody, viewerBody, adminBody] = await Promise.all([
           accountResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; user?: { fullName?: string; email?: string } } } | null>,
           viewerResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; dashboardAccess?: boolean; status?: string; profile?: { fullName?: string } } } | null>,
-          adminResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; authorized?: boolean; mfaRequired?: boolean; user?: { email?: string } } } | null>,
+          adminResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; authorized?: boolean; isAdmin?: boolean; mfaRequired?: boolean; user?: { email?: string } } } | null>,
         ]);
         if (!active) return;
-        const isAdmin = Boolean(adminBody?.data?.authorized || (adminBody?.data?.authenticated && adminBody?.data?.mfaRequired));
+        const isAdmin = Boolean(adminBody?.data?.isAdmin === true && (adminBody?.data?.authorized || adminBody?.data?.mfaRequired));
         const isViewer = Boolean(viewerBody?.data?.authenticated);
         const isOrdinaryUser = Boolean(accountResponse.ok && accountBody?.data?.authenticated);
         const authenticated = isAdmin || isViewer || isOrdinaryUser;
