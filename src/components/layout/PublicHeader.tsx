@@ -67,7 +67,8 @@ export function PublicHeader() {
         const name = viewerBody?.data?.profile?.fullName?.trim()
           || accountBody?.data?.user?.fullName?.trim()
           || accountBody?.data?.user?.email?.trim()
-          || adminBody?.data?.user?.fullName?.trim()\n          || adminBody?.data?.user?.email?.trim()
+          || adminBody?.data?.user?.fullName?.trim()
+          || adminBody?.data?.user?.email?.trim()
           || "";
         setIsAuthenticated(authenticated);
         setViewerName(authenticated ? name : "");
