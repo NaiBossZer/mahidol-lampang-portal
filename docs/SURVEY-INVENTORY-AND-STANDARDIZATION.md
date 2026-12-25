@@ -190,3 +190,35 @@ Crosswalk นี้เป็นเพียงการจัดกลุ่ม�
 ## 7. Explicit non-changes
 
 เอกสารนี้เป็น audit/proposal เท่านั้น ไม่ได้แก้คำถามใน production, ไม่ได้เปลี่ยน response/answer data, ไม่ได้รัน migration และไม่ได้เปลี่ยน Dashboard หรือ deploy.
+
+
+## 8. Implementation foundation added (2026-12-25)
+
+Added `drizzle/0014_standardized_survey_framework.sql` on this branch.
+
+The additive schema introduces:
+- `survey_templates` and `survey_template_versions` for reusable, versioned forms.
+- `survey_canonical_metrics` for stable metric identities independent of wording/order.
+- `survey_template_questions` for questions belonging to a specific template version.
+- `survey_question_metric_mappings` for reviewed semantic mappings from historical questions.
+
+The initial metric catalog is seeded with core dimensions (facilities, management, content, speaker delivery, engagement, application, overall satisfaction) and separate learning-outcome metrics (pre/post knowledge and inspiration/continuity).
+
+Safety constraints:
+- Existing survey/question/response/answer records are untouched.
+- No historical question mapping is auto-approved.
+- Only mappings with status `approved` and review metadata are eligible for future cross-survey analytics.
+- RLS policies restrict this first release of template/mapping tables to central admins.
+- Public survey rendering and Dashboard are not switched to the new schema in this phase.
+
+## 9. Required next steps before production use
+
+1. Review and apply migration in a non-production Supabase environment.
+2. Add explicit FK/relationship validation against the deployed schema and test RLS using anon, authenticated non-admin, and central-admin roles.
+3. Create template version 1 and approve the core question wording with the project owner.
+4. Map historical questions one-by-one; leave ambiguous or incomparable questions unmapped.
+5. Update survey authoring APIs/UI to create new surveys from a published template version plus optional activity-specific modules.
+6. Update analytics queries to aggregate only approved mappings and display sample counts per metric.
+7. Run reconciliation against legacy response/answer counts and score calculations before enabling the new analytics path.
+
+This migration is committed to the feature branch only. It has not been executed against Supabase and is not deployed.
