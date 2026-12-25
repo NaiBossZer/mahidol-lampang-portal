@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Building2, CalendarDays, ChevronDown, Home, MapPinned, Menu, ShoppingCart, Store, UserPlus, UserRound, X } from "lucide-react";
+import { Building2, CalendarDays, ChevronDown, Home, Menu, UserPlus, UserRound, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageContext";
 
@@ -12,8 +12,6 @@ const centerItems = [
 const navItems = [
   { th: "หน้าแรก", en: "Home", to: "/", Icon: Home },
   { th: "กิจกรรม", en: "Activities", to: "/activities", Icon: CalendarDays },
-  { th: "แผนที่", en: "Site Map", to: "/site-map", Icon: MapPinned },
-  { th: "ร้านค้า", en: "Store", to: "/storefront", Icon: Store },
 ];
 
 function isActivePath(pathname: string, to: string) {
@@ -216,13 +214,6 @@ export function PublicHeader() {
             <span className="text-white/35">/</span>
             <span className={language === "en" ? "text-[#F4E8C5]" : "text-white/55"}>EN</span>
           </button>
-          <Link
-            to="/storefront"
-            aria-label={text("ตะกร้าสินค้า", "Shopping cart")}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F3553]"
-          >
-            <ShoppingCart size={18} aria-hidden="true" />
-          </Link>
           {isAuthenticated ? <div className="relative">
             <button type="button" onClick={() => setAccountMenuOpen((open) => !open)} aria-expanded={accountMenuOpen} aria-haspopup="menu" aria-controls="account-submenu" className="inline-flex min-h-11 max-w-[230px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]">
               <UserRound size={16} aria-hidden="true" /><span className="max-w-[155px] truncate">{viewerName || text("บัญชีผู้ใช้", "Account")}</span><ChevronDown size={14} className={accountMenuOpen ? "rotate-180 transition-transform" : "transition-transform"} aria-hidden="true" />
