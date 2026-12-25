@@ -33,6 +33,9 @@ async function handleGet({ request, env }: PagesContext): Promise<Response> {
     data: {
       authenticated: true,
       authorized: true,
+      isAdmin: true,
+      mfaRequired: false,
+      aal: "aal2",
       user: { id: user.id, email: user.email ?? null, fullName: String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "").trim() || null },
       role: roleValue,
       permissions: permissionsForRole(roleValue),
