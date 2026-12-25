@@ -119,7 +119,7 @@ export function ActivityDetailPage() {
             </section>
 
             <aside
-              className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-4 lg:p-6"
+              className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-4 lg:mt-11 lg:p-6"
               aria-labelledby="activity-evidence-title"
             >
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-local-terracotta">
