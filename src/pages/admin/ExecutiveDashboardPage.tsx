@@ -370,6 +370,7 @@ function KpiCard({
 type ViewerDashboardPayload = {
   activities: Array<{
     id: string; slug: string; title: string; activityDate: string; featuredImage?: string | null;
+    summary?: string | null; objective?: string | null; process?: string | null; outcome?: string | null; impact?: string | null;
     respondents: number; answeredScores: number; averageScore: number | null;
     sections: Array<{ sectionKey: string; questionCount: number; answeredScores: number; averageScore: number | null }>;
     questionScores: Array<{ questionId: string; sectionKey: string; orderIndex: number; label: string; answeredScores: number; averageScore: number | null }>;
@@ -427,6 +428,8 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
           activities: publicActivities.map((item) => ({
             id: item.id, title: item.title, activity_date: item.activityDate || "1970-01-01",
             category: "กิจกรรม", status: "published", featured_image: item.featuredImage ?? null,
+            summary: item.summary ?? null, objective: item.objective ?? null, process: item.process ?? null,
+            outcome: item.outcome ?? null, impact: item.impact ?? null,
           })),
           occurrences: publicActivities.map((item) => ({
             id: `viewer-${item.id}`, activity_id: item.id, occurrence_no: 1,
@@ -1539,7 +1542,7 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
             onClick={isViewer ? undefined : () => setKpiMetric("ผู้ตอบแบบประเมิน")}
             iconClass="bg-indigo-50 text-indigo-600"
           />
-          <KpiCard
+          {!isViewer && (<KpiCard
             icon={<ActivityIcon className="h-5 w-5" />}
             label="อัตราการตอบกลับ"
             disabled={isViewer}
@@ -1547,7 +1550,7 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
             suffix="%"
             onClick={isViewer ? undefined : () => setKpiMetric("อัตราการตอบกลับ")}
             iconClass="bg-teal-50 text-teal-600"
-          />
+          /> )}
           <KpiCard
             icon={<Star className="h-5 w-5" />}
             label="คะแนนประเมินเฉลี่ย"
