@@ -1,22 +1,23 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Activity, CalendarDays, ClipboardList, FileImage, Link2, Users, FileText, BarChart3, ClipboardCheck } from "lucide-react";
+import { Activity, CalendarDays, ClipboardList, FileImage, Link2, Users, FileText, BarChart3, ClipboardCheck, type LucideIcon } from "lucide-react";
 
 type WorkspaceKind = "activities" | "surveys";
-const activityTabs = [
+type WorkspaceTab = { to: string; label: string; icon: LucideIcon; exact?: boolean };
+const activityTabs: WorkspaceTab[] = [
   { to: "/admin/activities", label: "กิจกรรม", icon: Activity, exact: true },
-  { to: "/admin/activities/create", label: "สร้างกิจกรรม", icon: ClipboardCheck },
-  { to: "/admin/activities/occurrences", label: "รอบกิจกรรม", icon: CalendarDays },
-  { to: "/admin/activities/photos", label: "ภาพและสื่อ", icon: FileImage },
-  { to: "/admin/activities/relations", label: "ความสัมพันธ์", icon: Link2 },
-  { to: "/admin/activity-registrations", label: "ผู้เข้าร่วม", icon: Users },
-  { to: "/admin/post-project", label: "สรุปหลังดำเนินงาน", icon: ClipboardList },
+  { to: "/admin/activities/create", label: "สร้างกิจกรรม", icon: ClipboardCheck, exact: true },
+  { to: "/admin/activities/occurrences", label: "รอบกิจกรรม", icon: CalendarDays, exact: true },
+  { to: "/admin/activities/photos", label: "ภาพและสื่อ", icon: FileImage, exact: true },
+  { to: "/admin/activities/relations", label: "ความสัมพันธ์", icon: Link2, exact: true },
+  { to: "/admin/activity-registrations", label: "ผู้เข้าร่วม", icon: Users, exact: true },
+  { to: "/admin/post-project", label: "สรุปหลังดำเนินงาน", icon: ClipboardList, exact: true },
 ];
-const surveyTabs = [
+const surveyTabs: WorkspaceTab[] = [
   { to: "/admin/surveys", label: "จัดการและสร้างแบบประเมิน", icon: FileText, exact: true },
-  { to: "/admin/surveys/analytics", label: "ผลประเมิน", icon: BarChart3 },
+  { to: "/admin/surveys/analytics", label: "ผลประเมิน", icon: BarChart3, exact: true },
 ];
-const config = {
+const config: Record<WorkspaceKind, { title: string; description: string; tabs: WorkspaceTab[] }> = {
   activities: { title: "พื้นที่บริหารกิจกรรม", description: "จัดการกิจกรรม รอบการจัดกิจกรรม สื่อ ผู้เข้าร่วม และการสรุปผล", tabs: activityTabs },
   surveys: { title: "พื้นที่บริหารแบบประเมิน", description: "จัดการแบบประเมิน แม่แบบ การสร้างแบบประเมิน และผลการประเมิน", tabs: surveyTabs },
 };
@@ -24,7 +25,7 @@ const config = {
 export function AdminWorkspaceFrame({ kind, children }: { kind: WorkspaceKind; children: ReactNode }) {
   const location = useLocation();
   const current = config[kind];
-  const isActive = (tab: (typeof current.tabs)[number]) =>
+  const isActive = (tab: WorkspaceTab) =>
     tab.exact ? location.pathname === tab.to : location.pathname === tab.to || location.pathname.startsWith(tab.to + "/");
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-4 sm:px-6 lg:px-8">
