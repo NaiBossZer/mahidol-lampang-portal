@@ -49,7 +49,7 @@ export function ActivitiesPage() {
           </div>
         </div>
         {filtered.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:gap-6">
             {filtered.map((activity) => (
               <ActivityCard key={activity.id} activity={activity} />
             ))}
@@ -69,46 +69,62 @@ export function ActivitiesPage() {
 
 export function ActivityCard({ activity }: { activity: SocialActivity }) {
   return (
-    <article className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
-      <div className="relative h-52 overflow-hidden bg-slate-100">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.045)] transition duration-300 hover:-translate-y-1 hover:border-[#1677A8]/30 hover:shadow-[0_14px_34px_rgba(18,59,99,0.12)]">
+      <RouterLink
+        to={`/activities/${activity.slug}`}
+        className="relative block aspect-[16/9] overflow-hidden bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1677A8]"
+        aria-label={`ดูรายละเอียดกิจกรรม ${activity.title}`}
+        tabIndex={-1}
+      >
         <img
           src={activity.featuredImage}
-          alt={activity.title}
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          alt=""
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
           loading="lazy"
           decoding="async"
           width="640"
-          height="416"
+          height="360"
         />
-        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-[#123B63] backdrop-blur">
-          {labels[activity.system]}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
+        <span className="absolute left-4 top-4 inline-flex max-w-[calc(100%-2rem)] items-center rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#123B63] shadow-sm backdrop-blur">
+          <span className="truncate">{labels[activity.system]}</span>
         </span>
-      </div>
-      <div className="p-5">
-        <h2 className="text-lg font-bold leading-snug text-[#123B63]">{activity.title}</h2>
-        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-500">{activity.summary}</p>
-        <div className="mt-4 space-y-2 text-xs text-slate-500">
-          <div className="flex gap-2">
-            <CalendarDays className="h-4 w-4 shrink-0" />
-            {formatDate(activity.activityDate)}
+      </RouterLink>
+
+      <div className="flex flex-1 flex-col p-5 sm:p-5">
+        <h2 className="line-clamp-2 min-h-[3.5rem] text-base font-bold leading-7 text-[#123B63] transition-colors group-hover:text-[#1677A8] sm:text-lg">
+          {activity.title}
+        </h2>
+        <p className="mt-2 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-600">
+          {activity.summary}
+        </p>
+
+        <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">
+          <div className="flex min-w-0 items-start gap-2.5">
+            <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-[#1677A8]" aria-hidden="true" />
+            <span>{formatDate(activity.activityDate)}</span>
           </div>
-          <div className="flex gap-2">
-            <MapPin className="h-4 w-4 shrink-0" />
-            {activity.location}
+          <div className="flex min-w-0 items-start gap-2.5">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#1677A8]" aria-hidden="true" />
+            <span className="line-clamp-2 break-words">{activity.location}</span>
           </div>
           {activity.participantCount !== undefined && (
-            <div className="flex gap-2">
-              <Users className="h-4 w-4 shrink-0" />
-              ผู้เข้าร่วม {activity.participantCount.toLocaleString()} คน
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Users className="h-4 w-4 shrink-0 text-[#1677A8]" aria-hidden="true" />
+              <span>ผู้เข้าร่วม {activity.participantCount.toLocaleString()} คน</span>
             </div>
           )}
         </div>
-        <RouterLink
-          to={`/activities/${activity.slug}`}
-          className="mt-5 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#1677A8] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A8] focus-visible:ring-offset-2"
-        >
-          ดูหลักฐานกิจกรรม <ArrowUpRight className="h-4 w-4" />
-        </RouterLink>
+
+        <div className="mt-auto pt-5">
+          <RouterLink
+            to={`/activities/${activity.slug}`}
+            className="inline-flex min-h-10 w-full items-center justify-between rounded-xl bg-[#F0F7FB] px-4 py-2.5 text-sm font-bold text-[#126B98] transition-colors hover:bg-[#E2F0F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1677A8] focus-visible:ring-offset-2"
+          >
+            <span>ดูหลักฐานกิจกรรม</span>
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+          </RouterLink>
+        </div>
       </div>
     </article>
   );
