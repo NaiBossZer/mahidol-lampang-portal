@@ -222,14 +222,7 @@ export function PublicHeader() {
           >
             <ShoppingCart size={18} aria-hidden="true" />
           </Link>
-          <Link
-            to="/account/login"
-            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F] ${isAuthenticated ? "hidden" : ""}`}
-          >
-            <UserRound size={16} aria-hidden="true" />
-            {text("เข้าสู่ระบบ", "Log in")}
-          </Link>
-          {isAuthenticated && <div className="relative">
+          {isAuthenticated ? <div className="relative">
             <button type="button" onClick={() => setAccountMenuOpen((open) => !open)} aria-expanded={accountMenuOpen} aria-haspopup="menu" aria-controls="account-submenu" className="inline-flex min-h-11 max-w-[230px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]">
               <UserRound size={16} aria-hidden="true" /><span className="max-w-[155px] truncate">{viewerName || text("บัญชีผู้ใช้", "Account")}</span><ChevronDown size={14} className={accountMenuOpen ? "rotate-180 transition-transform" : "transition-transform"} aria-hidden="true" />
             </button>
@@ -240,7 +233,13 @@ export function PublicHeader() {
               {accessRole === "viewer-pending" && <Link role="menuitem" to="/viewer/status" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#123B63] hover:bg-[#F1F7F5]"><UserRound size={16}/>{text("สถานะ Viewer", "Viewer status")}</Link>}
               <button role="menuitem" type="button" onClick={() => { setAccountMenuOpen(false); void logoutViewer(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl border-t border-[#E8E2D7] px-3 py-2 text-left text-sm font-semibold text-[#B42318] hover:bg-[#FEF2F2]"><UserRound size={16}/>{text("ออกจากระบบ", "Log out")}</button>
             </div>}
-          </div>}
+          </div> : <Link
+            to="/account/login"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
+          >
+            <UserRound size={16} aria-hidden="true" />
+            {text("เข้าสู่ระบบ", "Log in")}
+          </Link>}
           {!isAuthenticated && <Link
             to="/register"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D6A84F] px-4 py-2 text-sm font-semibold text-[#F4E8C5] transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
