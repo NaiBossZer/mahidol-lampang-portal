@@ -461,7 +461,7 @@ export function ActivitiesManagementPage() {
         <span className="ml-auto inline-flex min-h-10 items-center rounded-xl bg-slate-100 px-3 text-xs font-semibold text-slate-600">แสดง {filtered.length} จาก {activities.length} กิจกรรม</span>
       </AdminFilterBar>
 
-      <AdminTable minWidth="1160px">
+      <AdminTable minWidth="0px">
         {loading ? (
           <AdminLoadingState label="กำลังโหลดกิจกรรม..." />
         ) : filtered.length === 0 ? (
@@ -474,23 +474,23 @@ export function ActivitiesManagementPage() {
           <>
             <AdminTableHeader>
               <tr>
-                <th className="w-[34%] px-5 py-3 text-left">กิจกรรม</th>
-                <th className="w-[12%] px-3 py-3 text-left whitespace-nowrap">วันที่</th>
-                <th className="w-[20%] px-3 py-3 text-left">สถานที่</th>
-                <th className="w-[9%] px-2 py-3 text-center whitespace-nowrap">ผู้เข้าร่วม</th>
-                <th className="w-[9%] px-2 py-3 text-center whitespace-nowrap">สถานะ</th>
-                <th className="w-[16%] px-3 py-3 text-center whitespace-nowrap">จัดการ</th>
+                <th className="w-[30%] px-3 py-3 text-left">กิจกรรม</th>
+                <th className="w-[13%] px-2 py-3 text-left">วันที่</th>
+                <th className="w-[18%] px-2 py-3 text-left">สถานที่</th>
+                <th className="w-[10%] px-2 py-3 text-center">ผู้เข้าร่วม</th>
+                <th className="w-[10%] px-2 py-3 text-center">สถานะ</th>
+                <th className="w-[19%] px-2 py-3 text-center">จัดการ</th>
               </tr>
             </AdminTableHeader>
             <tbody className="divide-y divide-slate-100">
               {filtered.map((activity) => (
                 <AdminTableRow key={activity.id}>
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
+                  <td className="min-w-0 px-3 py-3">
+                    <div className="flex min-w-0 items-center gap-2">
                       {activity.featuredImage ? (
-                        <img src={activity.featuredImage} alt="" className="h-12 w-16 rounded-lg object-cover" />
+                        <img src={activity.featuredImage} alt="" className="hidden h-10 w-14 shrink-0 rounded-lg object-cover sm:block" />
                       ) : (
-                        <div className="grid h-12 w-16 place-items-center rounded-lg bg-slate-100 text-slate-400"><ImagePlus className="h-5 w-5" /></div>
+                        <div className="hidden h-10 w-14 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-400 sm:grid"><ImagePlus className="h-5 w-5" /></div>
                       )}
                       <div className="min-w-0">
                         <p className="line-clamp-2 break-words font-semibold leading-5 text-slate-900" title={activity.title}>{activity.title}</p>
@@ -498,14 +498,14 @@ export function ActivitiesManagementPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-4 text-slate-600">
-                    <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-slate-400" />{new Date(activity.activityDate).toLocaleDateString("th-TH")}</span>
+                  <td className="px-2 py-3 text-sm text-slate-600">
+                    <span className="inline-flex items-center gap-1"><CalendarDays className="hidden h-4 w-4 shrink-0 text-slate-400 md:block" />{new Date(activity.activityDate).toLocaleDateString("th-TH")}</span>
                   </td>
-                  <td className="max-w-[240px] px-4 py-4 text-slate-600"><span className="block truncate" title={activity.location || "—"}>{activity.location || "—"}</span></td>
-                  <td className="px-4 py-4 text-center font-semibold text-slate-700">{activity.participantCount ?? 0}</td>
-                  <td className="px-4 py-4 text-center"><AdminStatusBadge tone={statusTone(activity.status)}>{statusLabel[activity.status]}</AdminStatusBadge></td>
-                  <td className="px-3 py-4 text-center">
-                    <div className="flex items-center justify-center gap-1 whitespace-nowrap">
+                  <td className="max-w-[180px] px-2 py-3 text-sm text-slate-600"><span className="block truncate" title={activity.location || "—"}>{activity.location || "—"}</span></td>
+                  <td className="px-2 py-3 text-center text-sm font-semibold text-slate-700">{activity.participantCount ?? 0}</td>
+                  <td className="px-2 py-3 text-center"><AdminStatusBadge tone={statusTone(activity.status)}>{statusLabel[activity.status]}</AdminStatusBadge></td>
+                  <td className="px-2 py-3 text-center">
+                    <div className="flex flex-wrap items-center justify-center gap-1">
                       <a href={`/admin/activity-registrations?activityId=${encodeURIComponent(activity.id)}`} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 transition-colors hover:bg-emerald-100" title="จัดการผู้ลงทะเบียน" aria-label="จัดการผู้ลงทะเบียน">
                         <ClipboardList className="h-4 w-4" />
                       </a>
