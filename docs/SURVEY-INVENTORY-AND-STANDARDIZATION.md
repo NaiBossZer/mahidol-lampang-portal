@@ -222,3 +222,37 @@ Safety constraints:
 7. Run reconciliation against legacy response/answer counts and score calculations before enabling the new analytics path.
 
 This migration is committed to the feature branch only. It has not been executed against Supabase and is not deployed.
+
+
+## 10. Standard Activity Evaluation Survey v1.0
+
+Added the first standardized questionnaire as a draft.
+
+### Structure
+- 8 questions total: 7 required 1–5 rating questions and 1 optional free-text suggestion.
+- Four sections: activity organization, learning and participation, outcomes, and suggestions.
+- Rating anchors are fixed across forms: 1 lowest, 2 low, 3 moderate, 4 high, 5 highest (Thai labels are shown in the admin preview).
+- No mandatory name, email, or other direct personal identifier is introduced.
+
+### Canonical metrics
+1. `organization_facilities`: venue and facilities.
+2. `organization_management`: activity organization and time management.
+3. `content_quality`: relevance, clarity, and appropriateness of content.
+4. `speaker_delivery`: instructor/facilitator knowledge transfer.
+5. `activity_engagement`: participation and hands-on learning.
+6. `knowledge_application`: usefulness and application of learning.
+7. `overall_satisfaction`: overall satisfaction.
+
+The optional free-text prompt is excluded from all numeric score calculations. Activity-specific questions (e.g. shellac, drone, tree survey) remain separate add-on modules and must not be mixed into the seven core indicators. Pre/post knowledge checks also remain a separate learning-outcome module, not satisfaction scores.
+
+### Admin preview
+- Route: `/admin/surveys/templates/standard-v1`
+- Linked from the Survey Management page.
+- The preview is read-only and clearly marks the template as draft.
+- The route is protected by the existing Admin guard.
+
+### Database seed
+Added `drizzle/0015_seed_standard_activity_survey_v1.sql`. It creates template key `social-engagement-standard`, version 1, and its eight question definitions. The migration is idempotent for the template/version/questions and does not downgrade an existing published version on rerun.
+
+### Not enabled yet
+The template is not yet connected to the public survey renderer or response submission path. No existing survey has been converted, no historical question has been mapped/approved, and no dashboard aggregation has been changed. The migration has not been run against Supabase.
