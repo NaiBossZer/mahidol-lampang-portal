@@ -26,6 +26,13 @@ export function DashboardViewerPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [activityFilter, setActivityFilter] = useState("ALL");
+  const [period, setPeriod] = useState("ALL");
+  const [year, setYear] = useState("ALL");
+  const [quarter, setQuarter] = useState("ALL");
+  const [month, setMonth] = useState("ALL");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [outcomes, setOutcomes] = useState<ViewerDashboardData>({
     publishedActivityCount: 0, respondents: 0, answeredScores: 0, averageScore: null, activities: [],
   });
@@ -78,14 +85,26 @@ export function DashboardViewerPage() {
       <main className="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6 xl:p-7">
 
 
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-sm font-bold text-slate-900">ตัวกรองรายงาน</h2><p className="mt-0.5 text-[11px] text-slate-500">เลือกช่วงเวลาและกิจกรรมเพื่อปรับข้อมูลสถิติ</p></div><button onClick={resetFilters} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ล้างตัวกรอง</button></div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="text-xs font-medium text-slate-600">กิจกรรม<select value={activityFilter} onChange={e=>setActivityFilter(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทุกกิจกรรม</option>{activities.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
+            <label className="text-xs font-medium text-slate-600">ช่วงเวลา<select value={period} onChange={e=>{setPeriod(e.target.value);setYear("ALL");setQuarter("ALL");setMonth("ALL");setFrom("");setTo("");}} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทั้งหมด</option><option value="YEAR">รายปี</option><option value="QUARTER">รายไตรมาส</option><option value="MONTH">รายเดือน</option><option value="CUSTOM">กำหนดเอง</option></select></label>
+            {period==="YEAR" && <label className="text-xs font-medium text-slate-600">ปี<select value={year} onChange={e=>setYear(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทุกปี</option>{years.map(y=><option key={y} value={String(y)}>{y+543}</option>)}</select></label>}
+            {period==="QUARTER" && <label className="text-xs font-medium text-slate-600">ไตรมาส<select value={quarter} onChange={e=>setQuarter(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทุกไตรมาส</option>{[...new Set(activities.map(a=>{const d=new Date(a.activityDate);return `${d.getFullYear()}-Q${Math.floor(d.getMonth()/3)+1}`}))].sort().reverse().map(q=><option key={q} value={q}>{q.replace("Q","ไตรมาส ")} </option>)}</select></label>}
+            {period==="MONTH" && <label className="text-xs font-medium text-slate-600">เดือน<select value={month} onChange={e=>setMonth(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทุกเดือน</option>{[...new Set(activities.map(a=>a.activityDate.slice(0,7)))].sort().reverse().map(m=><option key={m} value={m}>{m}</option>)}</select></label>}
+            {period==="CUSTOM" && <><label className="text-xs font-medium text-slate-600">ตั้งแต่วันที่<input type="date" value={from} onChange={e=>setFrom(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-xs"/></label><label className="text-xs font-medium text-slate-600">ถึงวันที่<input type="date" value={to} min={from||undefined} onChange={e=>setTo(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-xs"/></label></>}
+          </div>
+          <p className="mt-3 text-[11px] text-slate-500">กำลังแสดง {number(visibleActivities.length)} จาก {number(activities.length)} กิจกรรมที่เผยแพร่</p>
+        </section>
         {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div>}
 
         <section className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
           {[
-            { label: "กิจกรรมที่เผยแพร่", value: loading ? "…" : number(outcomes.publishedActivityCount || activities.length), unit: "กิจกรรม", icon: <Activity size={19}/>, tone: "bg-sky-50 text-sky-700" },
-            { label: "ผู้ตอบแบบประเมิน", value: loading ? "…" : number(outcomes.respondents), unit: "รายการตอบ", icon: <Users size={19}/>, tone: "bg-violet-50 text-violet-700" },
-            { label: "คะแนนประเมินที่รวบรวม", value: loading ? "…" : number(outcomes.answeredScores), unit: "คะแนน", icon: <ClipboardList size={19}/>, tone: "bg-amber-50 text-amber-700" },
-            { label: "คะแนนเฉลี่ยรวม", value: loading ? "…" : score(outcomes.averageScore), unit: outcomes.averageScore == null ? "ยังไม่มีข้อมูล" : "/ 5.00", icon: <BarChart3 size={19}/>, tone: "bg-emerald-50 text-emerald-700" },
+            { label: "กิจกรรมที่เผยแพร่", value: loading ? "…" : number(filteredStats.publishedActivityCount), unit: "กิจกรรม", icon: <Activity size={19}/>, tone: "bg-sky-50 text-sky-700" },
+            { label: "ผู้ตอบแบบประเมิน", value: loading ? "…" : number(filteredStats.respondents), unit: "รายการตอบ", icon: <Users size={19}/>, tone: "bg-violet-50 text-violet-700" },
+            { label: "คะแนนประเมินที่รวบรวม", value: loading ? "…" : number(filteredStats.answeredScores), unit: "คะแนน", icon: <ClipboardList size={19}/>, tone: "bg-amber-50 text-amber-700" },
+            { label: "คะแนนเฉลี่ยรวม", value: loading ? "…" : score(filteredStats.averageScore), unit: outcomes.averageScore == null ? "ยังไม่มีข้อมูล" : "/ 5.00", icon: <BarChart3 size={19}/>, tone: "bg-emerald-50 text-emerald-700" },
           ].map((item, index) => <article key={item.label} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,.03)]">
             <div className="flex items-start justify-between"><p className="text-xs font-semibold text-slate-500">{item.label}</p><span className={`grid h-10 w-10 place-items-center rounded-xl ${item.tone}`}>{item.icon}</span></div>
             <div className="mt-4 flex items-baseline gap-2"><span className="text-3xl font-black tracking-tight text-slate-900">{item.value}</span><span className="text-[11px] font-medium text-slate-400">{item.unit}</span></div>
@@ -101,7 +120,7 @@ export function DashboardViewerPage() {
           <article className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,.03)] sm:p-6">
             <p className="text-[10px] font-bold tracking-[.16em] text-slate-400">PUBLIC DATA SUMMARY</p><h3 className="mt-1 text-base font-bold text-slate-900">สรุปข้อมูลที่เผยแพร่</h3>
             <div className="mt-6 flex items-center gap-4">
-              <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-full" style={{background:`conic-gradient(#0e7490 ${Math.min(100,(outcomes.averageScore ?? 0)/5*100)}%, #e8eef4 0)`}}><div className="grid h-[94px] w-[94px] place-items-center rounded-full bg-white text-center"><div><p className="text-2xl font-black text-slate-900">{score(outcomes.averageScore)}</p><p className="text-[9px] font-semibold text-slate-400">คะแนนเฉลี่ย</p></div></div></div>
+              <div className="relative grid h-32 w-32 shrink-0 place-items-center rounded-full" style={{background:`conic-gradient(#0e7490 ${Math.min(100,(filteredStats.averageScore ?? 0)/5*100)}%, #e8eef4 0)`}}><div className="grid h-[94px] w-[94px] place-items-center rounded-full bg-white text-center"><div><p className="text-2xl font-black text-slate-900">{score(outcomes.averageScore)}</p><p className="text-[9px] font-semibold text-slate-400">คะแนนเฉลี่ย</p></div></div></div>
               <div className="min-w-0 space-y-3"><div><p className="text-[10px] text-slate-400">กิจกรรมสาธารณะ</p><p className="text-lg font-black text-slate-800">{loading ? "…" : number(outcomes.publishedActivityCount || activities.length)}</p></div><div><p className="text-[10px] text-slate-400">จำนวนผู้ตอบแบบประเมิน*</p><p className="text-lg font-black text-slate-800">{loading ? "…" : number(outcomes.respondents)}</p></div></div>
             </div>
             <div className="mt-6 rounded-xl bg-slate-50 p-3.5"><p className="flex items-center gap-2 text-xs font-bold text-slate-700"><ShieldCheck size={15} className="text-emerald-600"/>ข้อมูลสำหรับ Viewer</p><p className="mt-1.5 text-[11px] leading-5 text-slate-500">แสดงข้อมูลสรุปในระดับกิจกรรมเท่านั้น ไม่มีข้อมูลคำตอบหรือข้อมูลส่วนบุคคลของผู้ประเมิน</p></div>
