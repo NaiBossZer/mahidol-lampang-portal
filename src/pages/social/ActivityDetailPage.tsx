@@ -67,7 +67,7 @@ export function ActivityDetailPage() {
         </section>
 
         <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-          <figure className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+          <figure className="relative isolate overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-900 shadow-sm">
             <img
               src={activity.featuredImage}
               alt={activity.title}
@@ -76,22 +76,44 @@ export function ActivityDetailPage() {
               height="675"
               loading="eager"
             />
-          </figure>
-
-          <section className="mt-4 grid gap-3 sm:grid-cols-12" aria-label="ข้อมูลสรุปกิจกรรม">
-            <Meta className="sm:col-span-3" icon={CalendarDays} label="วันที่จัดกิจกรรม" value={formatDate(activity.activityDate)} />
-            <Meta className="sm:col-span-2" icon={MapPin} label="สถานที่" value={activity.location} />
-            <Meta
-              className="sm:col-span-3"
-              icon={Users}
-              label="ผู้เข้าร่วม"
-              value={
-                activity.participantCount !== undefined
-                  ? `${activity.participantCount.toLocaleString("th-TH")} คน`
-                  : "ไม่ได้ระบุ"
-              }
+            <div
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/25 to-slate-950/10"
+              aria-hidden="true"
             />
-          </section>
+            {activity.category && (
+              <figcaption className="absolute left-4 top-4 sm:left-6 sm:top-6">
+                <span className="inline-flex rounded-full border border-white/25 bg-slate-950/55 px-3 py-1.5 text-xs font-bold text-white shadow-sm backdrop-blur-sm">
+                  {activity.category}
+                </span>
+              </figcaption>
+            )}
+            <div className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-6 lg:p-7">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:gap-4">
+                <ImageMeta
+                  className="sm:col-span-3"
+                  icon={CalendarDays}
+                  label="วันที่จัดกิจกรรม"
+                  value={formatDate(activity.activityDate)}
+                />
+                <ImageMeta
+                  className="sm:col-span-6"
+                  icon={MapPin}
+                  label="สถานที่"
+                  value={activity.location}
+                />
+                <ImageMeta
+                  className="sm:col-span-3"
+                  icon={Users}
+                  label="ผู้เข้าร่วม"
+                  value={
+                    activity.participantCount !== undefined
+                      ? `${activity.participantCount.toLocaleString("th-TH")} คน`
+                      : "ไม่ได้ระบุ"
+                  }
+                />
+              </div>
+            </div>
+          </figure>
 
           <div className="mt-6 grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
             <section className="min-w-0 lg:col-span-8" aria-label="รายละเอียดการดำเนินกิจกรรม">
@@ -186,7 +208,7 @@ export function ActivityDetailPage() {
   );
 }
 
-function Meta({
+function ImageMeta({
   className = "",
   icon: Icon,
   label,
@@ -198,13 +220,13 @@ function Meta({
   value: string;
 }) {
   return (
-    <div className={`flex h-full min-h-[104px] min-w-0 items-start gap-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_5px_rgba(15,23,42,0.035)] ${className}`}>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-brand-blue">
+    <div className={`flex min-w-0 items-start gap-2.5 rounded-xl border border-white/15 bg-slate-950/45 p-3 shadow-sm backdrop-blur-sm sm:gap-3 sm:p-4 ${className}`}>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white sm:h-9 sm:w-9">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="text-[11px] font-medium text-slate-400">{label}</p>
-        <p className="mt-1 break-words text-sm font-bold leading-6 text-brand-navy">{value}</p>
+        <p className="text-[10px] font-medium text-white/70 sm:text-[11px]">{label}</p>
+        <p className="mt-1 break-words text-xs font-bold leading-5 text-white sm:text-sm sm:leading-6">{value}</p>
       </div>
     </div>
   );
