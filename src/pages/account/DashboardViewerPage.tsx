@@ -66,16 +66,60 @@ export function DashboardViewerPage() {
 
   useEffect(() => { void load(); }, [navigate]);
 
+  const years = useMemo(() => [...new Set(activities
+    .map(item => new Date(item.activityDate).getFullYear())
+    .filter(value => Number.isFinite(value)))].sort((a, b) => b - a), [activities]);
+
+  const filteredActivities = useMemo(() => activities.filter(item => {
+    if (activityFilter !== "ALL" && item.id !== activityFilter) return false;
+    const date = new Date(item.activityDate);
+    if (!Number.isFinite(date.getTime())) return period === "ALL";
+    if (period === "YEAR" && year !== "ALL" && String(date.getFullYear()) !== year) return false;
+    if (period === "QUARTER" && quarter !== "ALL") {
+      const key = `${date.getFullYear()}-Q${Math.floor(date.getMonth() / 3) + 1}`;
+      if (key !== quarter) return false;
+    }
+    if (period === "MONTH" && month !== "ALL" && item.activityDate.slice(0, 7) !== month) return false;
+    const day = item.activityDate.slice(0, 10);
+    if (period === "CUSTOM" && ((from && day < from) || (to && day > to))) return false;
+    return true;
+  }), [activities, activityFilter, period, year, quarter, month, from, to]);
+
   const visibleActivities = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("th-TH");
-    if (!term) return activities;
-    return activities.filter(item => item.title.toLocaleLowerCase("th-TH").includes(term)
+    return filteredActivities.filter(item => !term
+      || item.title.toLocaleLowerCase("th-TH").includes(term)
       || (item.summary ?? "").toLocaleLowerCase("th-TH").includes(term));
-  }, [activities, query]);
-  const rankedOutcomes = useMemo(() => [...outcomes.activities]
-    .filter(item => item.averageScore !== null)
-    .sort((a, b) => (b.averageScore ?? 0) - (a.averageScore ?? 0)), [outcomes.activities]);
+  }, [filteredActivities, query]);
+
+  const visibleIds = useMemo(() => new Set(filteredActivities.map(item => item.id)), [filteredActivities]);
+  const rankedOutcomes = useMemo(() => outcomes.activities
+    .filter(item => visibleIds.has(item.id) && item.averageScore !== null)
+    .sort((a, b) => (b.averageScore ?? 0) - (a.averageScore ?? 0)), [outcomes.activities, visibleIds]);
+  const filteredStats = useMemo(() => {
+    const selected = outcomes.activities.filter(item => visibleIds.has(item.id));
+    const respondents = selected.reduce((sum, item) => sum + (item.respondents || 0), 0);
+    const answeredScores = selected.reduce((sum, item) => sum + (item.answeredScores || 0), 0);
+    const weightedTotal = selected.reduce((sum, item) => sum + (item.averageScore ?? 0) * (item.answeredScores || 0), 0);
+    return {
+      publishedActivityCount: filteredActivities.length,
+      respondents,
+      answeredScores,
+      averageScore: answeredScores > 0 ? weightedTotal / answeredScores : null,
+    };
+  }, [outcomes.activities, visibleIds, filteredActivities.length]);
   const maxScore = Math.max(5, ...rankedOutcomes.map(item => item.averageScore ?? 0));
+
+  function resetFilters() {
+    setActivityFilter("ALL");
+    setPeriod("ALL");
+    setYear("ALL");
+    setQuarter("ALL");
+    setMonth("ALL");
+    setFrom("");
+    setTo("");
+    setQuery("");
+  }
 
   return <div className="min-h-screen bg-[#ffffff] text-slate-800">
       <header className="flex min-h-[64px] items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-7">
