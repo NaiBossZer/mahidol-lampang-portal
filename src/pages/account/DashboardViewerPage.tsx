@@ -80,7 +80,6 @@ export function DashboardViewerPage() {
     return true;
   }), [outcomes.activities, activityFilter, period, year, quarter, month, from, to]);
 
-  const visibleIds = useMemo(() => new Set(filteredActivities.map(item => item.id)), [filteredActivities]);
   const filteredStats = useMemo(() => {
     const selected = filteredActivities;
     const respondents = selected.reduce((sum, item) => sum + (item.respondents || 0), 0);
