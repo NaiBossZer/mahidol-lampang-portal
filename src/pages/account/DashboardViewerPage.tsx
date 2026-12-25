@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Activity, BarChart3, CalendarDays, ChevronRight, ClipboardList,
-  ExternalLink, LogOut, Menu, RefreshCw, Search, ShieldCheck, Users, X,
+  RefreshCw, Search, ShieldCheck, Users,
 } from "lucide-react";
 import { getActivities } from "@/services/socialEngagementApi";
 import type { SocialActivity } from "@/data/socialEngagement";
@@ -17,7 +17,6 @@ type ViewerDashboardData = {
 };
 const number = (value: number) => value.toLocaleString("th-TH");
 const score = (value: number | null) => value == null ? "—" : value.toFixed(2);
-const navClass = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors";
 
 export function DashboardViewerPage() {
   const navigate = useNavigate();
@@ -26,7 +25,6 @@ export function DashboardViewerPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [outcomes, setOutcomes] = useState<ViewerDashboardData>({
     publishedActivityCount: 0, respondents: 0, answeredScores: 0, averageScore: null, activities: [],
@@ -61,11 +59,6 @@ export function DashboardViewerPage() {
 
   useEffect(() => { void load(); }, [navigate]);
 
-  async function logout() {
-    try { await fetch("/api/auth/logout", { method: "POST", credentials: "include" }); }
-    finally { navigate("/account/login", { replace: true }); }
-  }
-
   const visibleActivities = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("th-TH");
     if (!term) return activities;
@@ -77,59 +70,13 @@ export function DashboardViewerPage() {
     .sort((a, b) => (b.averageScore ?? 0) - (a.averageScore ?? 0)), [outcomes.activities]);
   const maxScore = Math.max(5, ...rankedOutcomes.map(item => item.averageScore ?? 0));
 
-  const sidebar = (
-    <aside className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col bg-[#0c2340] text-white shadow-2xl transition-transform duration-300 lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
-      <div className="flex h-[76px] items-center justify-between border-b border-white/10 px-5">
-        <Link to="/viewer/dashboard" className="flex min-w-0 items-center gap-3">
-          <img src="/social-engagement-logo.png" alt="งานพันธกิจเพื่อสังคม" className="h-10 w-10 rounded-lg bg-white object-contain" />
-          <span className="min-w-0"><span className="block truncate text-[13px] font-bold">งานพันธกิจเพื่อสังคม</span><span className="mt-0.5 block text-[10px] text-slate-400">MAHIDOL UNIVERSITY · LAMPANG</span></span>
-        </Link>
-        <button onClick={() => setMobileOpen(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 lg:hidden" aria-label="ปิดเมนู"><X size={18}/></button>
-      </div>
-      <div className="px-5 pb-2 pt-6 text-[10px] font-bold tracking-[.18em] text-slate-500">VIEWER WORKSPACE</div>
-      <nav className="space-y-1 px-3">
-        <Link to="/viewer/dashboard" onClick={() => setMobileOpen(false)} className={`${navClass} bg-[#173b64] text-white`}><BarChart3 size={18} className="text-amber-400"/>ภาพรวม Dashboard</Link>
-        <Link to="/activities" onClick={() => setMobileOpen(false)} className={`${navClass} text-slate-300 hover:bg-white/10 hover:text-white`}><Activity size={18}/>กิจกรรมที่เผยแพร่</Link>
-        <a href="#outcomes" onClick={() => setMobileOpen(false)} className={`${navClass} text-slate-300 hover:bg-white/10 hover:text-white`}><ClipboardList size={18}/>รายงานผลสัมฤทธิ์</a>
-      </nav>
-      <div className="mx-5 my-5 border-t border-white/10"/>
-      <div className="px-5 text-[10px] font-bold tracking-[.18em] text-slate-500">ACCESS SCOPE</div>
-      <div className="mx-3 mt-3 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3.5">
-        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300"><ShieldCheck size={15}/>สิทธิ์ Viewer</div>
-        <p className="mt-2 text-[11px] leading-5 text-slate-300">แสดงเฉพาะข้อมูลกิจกรรมและผลสรุปที่ได้รับการเผยแพร่</p>
-      </div>
-      <div className="mt-auto border-t border-white/10 p-4">
-        <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#d7b56d] text-sm font-bold text-[#0c2340]">{(name || "V").trim().charAt(0)}</div>
-          <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold">{name || "สมาชิก Viewer"}</p><p className="mt-0.5 text-[10px] text-slate-400">Viewer · Read only</p></div>
-        </div>
-        <button onClick={logout} className="mt-3 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-slate-400 transition hover:bg-white/10 hover:text-white"><LogOut size={15}/>ออกจากระบบ</button>
-      </div>
-    </aside>
-  );
-
-  return <div className="min-h-screen bg-[#f4f6fa] text-slate-800">
-    {mobileOpen && <button aria-label="ปิดเมนู" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"/>}
-    {sidebar}
-    <div className="min-h-screen lg:pl-[270px]">
-      <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md sm:px-7">
-        <div className="flex min-w-0 items-center gap-3">
-          <button onClick={() => setMobileOpen(true)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="เปิดเมนู"><Menu size={20}/></button>
-          <div className="min-w-0"><p className="hidden text-[10px] font-semibold tracking-wide text-slate-400 sm:block">VIEWER / OVERVIEW</p><h1 className="truncate text-sm font-bold text-slate-800 sm:text-base">รายงานผลสัมฤทธิ์ &amp; สถิติ</h1></div>
-        </div>
-        <div className="flex items-center gap-2 sm:gap-4">
-          <span className="hidden max-w-[190px] truncate text-xs font-medium text-slate-600 md:block">{name || "สมาชิก Viewer"}</span>
-          <span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">VIEWER ACCESS</span>
-          <button onClick={() => void load(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={14} className={refreshing ? "animate-spin" : ""}/><span className="hidden sm:inline">รีเฟรช</span></button>
-          <a href="/" className="hidden items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-sky-700 md:inline-flex">เว็บไซต์หลัก <ExternalLink size={13}/></a>
-        </div>
+  return <div className="min-h-screen bg-[#ffffff] text-slate-800">
+      <header className="flex min-h-[64px] items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-7">
+        <div className="min-w-0"><p className="text-[10px] font-semibold tracking-[.14em] text-sky-800">MAHIDOL UNIVERSITY · LAMPANG CAMPUS</p><h1 className="mt-1 truncate text-base font-bold text-slate-900">รายงานผลสัมฤทธิ์ &amp; สถิติ</h1></div>
+        <div className="flex items-center gap-3"><span className="hidden max-w-[190px] truncate text-xs font-medium text-slate-600 sm:block">{name || "สมาชิก Viewer"}</span><span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">VIEWER · READ ONLY</span><button onClick={() => void load(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={14} className={refreshing ? "animate-spin" : ""}/><span className="hidden sm:inline">รีเฟรช</span></button></div>
       </header>
+      <main className="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6 xl:p-7">
 
-      <main className="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6 xl:p-8">
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#102f50] via-[#16456d] to-[#1b5577] px-6 py-7 text-white shadow-sm sm:px-8 sm:py-8">
-          <div className="relative z-10 max-w-3xl"><p className="text-[10px] font-bold tracking-[.22em] text-sky-200">SOCIAL ENGAGEMENT · MAHIDOL UNIVERSITY</p><h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">ภาพรวมพันธกิจเพื่อสังคม</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-blue-100/90">ติดตามภาพรวมกิจกรรม ผลการประเมิน และผลสัมฤทธิ์จากข้อมูลที่ได้รับการเผยแพร่</p></div>
-          <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border-[34px] border-white/5"/><div className="pointer-events-none absolute -bottom-36 right-36 h-64 w-64 rounded-full border-[30px] border-white/5"/>
-        </section>
 
         {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div>}
 
@@ -168,6 +115,5 @@ export function DashboardViewerPage() {
         </section>
         <footer className="flex flex-col gap-2 border-t border-slate-200 pt-5 text-[10px] text-slate-400 sm:flex-row sm:items-center sm:justify-between"><span>© 2026 งานพันธกิจเพื่อสังคม คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล</span><span className="inline-flex items-center gap-1"><ShieldCheck size={12}/> Viewer · Read-only dashboard</span></footer>
       </main>
-    </div>
   </div>;
 }
