@@ -19,6 +19,13 @@ export type SocialActivity = {
   participantCount?: number;
   featuredImage: string;
   system: "smart-farm" | "clean-energy" | "shellac" | "social";
+  category?: string;
+  registrationSettings?: {
+    enabled: boolean;
+    opens_at: string | null;
+    closes_at: string | null;
+    capacity: number | null;
+  };
   centerName?: string;
   projectTitle?: string;
   objective?: string;
