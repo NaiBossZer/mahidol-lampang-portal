@@ -142,29 +142,46 @@ export function DashboardViewerPage() {
     setTo("");
   }
 
-  return <div className="min-h-screen bg-[#f8fafc] text-slate-800">
-      <header className="flex min-h-[64px] items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-7">
-        <div className="flex min-w-0 items-center gap-3"><span className="text-slate-400"><BarChart3 size={19}/></span><div className="min-w-0 text-xs"><p className="truncate text-slate-400">รายงานผลสัมฤทธิ์ &amp; สถิติ <span className="mx-1">/</span> <span className="font-semibold text-slate-700">ภาพรวมสถิติ (Viewer Dashboard)</span></p></div></div>
-        <div className="flex items-center gap-3"><span className="hidden max-w-[190px] truncate text-xs font-medium text-slate-600 sm:block">{name || "สมาชิก Viewer"}</span><span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">VIEWER · READ ONLY</span><button onClick={() => void load(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={14} className={refreshing ? "animate-spin" : ""}/><span className="hidden sm:inline">รีเฟรช</span></button></div>
-      </header>
-      <main className="mx-auto max-w-[1700px] space-y-3 p-4 sm:p-6 xl:px-8 xl:py-5">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-xl font-black tracking-tight text-slate-900">รายงานผลสัมฤทธิ์และแบบประเมินความพึงพอใจ (Performance &amp; Satisfaction Dashboard)</h1><p className="mt-1 text-xs text-slate-500">งานพันธกิจเพื่อสังคม คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล</p></div><span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-[10px] font-bold text-sky-700">Viewer · ข้อมูลสาธารณะ</span></div>
-
-
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-sm font-bold text-slate-900">ตัวกรองรายงาน</h2><p className="mt-0.5 text-[11px] text-slate-500">เลือกช่วงเวลาและกิจกรรมเพื่อปรับข้อมูลสถิติ</p></div><button onClick={resetFilters} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ล้างตัวกรอง</button></div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
-            <label className="text-xs font-medium text-slate-600">กิจกรรม<select value={activityFilter} onChange={e=>setActivityFilter(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทุกกิจกรรม</option>{outcomes.activities.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
+  return <div className="min-h-screen bg-white text-slate-800 antialiased">
+      <main className="mx-auto w-full max-w-[1440px] space-y-2.5 p-4 pb-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-[20px] font-bold tracking-tight text-slate-900">รายงานผลสัมฤทธิ์และแบบประเมินความพึงพอใจ (Performance &amp; Satisfaction Dashboard)</h1>
+              <span className="rounded-full border border-sky-200 bg-sky-100 px-2.5 py-0.5 text-[11px] font-medium text-sky-700">Viewer Dashboard</span>
+            </div>
+            <p className="mt-0.5 text-[12px] text-slate-500">งานพันธกิจเพื่อสังคม คณะสิ่งแวดล้อมและทรัพยากรศาสตร์ มหาวิทยาลัยมหิดล</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="hidden text-right text-[10px] text-slate-400 sm:block"><span className="block">เข้าสู่ระบบในนาม</span><span className="font-medium text-slate-600">{name || "สมาชิก Viewer"}</span></span>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1.5 text-[10px] font-bold text-emerald-700">READ ONLY</span>
+            <button type="button" onClick={() => void load(true)} disabled={refreshing} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-xs hover:bg-slate-50 disabled:opacity-50" title="รีเฟรชข้อมูล"><RefreshCw size={16} className={refreshing ? "animate-spin" : ""}/></button>
+          </div>
+        </div>
+        <section className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+          <div className="mb-3 flex items-center justify-between gap-2"><div><h2 className="flex items-center gap-2 text-[14px] font-bold text-slate-900"><BarChart3 size={16} className="text-sky-600"/>ตัวกรองรายงาน (Report Filters)</h2><p className="mt-0.5 text-[11px] text-slate-500">เลือกช่วงเวลาและกิจกรรมเพื่อปรับข้อมูลสถิติ</p></div><button onClick={resetFilters} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ล้างตัวกรอง</button></div>
+          <div className="grid grid-cols-1 gap-2.5 text-[12px] sm:grid-cols-2 lg:grid-cols-5">
+            <label className="text-xs font-medium text-slate-600">กิจกรรม<select value={activityFilter} onChange={e=>setActivityFilter(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs"><option value="ALL">ทุกกิจกรรม</option>{outcomes.activities.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
             <label className="text-xs font-medium text-slate-600">ช่วงเวลา<select value={period} onChange={e=>{setPeriod(e.target.value);setYear("ALL");setQuarter("ALL");setMonth("ALL");setFrom("");setTo("");}} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทั้งหมด</option><option value="YEAR">รายปี</option><option value="QUARTER">รายไตรมาส</option><option value="MONTH">รายเดือน</option><option value="CUSTOM">กำหนดเอง</option></select></label>
             {period==="YEAR" && <label className="text-xs font-medium text-slate-600">ปี<select value={year} onChange={e=>setYear(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทุกปี</option>{years.map(y=><option key={y} value={String(y)}>{y+543}</option>)}</select></label>}
             {period==="QUARTER" && <label className="text-xs font-medium text-slate-600">ไตรมาส<select value={quarter} onChange={e=>setQuarter(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทุกไตรมาส</option>{[...new Set(outcomes.activities.map(a=>{const d=new Date(a.activityDate);return `${d.getFullYear()}-Q${Math.floor(d.getMonth()/3)+1}`}))].sort().reverse().map(q=><option key={q} value={q}>{q.replace("Q","ไตรมาส ")} </option>)}</select></label>}
             {period==="MONTH" && <label className="text-xs font-medium text-slate-600">เดือน<select value={month} onChange={e=>setMonth(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"><option value="ALL">ทุกเดือน</option>{[...new Set(outcomes.activities.map(a=>a.activityDate.slice(0,7)))].sort().reverse().map(m=><option key={m} value={m}>{m}</option>)}</select></label>}
-            {period==="CUSTOM" && <><label className="text-xs font-medium text-slate-600">ตั้งแต่วันที่<input type="date" value={from} onChange={e=>setFrom(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-xs"/></label><label className="text-xs font-medium text-slate-600">ถึงวันที่<input type="date" value={to} min={from||undefined} onChange={e=>setTo(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-xs"/></label></>}
+            {period==="CUSTOM" && <><label className="text-xs font-medium text-slate-600">ตั้งแต่วันที่<input type="date" value={from} onChange={e=>setFrom(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs"/></label><label className="text-xs font-medium text-slate-600">ถึงวันที่<input type="date" value={to} min={from||undefined} onChange={e=>setTo(e.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-xs"/></label></>}
           </div>
-          <p className="mt-3 text-[11px] text-slate-500">กำลังแสดง {number(filteredActivities.length)} จาก {number(outcomes.activities.length)} กิจกรรมที่เผยแพร่</p>
+          <p className="mt-2 text-[10px] text-slate-400">กำลังแสดง {number(filteredActivities.length)} จาก {number(outcomes.activities.length)} กิจกรรมที่เผยแพร่</p>
         </section>
         {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div>}
-
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="flex flex-col md:flex-row">
+            <div className="grid h-28 w-full shrink-0 place-items-center bg-slate-50 text-sky-600 md:h-32 md:w-36"><BarChart3 size={42}/></div>
+            <div className="min-w-0 flex-1 p-3.5">
+              <div className="flex flex-wrap items-center gap-1 text-[12px] font-semibold tracking-wide text-sky-700"><span>กิจกรรม</span><span className="text-slate-300">|</span><span className="font-normal text-slate-500">งานพันธกิจเพื่อสังคม มหาวิทยาลัยมหิดล</span></div>
+              <h2 className="mt-1 text-[18px] font-bold tracking-tight text-slate-900">{activityFilter === "ALL" ? "รายงานผลสัมฤทธิ์ทั้งหมด" : (filteredActivities.find(item => item.id === activityFilter)?.title ?? "รายงานผลสัมฤทธิ์")}</h2>
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px] text-slate-600"><span className="inline-flex items-center gap-1.5"><Activity size={15} className="text-slate-400"/>วันที่จัดกิจกรรม: <strong className="font-semibold text-slate-800">{activityFilter === "ALL" ? "รวมตามตัวกรอง" : (filteredActivities.find(item => item.id === activityFilter)?.activityDate || "-")}</strong></span><span className="inline-flex items-center gap-1.5"><Users size={15} className="text-slate-400"/>ผู้ตอบแบบประเมิน: <strong className="font-semibold text-slate-800">{number(filteredStats.respondents)} รายการ</strong></span></div>
+            </div>
+            <div className="flex min-w-[180px] flex-col justify-center border-t border-slate-100 bg-slate-50 p-3.5 md:border-l md:border-t-0"><p className="text-[11px] text-slate-500">ภาพรวมคะแนน</p><div className="mt-0.5 flex items-baseline gap-2"><span className="text-2xl font-bold text-slate-900">{score(filteredStats.averageScore)}</span><span className="text-[11px] text-slate-400">/ 5.00</span></div><span className="mt-0.5 text-[11px] font-medium text-sky-600">{filteredStats.averageScore == null ? "ยังไม่มีข้อมูล" : filteredStats.averageScore >= 4.5 ? "ระดับดีมาก" : filteredStats.averageScore >= 3.5 ? "ระดับดี" : "ผลประเมินภาพรวม"}</span></div>
+          </div>
+        </section>
         <section className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
           {[
             { label: "กิจกรรมที่เผยแพร่", value: loading ? "…" : number(filteredStats.publishedActivityCount), unit: "กิจกรรม", icon: <Activity size={19}/>, tone: "bg-sky-50 text-sky-700" },
