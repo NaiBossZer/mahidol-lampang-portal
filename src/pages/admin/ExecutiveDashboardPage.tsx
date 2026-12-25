@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Activity as ActivityIcon,
   Calendar,
@@ -365,7 +366,18 @@ function KpiCard({
   );
 }
 
-export function ExecutiveDashboardPage() {
+type ViewerDashboardPayload = {
+  activities: Array<{
+    id: string; slug: string; title: string; activityDate: string; featuredImage?: string | null;
+    respondents: number; answeredScores: number; averageScore: number | null;
+    sections: Array<{ sectionKey: string; questionCount: number; answeredScores: number; averageScore: number | null }>;
+    questionScores: Array<{ questionId: string; sectionKey: string; orderIndex: number; label: string; answeredScores: number; averageScore: number | null }>;
+  }>;
+};
+
+export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "viewer" }) {
+  const isViewer = mode === "viewer";
+  const navigate = useNavigate();
   const [data, setData] = useState<AdminDashboardData | null>(null);
   const [activitySurveySummaries, setActivitySurveySummaries] = useState<ActivitySurveySummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -392,19 +404,56 @@ export function ExecutiveDashboardPage() {
     silent ? setRefreshing(true) : setLoading(true);
     setError("");
     try {
-      const [dashboardData, scoreResponse] = await Promise.all([
-        getAdminDashboardData(),
-        fetch("/api/admin/activity-survey-summaries", {
-          credentials: "include",
-          headers: { Accept: "application/json" },
-        }),
-      ]);
-      setData(dashboardData);
-      if (scoreResponse.ok) {
-        const scorePayload = await scoreResponse.json();
-        setActivitySurveySummaries(Array.isArray(scorePayload.data) ? scorePayload.data : []);
+      if (isViewer) {
+        const accessResponse = await fetch("/api/viewer/me", { credentials: "include", cache: "no-store" });
+        if (accessResponse.status === 401) {
+          navigate("/account/login", { replace: true });
+          return;
+        }
+        const accessPayload = await accessResponse.json().catch(() => ({}));
+        if (!accessResponse.ok || !accessPayload.data?.dashboardAccess) {
+          navigate("/viewer/status", { replace: true });
+          return;
+        }
+        const response = await fetch("/api/viewer/dashboard", { credentials: "include", cache: "no-store" });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload.success || !payload.data) {
+          throw new Error(payload.error || "ไม่สามารถโหลดข้อมูล Dashboard Viewer ได้");
+        }
+        const publicData = payload.data as ViewerDashboardPayload;
+        const publicActivities = publicData.activities ?? [];
+        const safeDashboardData = {
+          activities: publicActivities.map((item) => ({
+            id: item.id, title: item.title, activity_date: item.activityDate || "1970-01-01",
+            category: "กิจกรรม", status: "published", featured_image: item.featuredImage ?? null,
+          })),
+          occurrences: publicActivities.map((item) => ({
+            id: `viewer-${item.id}`, activity_id: item.id, occurrence_no: 1,
+            start_at: item.activityDate || "1970-01-01", status: "completed" as const, participant_count: 0,
+          })),
+          learningCenters: [], organizations: [], surveys: [], surveyQuestions: [],
+          responses: [], surveyAnswers: [], activityLearningCenters: [], activityOrganizers: [], activityMedia: [],
+        } as unknown as AdminDashboardData;
+        setData(safeDashboardData);
+        setActivitySurveySummaries(publicActivities.map((item) => ({
+          activityId: item.id, title: item.title, respondents: item.respondents,
+          answeredScores: item.answeredScores, averageScore: item.averageScore,
+          sections: item.sections ?? [], questionScores: item.questionScores ?? [], channelDistribution: [],
+        })));
       } else {
-        setActivitySurveySummaries([]);
+        const [dashboardData, scoreResponse] = await Promise.all([
+          getAdminDashboardData(),
+          fetch("/api/admin/activity-survey-summaries", {
+            credentials: "include", headers: { Accept: "application/json" },
+          }),
+        ]);
+        setData(dashboardData);
+        if (scoreResponse.ok) {
+          const scorePayload = await scoreResponse.json();
+          setActivitySurveySummaries(Array.isArray(scorePayload.data) ? scorePayload.data : []);
+        } else {
+          setActivitySurveySummaries([]);
+        }
       }
       setLoadedAt(new Date().toISOString());
     } catch (e) {
@@ -416,7 +465,7 @@ export function ExecutiveDashboardPage() {
   };
   useEffect(() => {
     void load();
-  }, []);
+  }, [isViewer, navigate]);
   const years = useMemo(
     () =>
       [...new Set((data?.occurrences ?? []).map((x) => new Date(x.start_at).getFullYear()))]
@@ -1486,7 +1535,7 @@ export function ExecutiveDashboardPage() {
             label="ผู้ตอบแบบประเมิน"
             value={formatNumber(responseCount)}
             suffix="คน"
-            onClick={() => setKpiMetric("ผู้ตอบแบบประเมิน")}
+            onClick={isViewer ? undefined : () => setKpiMetric("ผู้ตอบแบบประเมิน")}
             iconClass="bg-indigo-50 text-indigo-600"
           />
           <KpiCard
@@ -1494,7 +1543,7 @@ export function ExecutiveDashboardPage() {
             label="อัตราการตอบกลับ"
             value={responseRate === null ? "-" : Math.min(100, responseRate).toFixed(1)}
             suffix="%"
-            onClick={() => setKpiMetric("อัตราการตอบกลับ")}
+            onClick={isViewer ? undefined : () => setKpiMetric("อัตราการตอบกลับ")}
             iconClass="bg-teal-50 text-teal-600"
           />
           <KpiCard
@@ -1502,7 +1551,7 @@ export function ExecutiveDashboardPage() {
             label="คะแนนประเมินเฉลี่ย"
             value={effectiveOverall === null ? "-" : effectiveOverall.toFixed(2)}
             suffix="/ 5.00"
-            onClick={() => setKpiMetric("คะแนนประเมินเฉลี่ย")}
+            onClick={isViewer ? undefined : () => setKpiMetric("คะแนนประเมินเฉลี่ย")}
             iconClass="bg-amber-50 text-amber-500"
           />
         </div>
@@ -1553,7 +1602,7 @@ export function ExecutiveDashboardPage() {
                 </div>
               </Card>
             )}
-            <Card
+            {!isViewer && <Card
               title="ข้อมูลทั่วไปของผู้ตอบแบบสอบถาม (Respondent Profile)"
               right={
                 <div className="relative">
@@ -1610,7 +1659,7 @@ export function ExecutiveDashboardPage() {
                   )}
                 </div>
               </div>
-            </Card>
+            </Card>}
             <Card
               title="ภาพกิจกรรมล่าสุด (Recent Activity Photos)"
               right={
@@ -1728,7 +1777,7 @@ export function ExecutiveDashboardPage() {
                 )}
               </div>
             </Card>
-            <Card
+            {!isViewer && <Card
               title="ช่องทางการรับรู้กิจกรรม (Activity Awareness Channels)"
               right={
                 <span className="text-[11px] font-medium text-slate-400">
@@ -1764,10 +1813,10 @@ export function ExecutiveDashboardPage() {
                   </p>
                 )}
               </div>
-            </Card>
+            </Card>}
           </div>
           <div className="space-y-2.5 lg:col-span-3">
-            <Card title="การกระจายคะแนน (Score Distribution)">
+            {!isViewer && <Card title="การกระจายคะแนน (Score Distribution)">
               <div className="space-y-3 p-3.5">
                 {scoreDistribution.map((x, i) => (
                   <div key={x.value} className="flex items-center gap-2 text-[11px]">
@@ -1784,7 +1833,7 @@ export function ExecutiveDashboardPage() {
                   </div>
                 ))}
               </div>
-            </Card>
+            </Card>}
             <Card title="ประเด็นสำคัญ (Key Findings)">
               <div className="space-y-2.5 p-3.5">
                 <div className="rounded-lg bg-emerald-50 p-3">
@@ -1807,7 +1856,7 @@ export function ExecutiveDashboardPage() {
                 </div>
               </div>
             </Card>
-            <Card
+            {!isViewer && <Card
               title="ความคิดเห็นจากผู้ตอบ (Respondent Feedback)"
               right={
                 <button
@@ -1830,7 +1879,7 @@ export function ExecutiveDashboardPage() {
                   <p className="py-8 text-center text-[11px] text-slate-400">ไม่มีความคิดเห็น</p>
                 )}
               </div>
-            </Card>
+            </Card>}
           </div>
         </div>
       </main>
@@ -1861,7 +1910,7 @@ export function ExecutiveDashboardPage() {
           includeRespondentDetails={includeRespondentDetails}
           onIncludeRespondentDetailsChange={setIncludeRespondentDetails}
         />
-        {commentsOpen && (
+        {!isViewer && commentsOpen && (
           <Modal
             title={`ความคิดเห็นและข้อเสนอแนะทั้งหมด • ${comments.length} ความคิดเห็น`}
             onClose={() => setCommentsOpen(false)}
@@ -1869,7 +1918,7 @@ export function ExecutiveDashboardPage() {
             <CommentsContent comments={comments} />
           </Modal>
         )}
-        {kpiMetric && (
+        {!isViewer && kpiMetric && (
           <Modal title={`รายละเอียดตัวชี้วัด: ${kpiMetric}`} onClose={() => setKpiMetric(null)}>
             <div className="space-y-4 p-5">
               <div className="rounded-xl border border-sky-100 bg-sky-50 p-4">
