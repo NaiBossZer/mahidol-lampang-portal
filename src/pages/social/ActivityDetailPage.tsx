@@ -78,10 +78,11 @@ export function ActivityDetailPage() {
             />
           </figure>
 
-          <section className="mt-4 grid gap-3 sm:grid-cols-3" aria-label="ข้อมูลสรุปกิจกรรม">
-            <Meta icon={CalendarDays} label="วันที่จัดกิจกรรม" value={formatDate(activity.activityDate)} />
-            <Meta icon={MapPin} label="สถานที่" value={activity.location} />
+          <section className="mt-4 grid gap-3 sm:grid-cols-4" aria-label="ข้อมูลสรุปกิจกรรม">
+            <Meta className="sm:col-span-1" icon={CalendarDays} label="วันที่จัดกิจกรรม" value={formatDate(activity.activityDate)} />
+            <Meta className="sm:col-span-2" icon={MapPin} label="สถานที่" value={activity.location} />
             <Meta
+              className="sm:col-span-1"
               icon={Users}
               label="ผู้เข้าร่วม"
               value={
@@ -186,22 +187,24 @@ export function ActivityDetailPage() {
 }
 
 function Meta({
+  className = "",
   icon: Icon,
   label,
   value,
 }: {
+  className?: string;
   icon: typeof CalendarDays;
   label: string;
   value: string;
 }) {
   return (
-    <div className="flex min-w-0 items-start gap-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_5px_rgba(15,23,42,0.035)]">
+    <div className={`flex h-full min-h-[104px] min-w-0 items-start gap-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_5px_rgba(15,23,42,0.035)] ${className}`}>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-brand-blue">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div className="min-w-0">
         <p className="text-[11px] font-medium text-slate-400">{label}</p>
-        <p className="mt-1 break-words text-sm font-bold leading-5 text-brand-navy">{value}</p>
+        <p className="mt-1 break-words text-sm font-bold leading-6 text-brand-navy">{value}</p>
       </div>
     </div>
   );
