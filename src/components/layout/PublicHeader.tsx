@@ -30,6 +30,7 @@ export function PublicHeader() {
   const { language, setLanguage } = useLanguage();
   const [viewerName, setViewerName] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [accessRole, setAccessRole] = useState<"admin" | "viewer" | "viewer-pending" | "user" | "">("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [centersOpen, setCentersOpen] = useState(false);
   const isEnglish = language === "en";
@@ -44,22 +45,28 @@ export function PublicHeader() {
     let active = true;
     (async () => {
       try {
-        const [accountResponse, viewerResponse] = await Promise.all([
+        const [accountResponse, viewerResponse, adminResponse] = await Promise.all([
           fetch("/api/auth/user-me", { credentials: "include", cache: "no-store" }),
           fetch("/api/viewer/me", { credentials: "include", cache: "no-store" }),
+          fetch("/api/auth/me", { credentials: "include", cache: "no-store" }),
         ]);
         const accountBody = accountResponse.ok ? await accountResponse.json() as { data?: { authenticated?: boolean; user?: { fullName?: string; email?: string } } } : null;
-        const viewerBody = viewerResponse.ok ? await viewerResponse.json() as { data?: { authenticated?: boolean; profile?: { fullName?: string } } } : null;
+        const viewerBody = viewerResponse.ok ? await viewerResponse.json() as { data?: { authenticated?: boolean; dashboardAccess?: boolean; status?: string; profile?: { fullName?: string } } } : null;
+        const adminBody = adminResponse.ok ? await adminResponse.json() as { data?: { authenticated?: boolean; authorized?: boolean; user?: { email?: string } } } : null;
         if (!active) return;
-        const authenticated = Boolean(accountBody?.data?.authenticated || viewerBody?.data?.authenticated);
+        const isAdmin = Boolean(adminBody?.data?.authorized);
+        const isViewer = Boolean(viewerBody?.data?.authenticated);
+        const authenticated = isAdmin || isViewer || Boolean(accountBody?.data?.authenticated);
         const name = viewerBody?.data?.profile?.fullName?.trim()
           || accountBody?.data?.user?.fullName?.trim()
           || accountBody?.data?.user?.email?.trim()
+          || adminBody?.data?.user?.email?.trim()
           || "";
         setIsAuthenticated(authenticated);
         setViewerName(authenticated ? name : "");
+        setAccessRole(isAdmin ? "admin" : isViewer ? (viewerBody?.data?.dashboardAccess ? "viewer" : "viewer-pending") : accountBody?.data?.authenticated ? "user" : "");
       } catch {
-        if (active) { setIsAuthenticated(false); setViewerName(""); }
+        if (active) { setIsAuthenticated(false); setViewerName(""); setAccessRole(""); }
       }
     })();
     return () => { active = false; };
@@ -69,6 +76,7 @@ export function PublicHeader() {
     await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => {});
     setViewerName("");
     setIsAuthenticated(false);
+    setAccessRole("");
     navigate("/", { replace: true });
   }
 
@@ -214,6 +222,9 @@ export function PublicHeader() {
             <UserRound size={16} aria-hidden="true" />
             {text("เข้าสู่ระบบ", "Log in")}
           </Link>
+          {accessRole === "admin" && <Link to="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#00A878] px-3 py-2 text-xs font-bold text-white transition hover:brightness-110"><Building2 size={15} aria-hidden="true" />{text("Dashboard Admin", "Admin Dashboard")}</Link>}
+          {accessRole === "viewer" && <Link to="/viewer/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#00A878] px-3 py-2 text-xs font-bold text-white transition hover:brightness-110"><UserRound size={15} aria-hidden="true" />{text("Dashboard Viewer", "Viewer Dashboard")}</Link>}
+          {accessRole === "viewer-pending" && <Link to="/viewer/status" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#D6A84F] px-3 py-2 text-xs font-bold text-[#F4E8C5]"><UserRound size={15} aria-hidden="true" />{text("สถานะ Viewer", "Viewer status")}</Link>}
           {isAuthenticated && <div className="flex items-center gap-2"><div className="inline-flex min-h-11 max-w-[190px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white" title={viewerName}><UserRound size={16} aria-hidden="true" /><span className="truncate">{viewerName || text("บัญชีผู้ใช้", "Account")}</span></div><button type="button" onClick={logoutViewer} className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/25 px-3 py-2 text-xs font-semibold text-white/85 transition hover:bg-white/10 hover:text-white">{text("ออกจากระบบ", "Log out")}</button></div>}
           {!isAuthenticated && <Link
             to="/register"
@@ -298,6 +309,9 @@ export function PublicHeader() {
                 <UserPlus size={16} aria-hidden="true" />
                 {text("สมัครสมาชิก", "Sign up")}
               </Link>}
+              {accessRole === "admin" && <Link to="/dashboard" onClick={closeMenus} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#00A878] px-3 text-sm font-bold text-white"><Building2 size={16}/>{text("เข้าสู่ Dashboard Admin","Admin Dashboard")}</Link>}
+              {accessRole === "viewer" && <Link to="/viewer/dashboard" onClick={closeMenus} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#00A878] px-3 text-sm font-bold text-white"><UserRound size={16}/>{text("เข้าสู่ Dashboard Viewer","Viewer Dashboard")}</Link>}
+              {accessRole === "viewer-pending" && <Link to="/viewer/status" onClick={closeMenus} className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D6A84F] px-3 text-sm font-bold text-[#F4E8C5]">{text("ตรวจสอบสถานะ Viewer","Viewer status")}</Link>}
               {isAuthenticated ? <div className="flex min-h-11 flex-[2] items-center justify-center gap-2"><span className="min-w-0 flex-1 truncate rounded-full border border-white/20 px-3 py-3 text-center text-sm font-semibold">{viewerName || text("บัญชีผู้ใช้", "Account")}</span><button type="button" onClick={() => { closeMenus(); void logoutViewer(); }} className="min-h-11 rounded-full border border-white/20 px-3 text-xs font-semibold text-white/85">{text("ออกจากระบบ", "Log out")}</button></div> : <Link
                 to="/account/login"
                 onClick={closeMenus}
