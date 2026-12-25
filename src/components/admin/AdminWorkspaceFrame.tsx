@@ -29,17 +29,17 @@ export function AdminWorkspaceFrame({ kind, children }: { kind: WorkspaceKind; c
     tab.exact ? location.pathname === tab.to : location.pathname === tab.to || location.pathname.startsWith(tab.to + "/");
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-4 sm:px-6 lg:px-8">
-      <header className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <header className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700">ADMIN WORKSPACE</p>
         <h1 className="mt-1 text-xl font-bold text-brand-navy sm:text-2xl">{current.title}</h1>
         <p className="mt-1 text-sm text-slate-500">{current.description}</p>
-        <nav className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label={current.title}>
+        <nav className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7" aria-label={current.title}>
           {current.tabs.map((tab) => {
             const Icon = tab.icon;
             const active = isActive(tab);
             return (
               <Link key={tab.to} to={tab.to} aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${active ? "border-[#002d62] bg-[#002d62] text-white" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"}`}>
+                className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-center text-xs font-semibold leading-4 transition ${active ? "border-[#002d62] bg-[#002d62] text-white" : "border-slate-200 bg-slate-50/70 text-slate-600 hover:border-slate-300 hover:bg-white"}`}>
                 <Icon className="h-4 w-4" />{tab.label}
               </Link>
             );
