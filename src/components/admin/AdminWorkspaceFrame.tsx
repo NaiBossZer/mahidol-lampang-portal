@@ -6,7 +6,7 @@ type WorkspaceKind = "activities" | "surveys";
 type WorkspaceTab = { to: string; label: string; icon: LucideIcon; exact?: boolean };
 const activityTabs: WorkspaceTab[] = [
   { to: "/admin/activities", label: "กิจกรรม", icon: Activity, exact: true },
-  { to: "/admin/activities/create", label: "สร้างกิจกรรม", icon: ClipboardCheck, exact: true },
+  { to: "/admin/activities/create", label: "สร้างกิจกรรม + AI Survey", icon: ClipboardCheck, exact: true },
   { to: "/admin/activities/occurrences", label: "รอบกิจกรรม", icon: CalendarDays, exact: true },
   { to: "/admin/activities/photos", label: "ภาพและสื่อ", icon: FileImage, exact: true },
   { to: "/admin/activities/relations", label: "ความสัมพันธ์", icon: Link2, exact: true },
