@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import { CalendarDays, CheckCircle2, ClipboardList, Copy, ExternalLink, ImagePlus, Lightbulb, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -152,6 +153,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
 }
 
 export function ActivitiesManagementPage() {
+  const navigate = useNavigate();
   const [activities, setActivities] = useState<AdminActivity[]>([]);
   const [centers, setCenters] = useState<LearningCenter[]>([]);
   const [q, setQ] = useState("");
@@ -270,15 +272,7 @@ export function ActivitiesManagementPage() {
   }, [activities, q, status]);
 
   function create() {
-    setEdit(null);
-    setForm({ ...blankActivity, activityDate: new Date().toISOString().slice(0, 10) });
-    setSelectedCenters([]);
-    setOrganizers([]);
-    setMedia([]);
-    setSelectedMediaIds([]);
-    setCoverMediaId(null);
-    setFiles([]);
-    setOpen(true);
+    navigate("/admin/activities/create");
   }
 
   async function openEdit(activity: AdminActivity) {
