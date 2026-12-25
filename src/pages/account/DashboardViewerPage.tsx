@@ -10,7 +10,9 @@ type ViewerQuestionScore = {
 };
 type ViewerActivityOutcome = {
   id: string; slug: string; title: string; activityDate: string; respondents: number;
-  averageScore: number | null; answeredScores: number; questionScores: ViewerQuestionScore[];
+  averageScore: number | null; answeredScores: number;
+  sections: Array<{ sectionKey: string; questionCount: number; answeredScores: number; averageScore: number | null }>;
+  questionScores: ViewerQuestionScore[];
 };
 type ViewerDashboardData = {
   publishedActivityCount: number; respondents: number; answeredScores: number;
@@ -93,6 +95,36 @@ export function DashboardViewerPage() {
     };
   }, [filteredActivities]);
 
+  const sectionRows = useMemo(() => {
+    const groups = new Map<string, { key: string; count: number; weightedTotal: number; answers: number }>();
+    for (const activity of filteredActivities) {
+      for (const section of activity.sections ?? []) {
+        if (section.averageScore == null || section.answeredScores <= 0) continue;
+        const current = groups.get(section.sectionKey) ?? { key: section.sectionKey, count: 0, weightedTotal: 0, answers: 0 };
+        current.count += 1;
+        current.weightedTotal += section.averageScore * section.answeredScores;
+        current.answers += section.answeredScores;
+        groups.set(section.sectionKey, current);
+      }
+    }
+    return [...groups.values()].map(item => ({
+      ...item,
+      averageScore: item.answers ? item.weightedTotal / item.answers : 0,
+    })).sort((a, b) => b.averageScore - a.averageScore);
+  }, [filteredActivities]);
+
+  const activityScoreRows = useMemo(() => filteredActivities
+    .filter(item => item.averageScore != null && item.answeredScores > 0)
+    .sort((a, b) => (b.averageScore ?? 0) - (a.averageScore ?? 0)), [filteredActivities]);
+
+  const sectionLabels: Record<string, string> = {
+    satisfaction_content: "เนื้อหาและวิทยากร",
+    satisfaction_practice: "กิจกรรมและการฝึกปฏิบัติ",
+    satisfaction_management: "การบริหารจัดการ",
+    satisfaction_overall: "ความพึงพอใจโดยภาพรวม",
+    general: "ทั่วไป",
+  };
+
   const questionRows = useMemo(() => filteredActivities.flatMap(activity =>
     activity.questionScores
       .filter(item => item.averageScore !== null && item.label.trim())
@@ -143,6 +175,41 @@ export function DashboardViewerPage() {
             <div className="mt-4 flex items-baseline gap-2"><span className="text-3xl font-black tracking-tight text-slate-900">{item.value}</span><span className="text-[11px] font-medium text-slate-400">{item.unit}</span></div>
             <div className="mt-4 h-1 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${["bg-sky-500","bg-violet-500","bg-amber-500","bg-emerald-500"][index]}`} style={{width: loading ? "18%" : "100%"}}/></div>
           </article>)}
+        </section>
+
+        <section className="grid gap-5 xl:grid-cols-2">
+          <article className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,.03)]">
+            <div className="flex items-start justify-between gap-3">
+              <div><p className="text-[10px] font-bold tracking-[.16em] text-slate-400">OVERALL EVALUATION</p><h3 className="mt-1 text-sm font-bold text-slate-900">ผลการประเมินภาพรวม</h3><p className="mt-1 text-xs text-slate-500">คะแนนเฉลี่ยถ่วงน้ำหนักจากแบบประเมินที่เผยแพร่</p></div>
+              <span className="rounded-lg bg-emerald-50 px-3 py-2 text-[10px] font-semibold text-emerald-700">คะแนนเต็ม 5.00</span>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-6">
+              <div className="relative grid h-36 w-36 shrink-0 place-items-center rounded-full" style={{background: `conic-gradient(#0ea5e9 ${Math.max(0, Math.min(100, (filteredStats.averageScore ?? 0) / 5 * 100))}%, #e2e8f0 0)`}}>
+                <div className="grid h-28 w-28 place-items-center rounded-full bg-white text-center"><div><p className="text-3xl font-black text-slate-900">{score(filteredStats.averageScore)}</p><p className="text-[10px] text-slate-400">/ 5.00</p></div></div>
+              </div>
+              <div className="min-w-[160px] flex-1 space-y-3">
+                <div><p className="text-[11px] text-slate-500">ผู้ตอบแบบประเมิน</p><p className="text-lg font-bold text-slate-900">{number(filteredStats.respondents)} <span className="text-xs font-medium text-slate-400">รายการตอบ</span></p></div>
+                <div><p className="text-[11px] text-slate-500">คะแนนที่รวบรวม</p><p className="text-lg font-bold text-slate-900">{number(filteredStats.answeredScores)} <span className="text-xs font-medium text-slate-400">คะแนน</span></p></div>
+              </div>
+            </div>
+          </article>
+          <article className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,.03)]">
+            <div><p className="text-[10px] font-bold tracking-[.16em] text-slate-400">SATISFACTION BY SECTION</p><h3 className="mt-1 text-sm font-bold text-slate-900">คะแนนเฉลี่ยแยกตามหมวดประเมิน</h3><p className="mt-1 text-xs text-slate-500">คำนวณจากคะแนนรายข้อที่เผยแพร่ โดยถ่วงน้ำหนักตามจำนวนคำตอบ</p></div>
+            {sectionRows.length ? <div className="mt-5 space-y-4">{sectionRows.map(item=><div key={item.key}>
+              <div className="mb-1.5 flex items-center justify-between gap-3"><span className="text-xs font-medium text-slate-700">{sectionLabels[item.key] ?? item.key}</span><span className="text-xs font-bold tabular-nums text-emerald-700">{item.averageScore.toFixed(2)} / 5</span></div>
+              <div className="h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500 transition-all" style={{width:`${Math.max(0,Math.min(100,item.averageScore/5*100))}%`}}/></div>
+              <p className="mt-1 text-[10px] text-slate-400">{number(item.answers)} คำตอบ · {number(item.count)} หมวดข้อมูล</p>
+            </div>)}</div> : <p className="py-12 text-center text-xs text-slate-400">ไม่มีข้อมูลคะแนนแยกตามหมวด</p>}
+          </article>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,.03)] sm:p-6">
+          <div><p className="text-[10px] font-bold tracking-[.16em] text-slate-400">ACTIVITY COMPARISON</p><h3 className="mt-1 text-sm font-bold text-slate-900">เปรียบเทียบคะแนนเฉลี่ยรายกิจกรรม</h3><p className="mt-1 text-xs text-slate-500">แสดงเฉพาะกิจกรรมที่มีผลประเมินเผยแพร่</p></div>
+          {activityScoreRows.length ? <div className="mt-5 space-y-4">{activityScoreRows.map(item=><div key={item.id} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(180px,2fr)_70px] sm:items-center">
+            <p className="line-clamp-2 text-xs font-medium leading-5 text-slate-700">{item.title}</p>
+            <div className="h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-sky-500" style={{width:`${Math.max(0,Math.min(100,(item.averageScore ?? 0)/5*100))}%`}}/></div>
+            <p className="text-right text-xs font-bold tabular-nums text-slate-800">{score(item.averageScore)} <span className="text-[10px] font-normal text-slate-400">/ 5</span></p>
+          </div>)}</div> : <p className="py-12 text-center text-xs text-slate-400">ไม่มีข้อมูลเปรียบเทียบคะแนน</p>}
         </section>
 
         <section id="question-scores" className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,.03)] sm:p-6">
