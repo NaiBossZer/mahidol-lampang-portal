@@ -57,7 +57,7 @@ export function PublicHeader() {
         const [accountBody, viewerBody, adminBody] = await Promise.all([
           accountResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; user?: { fullName?: string; email?: string } } } | null>,
           viewerResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; dashboardAccess?: boolean; status?: string; profile?: { fullName?: string } } } | null>,
-          adminResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; authorized?: boolean; isAdmin?: boolean; mfaRequired?: boolean; user?: { email?: string } } } | null>,
+          adminResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; authorized?: boolean; isAdmin?: boolean; mfaRequired?: boolean; user?: { email?: string; fullName?: string | null } } } | null>,
         ]);
         if (!active) return;
         const isAdmin = Boolean(adminBody?.data?.isAdmin === true && (adminBody?.data?.authorized || adminBody?.data?.mfaRequired));
@@ -67,7 +67,7 @@ export function PublicHeader() {
         const name = viewerBody?.data?.profile?.fullName?.trim()
           || accountBody?.data?.user?.fullName?.trim()
           || accountBody?.data?.user?.email?.trim()
-          || adminBody?.data?.user?.email?.trim()
+          || adminBody?.data?.user?.fullName?.trim()\n          || adminBody?.data?.user?.email?.trim()
           || "";
         setIsAuthenticated(authenticated);
         setViewerName(authenticated ? name : "");
