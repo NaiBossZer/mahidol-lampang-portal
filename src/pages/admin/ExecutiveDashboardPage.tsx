@@ -1888,32 +1888,43 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
         </div>
       </main>
       <div>
-        <ActivityReportModal
-          open={reportsOpen}
-          onClose={() => {
-            setReportsOpen(false);
-            setReportSearch("");
-            setIncludeReferenceData(false);
-            setIncludeRespondentDetails(false);
-          }}
-          activity={activity}
-          onActivityChange={setActivity}
-          activities={activities}
-          selectedActivity={selectedActivity}
-          reportSearch={reportSearch}
-          onReportSearchChange={setReportSearch}
-          onPrint={printReport}
-          onExportCSV={exportCSV}
-          reportDetailRows={reportDetailRows}
-          filteredReportRows={filteredReportRows}
-          includeReferenceData={includeReferenceData}
-          onIncludeReferenceDataChange={(value) => {
-            setIncludeReferenceData(value);
-            if (!value) setIncludeRespondentDetails(false);
-          }}
-          includeRespondentDetails={includeRespondentDetails}
-          onIncludeRespondentDetailsChange={setIncludeRespondentDetails}
-        />
+        {isViewer ? (
+          <ViewerAggregateReportModal
+            open={reportsOpen}
+            onClose={() => setReportsOpen(false)}
+            activity={activity}
+            onActivityChange={setActivity}
+            activities={activities}
+            summaries={visibleSurveySummaries}
+          />
+        ) : (
+          <ActivityReportModal
+            open={reportsOpen}
+            onClose={() => {
+              setReportsOpen(false);
+              setReportSearch("");
+              setIncludeReferenceData(false);
+              setIncludeRespondentDetails(false);
+            }}
+            activity={activity}
+            onActivityChange={setActivity}
+            activities={activities}
+            selectedActivity={selectedActivity}
+            reportSearch={reportSearch}
+            onReportSearchChange={setReportSearch}
+            onPrint={printReport}
+            onExportCSV={exportCSV}
+            reportDetailRows={reportDetailRows}
+            filteredReportRows={filteredReportRows}
+            includeReferenceData={includeReferenceData}
+            onIncludeReferenceDataChange={(value) => {
+              setIncludeReferenceData(value);
+              if (!value) setIncludeRespondentDetails(false);
+            }}
+            includeRespondentDetails={includeRespondentDetails}
+            onIncludeRespondentDetailsChange={setIncludeRespondentDetails}
+          />
+        )}
         {!isViewer && commentsOpen && (
           <Modal
             title={`ความคิดเห็นและข้อเสนอแนะทั้งหมด • ${comments.length} ความคิดเห็น`}
@@ -1975,6 +1986,93 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
     </div>
   );
 }
+function ViewerAggregateReportModal({
+  open,
+  onClose,
+  activity,
+  onActivityChange,
+  activities,
+  summaries,
+}: {
+  open: boolean;
+  onClose: () => void;
+  activity: string;
+  onActivityChange: (value: string) => void;
+  activities: AdminDashboardData["activities"];
+  summaries: ActivitySurveySummary[];
+}) {
+  if (!open) return null;
+  const summary = summaries.find((item) => item.activityId === activity) ?? null;
+  const selected = activities.find((item) => item.id === activity);
+  const rows = summary?.questionScores ?? [];
+  const exportCsv = () => {
+    const escapeCsv = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+    const content = [
+      ["กิจกรรม", "หมวดคำถาม", "ข้อคำถาม", "คะแนนเฉลี่ย", "จำนวนคำตอบคะแนน"],
+      ...rows.map((row) => [
+        selected?.title ?? summary?.title ?? "",
+        row.sectionKey,
+        row.label,
+        row.averageScore ?? "",
+        row.answeredScores,
+      ]),
+    ].map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    const blob = new Blob(["\\uFEFF", content], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `Mahidol_Lampang_Public_Aggregate_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <Modal title="รายงานผลสัมฤทธิ์รายกิจกรรม" onClose={onClose} wide>
+      <div className="space-y-4 bg-[#fafafa] p-4">
+        <label className="flex max-w-2xl flex-col gap-1 text-xs font-semibold text-slate-600">
+          เลือกกิจกรรมที่เผยแพร่
+          <select value={activity} onChange={(event) => onActivityChange(event.target.value)} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm">
+            <option value="ALL">เลือกกิจกรรม...</option>
+            {activities.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+          </select>
+        </label>
+        {summary ? (
+          <>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-slate-200 bg-white p-3">
+                <p className="text-xs text-slate-500">ผู้ตอบแบบประเมิน</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">{formatNumber(summary.respondents)} คน</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-3">
+                <p className="text-xs text-slate-500">จำนวนคำตอบคะแนน</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">{formatNumber(summary.answeredScores)}</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-3">
+                <p className="text-xs text-slate-500">คะแนนเฉลี่ย</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">{summary.averageScore?.toFixed(2) ?? "—"} / 5</p>
+              </div>
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full min-w-[640px] text-sm">
+                <thead className="bg-slate-50 text-slate-600"><tr><th className="px-3 py-3 text-left">หมวดคำถาม</th><th className="px-3 py-3 text-left">ข้อคำถาม</th><th className="px-3 py-3 text-right">คะแนนเฉลี่ย</th><th className="px-3 py-3 text-right">จำนวนคำตอบ</th></tr></thead>
+                <tbody>
+                  {rows.map((row) => <tr key={row.questionId} className="border-t border-slate-100"><td className="px-3 py-3">{row.sectionKey}</td><td className="px-3 py-3">{row.label}</td><td className="px-3 py-3 text-right font-semibold">{row.averageScore?.toFixed(2) ?? "—"}</td><td className="px-3 py-3 text-right">{formatNumber(row.answeredScores)}</td></tr>)}
+                  {!rows.length && <tr><td colSpan={4} className="px-3 py-10 text-center text-slate-400">ยังไม่มีคะแนนรายข้อที่เผยแพร่</td></tr>}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex justify-end">
+              <button type="button" onClick={exportCsv} disabled={!rows.length} className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"><Download className="h-4 w-4" />ส่งออก CSV (ข้อมูลสรุป)</button>
+            </div>
+          </>
+        ) : <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">เลือกกิจกรรมเพื่อดูรายงานคะแนนสรุป</div>}
+        <p className="text-[11px] text-slate-400">รายงานนี้แสดงเฉพาะข้อมูลสรุป ไม่รวมข้อมูลรายบุคคลหรือข้อความความคิดเห็นของผู้ตอบ</p>
+      </div>
+    </Modal>
+  );
+}
+
 function CommentsContent({ comments }: { comments: string[] }) {
   const [search, setSearch] = useState("");
   const filtered = comments.filter((c) => c.toLowerCase().includes(search.toLowerCase()));
