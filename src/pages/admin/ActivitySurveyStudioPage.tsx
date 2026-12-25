@@ -119,13 +119,12 @@ export function ActivitySurveyStudioPage() {
         <header className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#002d62] via-[#0c2340] to-[#00193c] px-5 py-6 text-white shadow-sm sm:px-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold tracking-[0.16em] text-[#d7e2ff]"><Sparkles className="h-3.5 w-3.5 text-sky-300" /> ACTIVITY + AI SURVEY STUDIO</div>
-              <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-[30px]">สร้างกิจกรรม & AI Survey</h1>
-              <p className="mt-1 text-sm leading-6 text-[#d7e2ff]">Workflow เดียวสำหรับสร้างข้อมูลกิจกรรม → วิเคราะห์ด้วย AI → สร้างแบบประเมิน → ADMIN ทวนสอบ → ยืนยัน</p>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-[30px]">เพิ่มกิจกรรม</h1>
+              <p className="mt-1 text-sm leading-6 text-[#d7e2ff]">กรอกข้อมูลกิจกรรมตามขั้นตอน ระบบจะช่วยวิเคราะห์เอกสารและจัดทำแบบประเมินในขั้นตอนถัดไป</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <div className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5"><div className="flex items-center gap-2 text-xs font-semibold"><ShieldCheck className="h-4 w-4 text-[#95f8a7]" /> Human-in-the-loop</div><p className="mt-0.5 text-[11px] text-white/70">RBAC · Approval · Audit</p></div>
-              <Link to="/admin/activities" className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20"><ArrowLeft className="h-4 w-4" /> Activity Data</Link>
+              <Link to="/admin/activities" className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20"><ArrowLeft className="h-4 w-4" /> กลับไปหน้ากิจกรรม</Link>
             </div>
           </div>
         </header>
