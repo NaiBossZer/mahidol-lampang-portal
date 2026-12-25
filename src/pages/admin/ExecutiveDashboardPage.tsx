@@ -1513,11 +1513,11 @@ export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "v
               <p className="text-[11px] text-slate-500">ภาพรวมคะแนน</p>
               <div className="mt-0.5 flex items-baseline gap-2">
                 <span className="text-2xl font-bold text-slate-900">
-                  {overall === null ? "-" : overall.toFixed(2)}
+                  {effectiveOverall === null ? "-" : effectiveOverall.toFixed(2)}
                 </span>
                 <span className="text-[11px] text-slate-400">/ 5.00</span>
               </div>
-              <span className="mt-0.5 text-[11px] font-medium text-sky-600">ระดับ {level}</span>
+              <span className="mt-0.5 text-[11px] font-medium text-sky-600">ระดับ {effectiveLevel}</span>
             </div>
           </div>
         </section>
