@@ -479,7 +479,7 @@ export function ActivitiesManagementPage() {
                 <th className="w-[18%] px-2 py-3 text-left">สถานที่</th>
                 <th className="w-[10%] px-2 py-3 text-center">ผู้เข้าร่วม</th>
                 <th className="w-[10%] px-2 py-3 text-center">สถานะ</th>
-                <th className="w-[19%] px-2 py-3 text-center">จัดการ</th>
+                <th className="w-[132px] min-w-[132px] px-2 py-3 text-center">จัดการ</th>
               </tr>
             </AdminTableHeader>
             <tbody className="divide-y divide-slate-100">
