@@ -2,7 +2,7 @@ import { getSupabaseRestConfig, json, methodNotAllowed, supabaseRest } from "../
 import { getAccessToken, getSupabaseUser, isAdminRole } from "../auth/_shared";
 
 type Env = Record<string, unknown>;
-type ActivityRow = { id: string; title: string; slug: string; activity_date: string | null; status: string; featured_image?: string | null };
+type ActivityRow = { id: string; title: string; slug: string; activity_date: string | null; status: string; featured_image?: string | null; summary?: string | null; objective?: string | null; process?: string | null; outcome?: string | null; impact?: string | null };
 type SurveySummary = { respondents?: number; answeredScores?: number; averageScore?: number | null; sections?: Array<{ sectionKey?: string; questionCount?: number; answeredScores?: number; averageScore?: number | null }> };
 type SurveyDetails = {
   questionScores?: Array<{
@@ -30,7 +30,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     const accessRows = await accessResponse.json() as Array<{ status?: string }>;
     if (accessRows[0]?.status !== "approved") return json({ success: false, error: "Forbidden" }, 403);
     const rows = await supabaseRest<ActivityRow[]>(env, "activities", {
-      select: "id,title,slug,activity_date,status,featured_image",
+      select: "id,title,slug,activity_date,status,featured_image,summary,objective,process,outcome,impact",
       status: "eq.published",
       order: "activity_date.desc",
     });
@@ -74,6 +74,11 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
         slug: String(activity.slug ?? ""),
         activityDate: String(activity.activity_date ?? ""),
         featuredImage: activity.featured_image ? String(activity.featured_image) : null,
+        summary: activity.summary ? String(activity.summary) : null,
+        objective: activity.objective ? String(activity.objective) : null,
+        process: activity.process ? String(activity.process) : null,
+        outcome: activity.outcome ? String(activity.outcome) : null,
+        impact: activity.impact ? String(activity.impact) : null,
         respondents: Math.max(0, Number(surveySummary?.respondents ?? 0)),
         answeredScores: Math.max(0, Number(surveySummary?.answeredScores ?? 0)),
         averageScore: surveySummary?.averageScore == null ? null : Number(surveySummary.averageScore),
