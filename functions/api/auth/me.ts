@@ -15,14 +15,17 @@ async function handleGet({ request, env }: PagesContext): Promise<Response> {
   const user = await getSupabaseUser(request, env);
   if (!user) return json({ success: false, data: { authenticated: false } }, 401);
 
-  // AAL1 is an expected state before the TOTP challenge, not a Worker exception.
-  if (!hasAal2(request)) {
-    return json({ success: false, data: { authenticated: true, mfaRequired: true, aal: "aal1" } }, 428);
+  // Resolve the role before MFA. Non-admin accounts must never be mistaken
+  // for Admin merely because their authenticated session is at AAL1.
+  const roleValue = user.app_metadata?.role;
+  const isAdmin = isAdminRole(roleValue);
+  if (!isAdmin) {
+    return json({ success: false, data: { authenticated: true, authorized: false, isAdmin: false } }, 403);
   }
 
-  const roleValue = user.app_metadata?.role;
-  if (!isAdminRole(roleValue)) {
-    return json({ success: false, data: { authenticated: true, authorized: false } }, 403);
+  // AAL1 is an expected state before the Admin TOTP challenge.
+  if (!hasAal2(request)) {
+    return json({ success: false, data: { authenticated: true, authorized: false, isAdmin: true, mfaRequired: true, aal: "aal1", user: { id: user.id, email: user.email ?? null, fullName: String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "").trim() || null } } }, 428);
   }
 
   return json({
@@ -30,7 +33,10 @@ async function handleGet({ request, env }: PagesContext): Promise<Response> {
     data: {
       authenticated: true,
       authorized: true,
-      user: { id: user.id, email: user.email ?? null },
+      isAdmin: true,
+      mfaRequired: false,
+      aal: "aal2",
+      user: { id: user.id, email: user.email ?? null, fullName: String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "").trim() || null },
       role: roleValue,
       permissions: permissionsForRole(roleValue),
     },

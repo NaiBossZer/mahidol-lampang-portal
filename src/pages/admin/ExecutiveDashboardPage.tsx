@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Activity as ActivityIcon,
   Calendar,
@@ -208,12 +209,14 @@ function OverallGauge({
   participants,
   responseRate,
   level,
+  showAdminMetrics = true,
 }: {
   scoreValue: number | null;
   respondents: number;
   participants: number;
   responseRate: number | null;
   level: string;
+  showAdminMetrics?: boolean;
 }) {
   const percentage = scoreValue === null ? 0 : Math.min(100, (scoreValue / 5) * 100);
   return (
@@ -253,16 +256,10 @@ function OverallGauge({
             label="ผู้ตอบแบบประเมิน"
             value={`${formatNumber(respondents)} คน`}
           />
-          <Metric
-            icon="groups"
-            label="ผู้เข้าร่วมกิจกรรม"
-            value={`${formatNumber(participants)} คน`}
-          />
-          <Metric
-            icon="sync"
-            label="Response Rate"
-            value={responseRate === null ? "-" : `${Math.min(100, responseRate).toFixed(1)}%`}
-          />
+          {showAdminMetrics && <>
+            <Metric icon="groups" label="ผู้เข้าร่วมกิจกรรม" value={`${formatNumber(participants)} คน`} />
+            <Metric icon="sync" label="Response Rate" value={responseRate === null ? "-" : `${Math.min(100, responseRate).toFixed(1)}%`} />
+          </>}
         </div>
       </div>
     </Card>
@@ -329,6 +326,7 @@ function KpiCard({
   suffix,
   onClick,
   iconClass,
+  disabled = false,
 }: {
   icon: ReactNode;
   label: string;
@@ -336,12 +334,15 @@ function KpiCard({
   suffix?: string;
   onClick?: () => void;
   iconClass: string;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-xs transition-all hover:border-slate-300 hover:shadow-sm"
+      disabled={disabled}
+      aria-disabled={disabled}
+      className="group flex w-full min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-xs transition-all hover:border-slate-300 hover:shadow-sm disabled:cursor-default disabled:hover:border-slate-200 disabled:hover:shadow-xs"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -365,7 +366,19 @@ function KpiCard({
   );
 }
 
-export function ExecutiveDashboardPage() {
+type ViewerDashboardPayload = {
+  activities: Array<{
+    id: string; slug: string; title: string; activityDate: string; featuredImage?: string | null;
+    summary?: string | null; objective?: string | null; process?: string | null; outcome?: string | null; impact?: string | null;
+    respondents: number; answeredScores: number; averageScore: number | null;
+    sections: Array<{ sectionKey: string; questionCount: number; answeredScores: number; averageScore: number | null }>;
+    questionScores: Array<{ questionId: string; sectionKey: string; orderIndex: number; label: string; answeredScores: number; averageScore: number | null }>;
+  }>;
+};
+
+export function ExecutiveDashboardPage({ mode = "admin" }: { mode?: "admin" | "viewer" }) {
+  const isViewer = mode === "viewer";
+  const navigate = useNavigate();
   const [data, setData] = useState<AdminDashboardData | null>(null);
   const [activitySurveySummaries, setActivitySurveySummaries] = useState<ActivitySurveySummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -392,19 +405,58 @@ export function ExecutiveDashboardPage() {
     silent ? setRefreshing(true) : setLoading(true);
     setError("");
     try {
-      const [dashboardData, scoreResponse] = await Promise.all([
-        getAdminDashboardData(),
-        fetch("/api/admin/activity-survey-summaries", {
-          credentials: "include",
-          headers: { Accept: "application/json" },
-        }),
-      ]);
-      setData(dashboardData);
-      if (scoreResponse.ok) {
-        const scorePayload = await scoreResponse.json();
-        setActivitySurveySummaries(Array.isArray(scorePayload.data) ? scorePayload.data : []);
+      if (isViewer) {
+        const accessResponse = await fetch("/api/viewer/me", { credentials: "include", cache: "no-store" });
+        if (accessResponse.status === 401) {
+          navigate("/account/login", { replace: true });
+          return;
+        }
+        const accessPayload = await accessResponse.json().catch(() => ({}));
+        if (!accessResponse.ok || !accessPayload.data?.dashboardAccess) {
+          navigate("/viewer/status", { replace: true });
+          return;
+        }
+        const response = await fetch("/api/viewer/dashboard", { credentials: "include", cache: "no-store" });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload.success || !payload.data) {
+          throw new Error(payload.error || "ไม่สามารถโหลดข้อมูล Dashboard Viewer ได้");
+        }
+        const publicData = payload.data as ViewerDashboardPayload;
+        const publicActivities = publicData.activities ?? [];
+        const safeDashboardData = {
+          activities: publicActivities.map((item) => ({
+            id: item.id, title: item.title, activity_date: item.activityDate || "1970-01-01",
+            category: "กิจกรรม", status: "published", featured_image: item.featuredImage ?? null,
+            summary: item.summary ?? null, objective: item.objective ?? null, process: item.process ?? null,
+            outcome: item.outcome ?? null, impact: item.impact ?? null,
+          })),
+          occurrences: publicActivities.map((item) => ({
+            id: `viewer-${item.id}`, activity_id: item.id, occurrence_no: 1,
+            start_at: item.activityDate || "1970-01-01", status: "completed" as const, participant_count: 0,
+          })),
+          learningCenters: [], organizations: [], surveys: [], surveyQuestions: [],
+          responses: [], surveyAnswers: [], activityLearningCenters: [], activityOrganizers: [], activityMedia: [],
+        } as unknown as AdminDashboardData;
+        setData(safeDashboardData);
+        setActivitySurveySummaries(publicActivities.map((item) => ({
+          activityId: item.id, title: item.title, respondents: item.respondents,
+          answeredScores: item.answeredScores, averageScore: item.averageScore,
+          sections: item.sections ?? [], questionScores: item.questionScores ?? [], channelDistribution: [],
+        })));
       } else {
-        setActivitySurveySummaries([]);
+        const [dashboardData, scoreResponse] = await Promise.all([
+          getAdminDashboardData(),
+          fetch("/api/admin/activity-survey-summaries", {
+            credentials: "include", headers: { Accept: "application/json" },
+          }),
+        ]);
+        setData(dashboardData);
+        if (scoreResponse.ok) {
+          const scorePayload = await scoreResponse.json();
+          setActivitySurveySummaries(Array.isArray(scorePayload.data) ? scorePayload.data : []);
+        } else {
+          setActivitySurveySummaries([]);
+        }
       }
       setLoadedAt(new Date().toISOString());
     } catch (e) {
@@ -416,7 +468,7 @@ export function ExecutiveDashboardPage() {
   };
   useEffect(() => {
     void load();
-  }, []);
+  }, [isViewer, navigate]);
   const years = useMemo(
     () =>
       [...new Set((data?.occurrences ?? []).map((x) => new Date(x.start_at).getFullYear()))]
@@ -469,8 +521,8 @@ export function ExecutiveDashboardPage() {
   const selectedActivity =
     activity === "ALL" ? null : (data?.activities.find((a) => a.id === activity) ?? null);
   const visibleSurveySummaries = activity === "ALL"
-    ? activitySurveySummaries
-    : activitySurveySummaries.filter((summary) => summary.activityId === activity);
+    ? activitySurveySummaries.filter((summary) => activityIds.has(summary.activityId))
+    : activitySurveySummaries.filter((summary) => summary.activityId === activity && activityIds.has(summary.activityId));
   useEffect(() => {
     if (activity !== "ALL" && !activityIds.has(activity)) setActivity("ALL");
   }, [activity, activityIds]);
@@ -566,21 +618,57 @@ export function ExecutiveDashboardPage() {
   const selectedSurveyDetails = activity === "ALL"
     ? null
     : visibleSurveySummaries.find((summary) => summary.activityId === activity) ?? null;
-  const questionScores = selectedSurveyDetails?.questionScores?.length
-    ? selectedSurveyDetails.questionScores
-        .filter((item) => item.averageScore !== null)
-        .map((item) => ({
-          field: item.questionId,
-          questionId: item.questionId,
-          surveyId: activity,
-          sectionKey: item.sectionKey,
-          orderIndex: item.orderIndex,
-          label: item.label,
-          value: Number(item.averageScore),
-          respondentCount: item.answeredScores,
-        }))
-        .sort((a, b) => b.value - a.value)
-    : computedQuestionScores;
+  // Viewer ALL mode has no single survey. Aggregate public question-level
+  // statistics across published activities, weighted by the number of answers.
+  const viewerAllQuestionScores = useMemo(() => {
+    const grouped = new Map<string, {
+      sectionKey: string; label: string; answeredScores: number; weightedScore: number;
+      orderIndex: number; questionIds: string[];
+    }>();
+    for (const summary of visibleSurveySummaries) {
+      for (const item of summary.questionScores ?? []) {
+        if (item.averageScore === null || !Number.isFinite(Number(item.averageScore))) continue;
+        const key = `${item.sectionKey}::${item.label.trim().toLocaleLowerCase()}`;
+        const current = grouped.get(key) ?? {
+          sectionKey: item.sectionKey, label: item.label, answeredScores: 0,
+          weightedScore: 0, orderIndex: item.orderIndex, questionIds: [],
+        };
+        const count = Math.max(0, Number(item.answeredScores) || 0);
+        current.answeredScores += count;
+        current.weightedScore += Number(item.averageScore) * count;
+        current.orderIndex = Math.min(current.orderIndex, item.orderIndex);
+        current.questionIds.push(item.questionId);
+        grouped.set(key, current);
+      }
+    }
+    return [...grouped.entries()].map(([key, item]) => ({
+      field: key, questionId: item.questionIds.join(","), surveyId: "ALL",
+      sectionKey: item.sectionKey, orderIndex: item.orderIndex, label: item.label,
+      value: item.answeredScores ? item.weightedScore / item.answeredScores : 0,
+      respondentCount: item.answeredScores,
+    })).filter((item) => item.respondentCount > 0).sort((a, b) => b.value - a.value);
+  }, [visibleSurveySummaries]);
+  const questionScores = isViewer
+    ? activity === "ALL"
+      ? viewerAllQuestionScores
+      : (selectedSurveyDetails?.questionScores ?? [])
+          .filter((item) => item.averageScore !== null)
+          .map((item) => ({
+            field: item.questionId, questionId: item.questionId, surveyId: activity,
+            sectionKey: item.sectionKey, orderIndex: item.orderIndex, label: item.label,
+            value: Number(item.averageScore), respondentCount: item.answeredScores,
+          }))
+          .sort((a, b) => b.value - a.value)
+    : selectedSurveyDetails?.questionScores?.length
+      ? selectedSurveyDetails.questionScores
+          .filter((item) => item.averageScore !== null)
+          .map((item) => ({
+            field: item.questionId, questionId: item.questionId, surveyId: activity,
+            sectionKey: item.sectionKey, orderIndex: item.orderIndex, label: item.label,
+            value: Number(item.averageScore), respondentCount: item.answeredScores,
+          }))
+          .sort((a, b) => b.value - a.value)
+      : computedQuestionScores;
   const sectionTitles: Record<string, string> = {
     satisfaction_content: "เนื้อหาและวิทยากร",
     satisfaction_practice: "กิจกรรมและการฝึกปฏิบัติ",
@@ -593,7 +681,7 @@ export function ExecutiveDashboardPage() {
     current.push(item);
     groupedQuestionScores.set(item.sectionKey, current);
   }
-  const scoreGroups = selectedSurveyDetails?.questionScores?.length
+  const scoreGroups = (isViewer ? questionScores.length > 0 : Boolean(selectedSurveyDetails?.questionScores?.length))
     ? [...groupedQuestionScores.entries()].map(([key, items]) => ({
         key,
         title: sectionTitles[key] ?? key,
@@ -1412,13 +1500,13 @@ export function ExecutiveDashboardPage() {
                       : "รวมตามตัวกรอง"}
                   </strong>
                 </span>
-                <span className="inline-flex items-center gap-1.5">
+                {!isViewer && <span className="inline-flex items-center gap-1.5">
                   <Users className="h-4 w-4 text-slate-400" />
                   ผู้เข้าร่วม:{" "}
                   <strong className="font-semibold text-slate-800">
                     {formatNumber(participants)} คน
                   </strong>
-                </span>
+                </span>}
               </div>
             </div>
             <div className="flex min-w-[180px] flex-col justify-center border-t border-slate-100 bg-slate-50 p-3.5 md:border-l md:border-t-0">
@@ -1473,36 +1561,47 @@ export function ExecutiveDashboardPage() {
           </section>
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard
+          {isViewer && <KpiCard
+            icon={<ActivityIcon className="h-5 w-5" />}
+            label="กิจกรรมที่เผยแพร่"
+            value={formatNumber(activities.length)}
+            suffix="กิจกรรม"
+            disabled
+            iconClass="bg-sky-50 text-sky-600"
+          />}
+          {!isViewer && <KpiCard
             icon={<Users className="h-5 w-5" />}
             label="ผู้เข้าร่วมกิจกรรม"
             value={formatNumber(participants)}
             suffix="คน"
             onClick={() => setKpiMetric("ผู้เข้าร่วมกิจกรรม")}
             iconClass="bg-sky-50 text-sky-600"
-          />
+          />}
           <KpiCard
             icon={<CheckCircle2 className="h-5 w-5" />}
             label="ผู้ตอบแบบประเมิน"
-            value={formatNumber(responseCount)}
+            value={formatNumber(isViewer ? effectiveResponseCount : responseCount)}
             suffix="คน"
-            onClick={() => setKpiMetric("ผู้ตอบแบบประเมิน")}
+            disabled={isViewer}
+            onClick={isViewer ? undefined : () => setKpiMetric("ผู้ตอบแบบประเมิน")}
             iconClass="bg-indigo-50 text-indigo-600"
           />
-          <KpiCard
+          {!isViewer && (<KpiCard
             icon={<ActivityIcon className="h-5 w-5" />}
             label="อัตราการตอบกลับ"
+            disabled={isViewer}
             value={responseRate === null ? "-" : Math.min(100, responseRate).toFixed(1)}
             suffix="%"
-            onClick={() => setKpiMetric("อัตราการตอบกลับ")}
+            onClick={isViewer ? undefined : () => setKpiMetric("อัตราการตอบกลับ")}
             iconClass="bg-teal-50 text-teal-600"
-          />
+          /> )}
           <KpiCard
             icon={<Star className="h-5 w-5" />}
             label="คะแนนประเมินเฉลี่ย"
+            disabled={isViewer}
             value={effectiveOverall === null ? "-" : effectiveOverall.toFixed(2)}
             suffix="/ 5.00"
-            onClick={() => setKpiMetric("คะแนนประเมินเฉลี่ย")}
+            onClick={isViewer ? undefined : () => setKpiMetric("คะแนนประเมินเฉลี่ย")}
             iconClass="bg-amber-50 text-amber-500"
           />
         </div>
@@ -1515,6 +1614,7 @@ export function ExecutiveDashboardPage() {
               participants={participants}
               responseRate={responseRate}
               level={effectiveLevel}
+              showAdminMetrics={!isViewer}
             />
             {visibleSurveySummaries.length > 0 && (
               <Card
@@ -1553,7 +1653,7 @@ export function ExecutiveDashboardPage() {
                 </div>
               </Card>
             )}
-            <Card
+            {!isViewer && <Card
               title="ข้อมูลทั่วไปของผู้ตอบแบบสอบถาม (Respondent Profile)"
               right={
                 <div className="relative">
@@ -1610,7 +1710,7 @@ export function ExecutiveDashboardPage() {
                   )}
                 </div>
               </div>
-            </Card>
+            </Card>}
             <Card
               title="ภาพกิจกรรมล่าสุด (Recent Activity Photos)"
               right={
@@ -1728,7 +1828,7 @@ export function ExecutiveDashboardPage() {
                 )}
               </div>
             </Card>
-            <Card
+            {!isViewer && <Card
               title="ช่องทางการรับรู้กิจกรรม (Activity Awareness Channels)"
               right={
                 <span className="text-[11px] font-medium text-slate-400">
@@ -1764,10 +1864,10 @@ export function ExecutiveDashboardPage() {
                   </p>
                 )}
               </div>
-            </Card>
+            </Card>}
           </div>
           <div className="space-y-2.5 lg:col-span-3">
-            <Card title="การกระจายคะแนน (Score Distribution)">
+            {!isViewer && <Card title="การกระจายคะแนน (Score Distribution)">
               <div className="space-y-3 p-3.5">
                 {scoreDistribution.map((x, i) => (
                   <div key={x.value} className="flex items-center gap-2 text-[11px]">
@@ -1784,7 +1884,7 @@ export function ExecutiveDashboardPage() {
                   </div>
                 ))}
               </div>
-            </Card>
+            </Card>}
             <Card title="ประเด็นสำคัญ (Key Findings)">
               <div className="space-y-2.5 p-3.5">
                 <div className="rounded-lg bg-emerald-50 p-3">
@@ -1807,7 +1907,7 @@ export function ExecutiveDashboardPage() {
                 </div>
               </div>
             </Card>
-            <Card
+            {!isViewer && <Card
               title="ความคิดเห็นจากผู้ตอบ (Respondent Feedback)"
               right={
                 <button
@@ -1830,38 +1930,49 @@ export function ExecutiveDashboardPage() {
                   <p className="py-8 text-center text-[11px] text-slate-400">ไม่มีความคิดเห็น</p>
                 )}
               </div>
-            </Card>
+            </Card>}
           </div>
         </div>
       </main>
       <div>
-        <ActivityReportModal
-          open={reportsOpen}
-          onClose={() => {
-            setReportsOpen(false);
-            setReportSearch("");
-            setIncludeReferenceData(false);
-            setIncludeRespondentDetails(false);
-          }}
-          activity={activity}
-          onActivityChange={setActivity}
-          activities={activities}
-          selectedActivity={selectedActivity}
-          reportSearch={reportSearch}
-          onReportSearchChange={setReportSearch}
-          onPrint={printReport}
-          onExportCSV={exportCSV}
-          reportDetailRows={reportDetailRows}
-          filteredReportRows={filteredReportRows}
-          includeReferenceData={includeReferenceData}
-          onIncludeReferenceDataChange={(value) => {
-            setIncludeReferenceData(value);
-            if (!value) setIncludeRespondentDetails(false);
-          }}
-          includeRespondentDetails={includeRespondentDetails}
-          onIncludeRespondentDetailsChange={setIncludeRespondentDetails}
-        />
-        {commentsOpen && (
+        {isViewer ? (
+          <ViewerAggregateReportModal
+            open={reportsOpen}
+            onClose={() => setReportsOpen(false)}
+            activity={activity}
+            onActivityChange={setActivity}
+            activities={activities}
+            summaries={visibleSurveySummaries}
+          />
+        ) : (
+          <ActivityReportModal
+            open={reportsOpen}
+            onClose={() => {
+              setReportsOpen(false);
+              setReportSearch("");
+              setIncludeReferenceData(false);
+              setIncludeRespondentDetails(false);
+            }}
+            activity={activity}
+            onActivityChange={setActivity}
+            activities={activities}
+            selectedActivity={selectedActivity}
+            reportSearch={reportSearch}
+            onReportSearchChange={setReportSearch}
+            onPrint={printReport}
+            onExportCSV={exportCSV}
+            reportDetailRows={reportDetailRows}
+            filteredReportRows={filteredReportRows}
+            includeReferenceData={includeReferenceData}
+            onIncludeReferenceDataChange={(value) => {
+              setIncludeReferenceData(value);
+              if (!value) setIncludeRespondentDetails(false);
+            }}
+            includeRespondentDetails={includeRespondentDetails}
+            onIncludeRespondentDetailsChange={setIncludeRespondentDetails}
+          />
+        )}
+        {!isViewer && commentsOpen && (
           <Modal
             title={`ความคิดเห็นและข้อเสนอแนะทั้งหมด • ${comments.length} ความคิดเห็น`}
             onClose={() => setCommentsOpen(false)}
@@ -1869,7 +1980,7 @@ export function ExecutiveDashboardPage() {
             <CommentsContent comments={comments} />
           </Modal>
         )}
-        {kpiMetric && (
+        {!isViewer && kpiMetric && (
           <Modal title={`รายละเอียดตัวชี้วัด: ${kpiMetric}`} onClose={() => setKpiMetric(null)}>
             <div className="space-y-4 p-5">
               <div className="rounded-xl border border-sky-100 bg-sky-50 p-4">
@@ -1922,6 +2033,93 @@ export function ExecutiveDashboardPage() {
     </div>
   );
 }
+function ViewerAggregateReportModal({
+  open,
+  onClose,
+  activity,
+  onActivityChange,
+  activities,
+  summaries,
+}: {
+  open: boolean;
+  onClose: () => void;
+  activity: string;
+  onActivityChange: (value: string) => void;
+  activities: AdminDashboardData["activities"];
+  summaries: ActivitySurveySummary[];
+}) {
+  if (!open) return null;
+  const summary = summaries.find((item) => item.activityId === activity) ?? null;
+  const selected = activities.find((item) => item.id === activity);
+  const rows = summary?.questionScores ?? [];
+  const exportCsv = () => {
+    const escapeCsv = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+    const content = [
+      ["กิจกรรม", "หมวดคำถาม", "ข้อคำถาม", "คะแนนเฉลี่ย", "จำนวนคำตอบคะแนน"],
+      ...rows.map((row) => [
+        selected?.title ?? summary?.title ?? "",
+        row.sectionKey,
+        row.label,
+        row.averageScore ?? "",
+        row.answeredScores,
+      ]),
+    ].map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", content], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `Mahidol_Lampang_Public_Aggregate_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <Modal title="รายงานผลสัมฤทธิ์รายกิจกรรม" onClose={onClose} wide>
+      <div className="space-y-4 bg-[#fafafa] p-4">
+        <label className="flex max-w-2xl flex-col gap-1 text-xs font-semibold text-slate-600">
+          เลือกกิจกรรมที่เผยแพร่
+          <select value={activity} onChange={(event) => onActivityChange(event.target.value)} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm">
+            <option value="ALL">เลือกกิจกรรม...</option>
+            {activities.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+          </select>
+        </label>
+        {summary ? (
+          <>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-slate-200 bg-white p-3">
+                <p className="text-xs text-slate-500">ผู้ตอบแบบประเมิน</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">{formatNumber(summary.respondents)} คน</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-3">
+                <p className="text-xs text-slate-500">จำนวนคำตอบคะแนน</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">{formatNumber(summary.answeredScores)}</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-3">
+                <p className="text-xs text-slate-500">คะแนนเฉลี่ย</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">{summary.averageScore?.toFixed(2) ?? "—"} / 5</p>
+              </div>
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full min-w-[640px] text-sm">
+                <thead className="bg-slate-50 text-slate-600"><tr><th className="px-3 py-3 text-left">หมวดคำถาม</th><th className="px-3 py-3 text-left">ข้อคำถาม</th><th className="px-3 py-3 text-right">คะแนนเฉลี่ย</th><th className="px-3 py-3 text-right">จำนวนคำตอบ</th></tr></thead>
+                <tbody>
+                  {rows.map((row) => <tr key={row.questionId} className="border-t border-slate-100"><td className="px-3 py-3">{row.sectionKey}</td><td className="px-3 py-3">{row.label}</td><td className="px-3 py-3 text-right font-semibold">{row.averageScore?.toFixed(2) ?? "—"}</td><td className="px-3 py-3 text-right">{formatNumber(row.answeredScores)}</td></tr>)}
+                  {!rows.length && <tr><td colSpan={4} className="px-3 py-10 text-center text-slate-400">ยังไม่มีคะแนนรายข้อที่เผยแพร่</td></tr>}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex justify-end">
+              <button type="button" onClick={exportCsv} disabled={!rows.length} className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"><Download className="h-4 w-4" />ส่งออก CSV (ข้อมูลสรุป)</button>
+            </div>
+          </>
+        ) : <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">เลือกกิจกรรมเพื่อดูรายงานคะแนนสรุป</div>}
+        <p className="text-[11px] text-slate-400">รายงานนี้แสดงเฉพาะข้อมูลสรุป ไม่รวมข้อมูลรายบุคคลหรือข้อความความคิดเห็นของผู้ตอบ</p>
+      </div>
+    </Modal>
+  );
+}
+
 function CommentsContent({ comments }: { comments: string[] }) {
   const [search, setSearch] = useState("");
   const filtered = comments.filter((c) => c.toLowerCase().includes(search.toLowerCase()));

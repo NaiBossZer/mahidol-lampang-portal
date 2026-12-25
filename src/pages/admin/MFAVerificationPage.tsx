@@ -29,7 +29,7 @@ export function MFAVerificationPage() {
   const redirect =
     target?.startsWith("/admin") || target === "/dashboard" || target === "/"
       ? target
-      : "/dashboard";
+      : "/";
 
   const [factorId, setFactorId] = useState("");
   const [qr, setQr] = useState("");

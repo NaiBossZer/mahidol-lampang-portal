@@ -79,7 +79,7 @@ export async function getSupabaseUser(request: Request, env: Record<string, unkn
   const legacyRole = user.app_metadata?.role;
   const hasLegacyAdminRole =
     typeof legacyRole === "string" &&
-    ["SUPER_ADMIN", "CONTENT_ADMIN", "OPERATIONS_ADMIN", "FACILITY_ADMIN"].includes(legacyRole);
+    ["ADMIN", "SUPER_ADMIN", "CONTENT_ADMIN", "OPERATIONS_ADMIN", "FACILITY_ADMIN"].includes(legacyRole);
 
   // The canonical authorization source is is_admin. Recognized legacy roles
   // are translated in memory only, so existing accounts continue working

@@ -14,8 +14,9 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useAdminAuth } from "@/components/AdminGuard";
 import { hasAdminPermission } from "@/auth/permissions";
+import { DashboardViewerRequestsPage } from "@/pages/admin/DashboardViewerRequestsPage";
 
-type Tab = "users" | "audit";
+type Tab = "users" | "viewers" | "audit";
 type UserRow = {
   user_id: string;
   full_name: string;
@@ -51,9 +52,15 @@ const tabs: Array<{
     icon: Users,
   },
   {
+    id: "viewers",
+    label: "สมาชิก Viewer",
+    description: "ตรวจสอบและอนุมัติสมาชิก",
+    icon: CircleUserRound,
+  },
+  {
     id: "audit",
-    label: "Audit Log",
-    description: "Who · What · When · Before / After",
+    label: "ประวัติการเปลี่ยนแปลง",
+    description: "ตรวจสอบการแก้ไขย้อนหลัง",
     icon: FileSearch,
   },
 ];
@@ -110,6 +117,7 @@ function StudioModuleTabs({ active, onSelect }: { active: Tab; onSelect: (tab: T
 
 function ControlHeader({ tab, userCount, auditCount, loading, onRefresh }: { tab: Tab; userCount: number; auditCount: number; loading: boolean; onRefresh: () => void }) {
   const isUsers = tab === "users";
+  const isViewers = tab === "viewers";
   return (
     <header className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#002d62] via-[#0c2340] to-[#00152f] text-white shadow-sm">
       <div className="px-5 py-6 sm:px-7 sm:py-7">
@@ -117,22 +125,23 @@ function ControlHeader({ tab, userCount, auditCount, loading, onRefresh }: { tab
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold tracking-[0.16em] text-sky-100">
               <Sparkles className="h-3.5 w-3.5 text-sky-300" />
-              AI STUDIO · CONTROL PLANE
+              จัดการผู้ใช้งาน
             </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              {isUsers ? "ผู้ใช้งาน Admin / User" : "Audit Log"}
+              {isUsers ? "ผู้ใช้งาน & สิทธิ์การเข้าถึง" : isViewers ? "สมาชิก Viewer" : "ประวัติการเปลี่ยนแปลง"}
             </h1>
             <p className="mt-2 max-w-4xl text-sm leading-6 text-blue-100">
               {isUsers
-                ? "จัดการประเภทบัญชีเพียง 2 แบบ: Admin และ User โดย Admin ทุกบัญชีเข้าถึงเมนูจัดการได้ทั้งหมด"
-                : "บันทึก Who / What / When และ Before / After สำหรับการตรวจสอบย้อนหลัง"}
+                ? "ดูรายชื่อผู้ใช้งานและจัดการการเข้าใช้งานระบบจากที่เดียว"
+                : isViewers ? "ตรวจสอบคำขอสมัครและอนุมัติสมาชิกที่ต้องการดูข้อมูลสาธารณะ"
+                : "ดูประวัติการเปลี่ยนแปลงข้อมูลในระบบ"}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[10px]">
-              <div className="flex items-center gap-1.5 text-sky-100"><ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />Governance</div>
-              <p className="mt-1 text-xs font-bold text-white">Protected</p>
+              <div className="flex items-center gap-1.5 text-sky-100"><ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />การจัดการระบบ</div>
+              <p className="mt-1 text-xs font-bold text-white">มีการป้องกัน</p>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[10px]">
               <div className="flex items-center gap-1.5 text-sky-100">{isUsers ? <Users className="h-3.5 w-3.5 text-violet-300" /> : <FileSearch className="h-3.5 w-3.5 text-emerald-300" />}{isUsers ? "Users" : "Events"}</div>
@@ -144,8 +153,8 @@ function ControlHeader({ tab, userCount, auditCount, loading, onRefresh }: { tab
         <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-200">Admin Control Flow</p>
-              <p className="mt-1 text-xs font-semibold text-white">Review → Verify → Apply → Observe</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-200">ขั้นตอนการจัดการ</p>
+              <p className="mt-1 text-xs font-semibold text-white">ตรวจสอบ → ยืนยัน → ดำเนินการ → ติดตาม</p>
             </div>
             <button
               type="button"
@@ -159,10 +168,10 @@ function ControlHeader({ tab, userCount, auditCount, loading, onRefresh }: { tab
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-4">
             {[
-              ["01", "Review", "ตรวจสอบรายการ"],
-              ["02", "Verify", "ยืนยันขอบเขต"],
-              ["03", "Apply", "ดำเนินการผ่านสิทธิ์"],
-              ["04", "Observe", "ติดตามสถานะ"],
+              ["01", "ตรวจสอบ", "ดูข้อมูลผู้สมัคร"],
+              ["02", "ยืนยัน", "ตรวจสอบความถูกต้อง"],
+              ["03", "ดำเนินการ", "อนุมัติหรือปรับสิทธิ์"],
+              ["04", "ติดตาม", "ตรวจสอบผล"],
             ].map(([step, title, subtitle]) => (
               <div key={step} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
                 <div className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[9px] font-black text-sky-100">{step}</span><span className="text-[10px] font-bold text-white">{title}</span></div>
@@ -181,7 +190,7 @@ export function GovernancePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
   const tab: Tab =
-    requestedTab === "audit" ? "audit" : "users";
+    requestedTab === "audit" ? "audit" : requestedTab === "viewers" ? "viewers" : "users";
   const [users, setUsers] = useState<UserRow[]>([]);
   const [auditRows, setAuditRows] = useState<AuditRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -199,7 +208,7 @@ export function GovernancePage() {
     setLoading(true);
     try {
       if (tab === "users") setUsers(await getJson<UserRow[]>("/api/admin/users"));
-      else setAuditRows(await getJson<AuditRow[]>("/api/admin/audit-trail?limit=250"));
+      else if (tab === "audit") setAuditRows(await getJson<AuditRow[]>("/api/admin/audit-trail?limit=250"));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "โหลดข้อมูลไม่สำเร็จ");
     } finally {
@@ -275,15 +284,15 @@ export function GovernancePage() {
           <div className="border-b border-slate-100 bg-slate-50 px-5 py-4 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-600">Control Module</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-600">ส่วนจัดการ</p>
                 <div className="mt-1 flex items-center gap-2">
                   {tab === "users" ? <CircleUserRound className="h-4 w-4 text-violet-600" /> : <FileSearch className="h-4 w-4 text-emerald-600" />}
-                  <h2 className="text-sm font-bold text-[#002d62]">{tab === "users" ? "บัญชีผู้ดูแลระบบ" : "Audit Log"}</h2>
+                  <h2 className="text-sm font-bold text-[#002d62]">{tab === "users" ? "รายชื่อผู้ใช้งาน" : tab === "viewers" ? "คำขอสมัครสมาชิก Viewer" : "ประวัติการเปลี่ยนแปลง"}</h2>
                 </div>
-                <p className="mt-1 text-[10px] text-slate-500">{tab === "users" ? "กำหนดบัญชีผู้ดูแลหรือค้นหาบัญชีทั่วไปในระบบ" : "บันทึก Who / What / When และ Before / After สำหรับการตรวจสอบย้อนหลัง"}</p>
+                <p className="mt-1 text-[10px] text-slate-500">{tab === "users" ? "ค้นหาและจัดการบัญชีผู้ใช้งาน" : tab === "viewers" ? "อนุมัติหรือระงับสมาชิกที่สมัครเข้ามา" : "ตรวจสอบรายการเปลี่ยนแปลงย้อนหลัง"}</p>
               </div>
               <div className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${tab === "users" ? "bg-violet-50 text-violet-700" : "bg-sky-50 text-sky-700"}`}>
-                {tab === "users" ? `${users.length} users` : `${filteredAuditRows.length} events`}
+                {tab === "users" ? `${users.length} บัญชี` : tab === "viewers" ? "สมาชิก Viewer" : `${filteredAuditRows.length} รายการ`}
               </div>
             </div>
           </div>
@@ -296,10 +305,10 @@ export function GovernancePage() {
           ) : tab === "users" ? (
             <div>
               <div className="grid gap-3 border-b border-slate-100 bg-white p-4 sm:grid-cols-4 sm:p-5">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Total Users</p><p className="mt-2 text-2xl font-bold text-[#002d62]">{users.length}</p><p className="mt-1 text-[10px] text-slate-500">บัญชีในระบบ</p></div>
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-600">Active</p><p className="mt-2 text-2xl font-bold text-emerald-700">{users.filter((user) => user.active).length}</p><p className="mt-1 text-[10px] text-emerald-700/70">พร้อมใช้งาน</p></div>
-                <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-600">Admins</p><p className="mt-2 text-2xl font-bold text-violet-700">{users.filter((user) => Boolean(user.is_admin)).length}</p><p className="mt-1 text-[10px] text-violet-700/70">บัญชีผู้ดูแลระบบ</p></div>
-                <div className="rounded-2xl border border-sky-100 bg-sky-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-sky-600">Admin Control</p><p className="mt-2 text-sm font-bold text-sky-700">{canManage ? "ADMIN" : "READ ONLY"}</p><p className="mt-1 text-[10px] text-sky-700/70">การจัดการบัญชีผู้ดูแล</p></div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">ผู้ใช้งานทั้งหมด</p><p className="mt-2 text-2xl font-bold text-[#002d62]">{users.length}</p><p className="mt-1 text-[10px] text-slate-500">บัญชีในระบบ</p></div>
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-600">ใช้งานได้</p><p className="mt-2 text-2xl font-bold text-emerald-700">{users.filter((user) => user.active).length}</p><p className="mt-1 text-[10px] text-emerald-700/70">พร้อมใช้งาน</p></div>
+                <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-600">ผู้ดูแลระบบ</p><p className="mt-2 text-2xl font-bold text-violet-700">{users.filter((user) => Boolean(user.is_admin)).length}</p><p className="mt-1 text-[10px] text-violet-700/70">บัญชีผู้ดูแลระบบ</p></div>
+                <div className="rounded-2xl border border-sky-100 bg-sky-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-sky-600">สิทธิ์จัดการบัญชี</p><p className="mt-2 text-sm font-bold text-sky-700">{canManage ? "จัดการได้" : "ดูได้เท่านั้น"}</p><p className="mt-1 text-[10px] text-sky-700/70">การจัดการบัญชีผู้ดูแล</p></div>
               </div>
 
               <div className="border-b border-slate-100 bg-slate-50 p-4 sm:p-5">
@@ -307,16 +316,16 @@ export function GovernancePage() {
                   <label className="relative flex-1">
                     <span className="sr-only">ค้นหาผู้ใช้งาน</span>
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="ค้นหาชื่อ ตำแหน่ง หน่วยงาน หรือ User ID" className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-violet-200" />
+                    <input value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="ค้นหาชื่อ ตำแหน่ง หน่วยงาน หรือรหัสผู้ใช้" className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-violet-200" />
                   </label>
                   <select value={adminFilter} onChange={(event) => setAdminFilter(event.target.value as typeof adminFilter)} className="dashboard-control w-full lg:w-64">
                     <option value="ALL">บัญชีทั้งหมด</option>
                     <option value="ADMIN">ผู้ดูแลระบบ</option>
-                    <option value="STANDARD">User</option>
+                    <option value="STANDARD">ผู้ใช้งานทั่วไป</option>
                   </select>
                 </div>
               </div>
-              <div className="border-b border-slate-100 bg-violet-50/50 px-5 py-3 text-xs text-violet-900 sm:px-6">ระบบใช้สิทธิ์ผู้ดูแลระดับเดียว ไม่มีการแบ่ง Admin ตามหน้าที่หรือประเภท Role</div>
+              <div className="border-b border-slate-100 bg-violet-50/50 px-5 py-3 text-xs text-violet-900 sm:px-6">ขณะนี้บัญชีผู้ดูแลมีสิทธิ์จัดการระบบทั้งหมด การแยกสิทธิ์ตามหน้าที่จะเปิดใช้หลังปรับระบบส่วนควบคุมให้ครบถ้วน</div>
               <div className="border-b border-slate-100 px-5 py-3 text-[10px] font-semibold text-slate-500 sm:px-6">แสดง {filteredUsers.length} จาก {users.length} ผู้ใช้งาน</div>
               <div className="divide-y divide-slate-100">
                 {filteredUsers.map((user) => (
@@ -329,12 +338,16 @@ export function GovernancePage() {
                       </div>
                     </button>
                     <div className="flex items-center gap-2">
-                      {user.is_admin ? <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">ADMIN · ผู้ดูแลระบบ</span> : <><span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold text-slate-500">USER</span><button type="button" disabled={!canManage} onClick={() => setPendingAdminChange(user)} className="rounded-xl bg-[#002d62] px-3 py-2 text-[10px] font-bold text-white hover:bg-[#001f43] disabled:opacity-40">กำหนดเป็น Admin</button></>}
+                      {user.is_admin ? <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700">ผู้ดูแลระบบ</span> : <><span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold text-slate-500">ผู้ใช้งานทั่วไป</span><button type="button" disabled={!canManage} onClick={() => setPendingAdminChange(user)} className="rounded-xl bg-[#002d62] px-3 py-2 text-[10px] font-bold text-white hover:bg-[#001f43] disabled:opacity-40">กำหนดเป็นผู้ดูแลระบบ</button></>}
                     </div>
                   </div>
                 ))}
                 {!filteredUsers.length && <div className="p-10 text-center text-sm text-slate-500">{users.length ? "ไม่พบผู้ใช้งานตามตัวกรอง" : "ยังไม่มีข้อมูลผู้ใช้งาน"}</div>}
               </div>
+            </div>
+          ) : tab === "viewers" ? (
+            <div className="p-4 sm:p-5">
+              <DashboardViewerRequestsPage />
             </div>
           ) : tab === "audit" ? (
             <div>

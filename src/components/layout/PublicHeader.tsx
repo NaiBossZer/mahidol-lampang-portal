@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Building2, CalendarDays, ChevronDown, Home, MapPinned, Menu, ShoppingCart, Store, UserPlus, UserRound, X } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 const centerItems = [
@@ -26,16 +26,67 @@ const navItemClass =
 
 export function PublicHeader() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { language, setLanguage } = useLanguage();
+  const [viewerName, setViewerName] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [accessRole, setAccessRole] = useState<"admin" | "viewer" | "viewer-pending" | "user" | "">("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [centersOpen, setCentersOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const isEnglish = language === "en";
   const text = (th: string, en: string) => (isEnglish ? en : th);
 
   const closeMenus = () => {
     setMobileOpen(false);
     setCentersOpen(false);
+    setAccountMenuOpen(false);
   };
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const [accountResponse, viewerResponse, adminResponse] = await Promise.all([
+          fetch("/api/auth/user-me", { credentials: "include", cache: "no-store" }),
+          fetch("/api/viewer/me", { credentials: "include", cache: "no-store" }),
+          fetch("/api/auth/me", { credentials: "include", cache: "no-store" }),
+        ]);
+        // Read JSON bodies even for 401/403/428 responses: Admin /api/auth/me
+        // intentionally returns HTTP 428 with authenticated=true while MFA is required.
+        const [accountBody, viewerBody, adminBody] = await Promise.all([
+          accountResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; user?: { fullName?: string; email?: string } } } | null>,
+          viewerResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; dashboardAccess?: boolean; status?: string; profile?: { fullName?: string } } } | null>,
+          adminResponse.json().catch(() => null) as Promise<{ data?: { authenticated?: boolean; authorized?: boolean; isAdmin?: boolean; mfaRequired?: boolean; user?: { email?: string; fullName?: string | null } } } | null>,
+        ]);
+        if (!active) return;
+        const isAdmin = Boolean(adminBody?.data?.isAdmin === true && (adminBody?.data?.authorized || adminBody?.data?.mfaRequired));
+        const isViewer = Boolean(viewerBody?.data?.authenticated);
+        const isOrdinaryUser = Boolean(accountResponse.ok && accountBody?.data?.authenticated);
+        const authenticated = isAdmin || isViewer || isOrdinaryUser;
+        const name = viewerBody?.data?.profile?.fullName?.trim()
+          || accountBody?.data?.user?.fullName?.trim()
+          || accountBody?.data?.user?.email?.trim()
+          || adminBody?.data?.user?.fullName?.trim()
+          || adminBody?.data?.user?.email?.trim()
+          || "";
+        setIsAuthenticated(authenticated);
+        setViewerName(authenticated ? name : "");
+        setAccessRole(isAdmin ? "admin" : isViewer ? (viewerBody?.data?.dashboardAccess ? "viewer" : "viewer-pending") : isOrdinaryUser ? "user" : "");
+      } catch {
+        if (active) { setIsAuthenticated(false); setViewerName(""); setAccessRole(""); }
+      }
+    })();
+    return () => { active = false; };
+  }, [location.pathname]);
+
+  async function logoutViewer() {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => {});
+    setViewerName("");
+    setIsAuthenticated(false);
+    setAccessRole("");
+    navigate("/", { replace: true });
+  }
 
   useEffect(() => {
     if (!centersOpen) return;
@@ -172,20 +223,31 @@ export function PublicHeader() {
           >
             <ShoppingCart size={18} aria-hidden="true" />
           </Link>
-          <Link
+          {isAuthenticated ? <div className="relative">
+            <button type="button" onClick={() => setAccountMenuOpen((open) => !open)} aria-expanded={accountMenuOpen} aria-haspopup="menu" aria-controls="account-submenu" className="inline-flex min-h-11 max-w-[230px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]">
+              <UserRound size={16} aria-hidden="true" /><span className="max-w-[155px] truncate">{viewerName || text("บัญชีผู้ใช้", "Account")}</span><ChevronDown size={14} className={accountMenuOpen ? "rotate-180 transition-transform" : "transition-transform"} aria-hidden="true" />
+            </button>
+            {accountMenuOpen && <div id="account-submenu" role="menu" className="absolute right-0 top-full z-50 mt-3 min-w-[230px] overflow-hidden rounded-2xl border border-[#E8E2D7] bg-white p-1.5 text-[#1F2933] shadow-[0_18px_45px_rgba(15,53,83,0.22)]">
+              <div className="border-b border-[#E8E2D7] px-3 py-2"><p className="text-[11px] text-[#64748B]">{text("เข้าสู่ระบบแล้ว", "Signed in")}</p><p className="truncate text-sm font-semibold text-[#123B63]">{viewerName || text("บัญชีผู้ใช้", "Account")}</p></div>
+              {accessRole === "admin" && <Link role="menuitem" to="/dashboard" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#123B63] hover:bg-[#F1F7F5]"><Building2 size={16}/>{text("Dashboard Admin", "Admin Dashboard")}</Link>}
+              {accessRole === "viewer" && <Link role="menuitem" to="/viewer/dashboard" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#123B63] hover:bg-[#F1F7F5]"><UserRound size={16}/>{text("Dashboard Viewer", "Viewer Dashboard")}</Link>}
+              {accessRole === "viewer-pending" && <Link role="menuitem" to="/viewer/status" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#123B63] hover:bg-[#F1F7F5]"><UserRound size={16}/>{text("สถานะ Viewer", "Viewer status")}</Link>}
+              <button role="menuitem" type="button" onClick={() => { setAccountMenuOpen(false); void logoutViewer(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl border-t border-[#E8E2D7] px-3 py-2 text-left text-sm font-semibold text-[#B42318] hover:bg-[#FEF2F2]"><UserRound size={16}/>{text("ออกจากระบบ", "Log out")}</button>
+            </div>}
+          </div> : <Link
             to="/account/login"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
             <UserRound size={16} aria-hidden="true" />
             {text("เข้าสู่ระบบ", "Log in")}
-          </Link>
-          <Link
+          </Link>}
+          {!isAuthenticated && <Link
             to="/register"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D6A84F] px-4 py-2 text-sm font-semibold text-[#F4E8C5] transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A84F]"
           >
             <UserPlus size={16} aria-hidden="true" />
             {text("สมัครสมาชิก", "Sign up")}
-          </Link>
+          </Link>}
         </div>
 
         <button
@@ -254,22 +316,28 @@ export function PublicHeader() {
               >
                 {language === "th" ? "TH / EN" : "EN / TH"}
               </button>
-              <Link
+              {!isAuthenticated && <Link
                 to="/register"
                 onClick={closeMenus}
                 className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-white/25 px-3 py-3 text-sm font-semibold text-white"
               >
                 <UserPlus size={16} aria-hidden="true" />
                 {text("สมัครสมาชิก", "Sign up")}
-              </Link>
-              <Link
+              </Link>}
+              {isAuthenticated ? <div className="w-full rounded-2xl border border-white/15 bg-white/5 p-2">
+                <div className="flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-white"><UserRound size={16}/><span className="truncate">{viewerName || text("บัญชีผู้ใช้", "Account")}</span></div>
+                {accessRole === "admin" && <Link to="/dashboard" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white hover:bg-white/10"><Building2 size={16}/>{text("Dashboard Admin","Admin Dashboard")}</Link>}
+                {accessRole === "viewer" && <Link to="/viewer/dashboard" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white hover:bg-white/10"><UserRound size={16}/>{text("Dashboard Viewer","Viewer Dashboard")}</Link>}
+                {accessRole === "viewer-pending" && <Link to="/viewer/status" onClick={closeMenus} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-white hover:bg-white/10">{text("สถานะ Viewer","Viewer status")}</Link>}
+                <button type="button" onClick={() => { closeMenus(); void logoutViewer(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl border-t border-white/10 px-3 text-left text-sm font-semibold text-[#F4C7C3]">{text("ออกจากระบบ","Log out")}</button>
+              </div> : <Link
                 to="/account/login"
                 onClick={closeMenus}
                 className="flex min-h-11 flex-[2] items-center justify-center gap-2 rounded-full bg-[#00A878] px-3 py-3 text-sm font-semibold text-white"
               >
                 <UserRound size={16} aria-hidden="true" />
                 {text("เข้าสู่ระบบ", "Log in")}
-              </Link>
+              </Link>}
             </div>
           </div>
         </div>

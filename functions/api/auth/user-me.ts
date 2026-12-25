@@ -28,7 +28,11 @@ async function handleGet({ request, env }: PagesContext): Promise<Response> {
     data: {
       authenticated: true,
       role: "User",
-      user: { id: user.id, email: user.email ?? null },
+      user: {
+        id: user.id,
+        email: user.email ?? null,
+        fullName: String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "").trim() || null,
+      },
     },
   });
 }
