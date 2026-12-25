@@ -25,7 +25,7 @@ async function handleGet({ request, env }: PagesContext): Promise<Response> {
 
   // AAL1 is an expected state before the Admin TOTP challenge.
   if (!hasAal2(request)) {
-    return json({ success: false, data: { authenticated: true, authorized: false, isAdmin: true, mfaRequired: true, aal: "aal1" } }, 428);
+    return json({ success: false, data: { authenticated: true, authorized: false, isAdmin: true, mfaRequired: true, aal: "aal1", user: { id: user.id, email: user.email ?? null, fullName: String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "").trim() || null } } }, 428);
   }
 
   return json({
@@ -33,7 +33,7 @@ async function handleGet({ request, env }: PagesContext): Promise<Response> {
     data: {
       authenticated: true,
       authorized: true,
-      user: { id: user.id, email: user.email ?? null },
+      user: { id: user.id, email: user.email ?? null, fullName: String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "").trim() || null },
       role: roleValue,
       permissions: permissionsForRole(roleValue),
     },
