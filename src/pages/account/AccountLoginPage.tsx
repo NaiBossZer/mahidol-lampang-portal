@@ -6,7 +6,7 @@ export function AccountLoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedRedirect = searchParams.get("redirect");
-  const adminRedirect = requestedRedirect?.startsWith("/admin") || requestedRedirect === "/dashboard" ? requestedRedirect : "/dashboard";
+  const adminRedirect = requestedRedirect?.startsWith("/admin") || requestedRedirect === "/dashboard" ? requestedRedirect : "/";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -38,7 +38,7 @@ export function AccountLoginPage() {
       };
 
       if (viewerBody.data?.authenticated) {
-        navigate(viewerBody.data.dashboardAccess ? "/viewer/dashboard" : "/viewer/status", { replace: true });
+        navigate("/", { replace: true, state: { accountSignedIn: true } });
         return;
       }
 
@@ -68,7 +68,7 @@ export function AccountLoginPage() {
       }
       if (adminCheck.ok && adminBody.data?.authorized && adminBody.data.role) {
         sessionStorage.setItem("dashboard_auth", "true");
-        navigate(adminRedirect, { replace: true });
+        navigate("/", { replace: true, state: { accountSignedIn: true } });
         return;
       }
 
