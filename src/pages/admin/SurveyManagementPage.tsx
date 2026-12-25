@@ -7,6 +7,7 @@ import { type ActivityOccurrence } from "@/services/admin-occurrences";
 import { STANDARD_ACTIVITY_SURVEY_V1 } from "@/data/standardSurveyV1";
 import {
   createAdminQuestion,
+  createAdminQuestions,
   createAdminSurvey,
   getSurveyWorkspaceData,
   getSurveyTestResponses,
@@ -73,6 +74,7 @@ export function SurveyManagementPage() {
   const [questionListSearch, setQuestionListSearch] = useState("");
   const [collapsedQuestionSections, setCollapsedQuestionSections] = useState<string[]>([]);
   const [activityFilter, setActivityFilter] = useState("");
+  const [selectedOccurrenceId, setSelectedOccurrenceId] = useState("");
   const [activityTitles, setActivityTitles] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [surveyTitleDraft, setSurveyTitleDraft] = useState("");
@@ -134,6 +136,28 @@ export function SurveyManagementPage() {
     setSurveyTitleDraft(selected?.title ?? "");
   }, [selected?.id, selected?.title]);
 
+  useEffect(() => {
+    if (!activityFilter) {
+      if (selectedOccurrenceId) setSelectedOccurrenceId("");
+      return;
+    }
+    const candidates = occurrences
+      .filter((item) => item.activity_id === activityFilter)
+      .sort((a, b) => a.occurrence_no - b.occurrence_no);
+    const available = candidates.find(
+      (item) => !surveys.some((survey) => survey.occurrence_id === item.id),
+    );
+    const currentIsValid = candidates.some(
+      (item) =>
+        item.id === selectedOccurrenceId &&
+        !surveys.some((survey) => survey.occurrence_id === item.id),
+    );
+    if (!currentIsValid && selectedOccurrenceId !== (available?.id ?? "")) {
+      setSelectedOccurrenceId(available?.id ?? "");
+    }
+  }, [activityFilter, occurrences, surveys, selectedOccurrenceId]);
+
+
   const filteredSurveys = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return surveys.filter((survey) => {
@@ -162,15 +186,16 @@ export function SurveyManagementPage() {
       return;
     }
 
-    const occurrence = occurrences
-      .filter(
-        (item) =>
-          item.activity_id === activityFilter && !["cancelled", "archived"].includes(item.status),
-      )
-      .sort((a, b) => a.occurrence_no - b.occurrence_no)[0];
+    const occurrence = occurrences.find(
+      (item) => item.id === selectedOccurrenceId && item.activity_id === activityFilter,
+    );
 
     if (!occurrence) {
-      toast.error("กิจกรรมนี้ยังไม่มีข้อมูลสำหรับสร้างแบบประเมิน");
+      toast.error("กรุณาเลือกรอบกิจกรรมที่ยังไม่มีแบบประเมิน");
+      return;
+    }
+    if (surveys.some((survey) => survey.occurrence_id === occurrence.id)) {
+      toast.error("รอบกิจกรรมนี้มีแบบประเมินแล้ว กรุณาเลือกรอบอื่น");
       return;
     }
 
@@ -200,16 +225,16 @@ export function SurveyManagementPage() {
       return;
     }
 
-    const occurrence = occurrences
-      .filter(
-        (item) =>
-          item.activity_id === activityFilter &&
-          !["cancelled", "archived"].includes(item.status),
-      )
-      .sort((a, b) => a.occurrence_no - b.occurrence_no)[0];
+    const occurrence = occurrences.find(
+      (item) => item.id === selectedOccurrenceId && item.activity_id === activityFilter,
+    );
 
     if (!occurrence) {
-      toast.error("กิจกรรมนี้ยังไม่มีรอบที่สามารถสร้างแบบประเมินได้");
+      toast.error("กรุณาเลือกรอบกิจกรรมที่ยังไม่มีแบบประเมิน");
+      return;
+    }
+    if (surveys.some((survey) => survey.occurrence_id === occurrence.id)) {
+      toast.error("รอบกิจกรรมนี้มีแบบประเมินแล้ว กรุณาเลือกรอบอื่น");
       return;
     }
 
@@ -226,24 +251,25 @@ export function SurveyManagementPage() {
         welcomeText: "ขอความร่วมมือประเมินกิจกรรม",
       });
 
-      for (const section of STANDARD_ACTIVITY_SURVEY_V1.sections) {
-        for (const question of section.questions) {
-          await createAdminQuestion({
-            survey_id: created.id,
-            section_key: question.section,
-            question_text: question.text,
-            question_type: question.type,
-            required: question.required,
-            order_index: question.order,
-            options:
-              question.type === "rating"
-                ? [...STANDARD_ACTIVITY_SURVEY_V1.scale]
-                : [],
-            scale_min: 1,
-            scale_max: 5,
-            active: true,
-          });
-        }
+      const templateQuestions = STANDARD_ACTIVITY_SURVEY_V1.sections.flatMap((section) =>
+        section.questions.map((question) => ({
+          section_key: question.section,
+          question_text: question.text,
+          question_type: question.type,
+          required: question.required,
+          order_index: question.order,
+          options:
+            question.type === "rating"
+              ? [...STANDARD_ACTIVITY_SURVEY_V1.scale]
+              : [],
+          scale_min: 1,
+          scale_max: 5,
+          active: true,
+        })),
+      );
+      const insertedQuestions = await createAdminQuestions(created.id, templateQuestions);
+      if (insertedQuestions.length !== templateQuestions.length) {
+        throw new Error(`บันทึกคำถามได้ ${insertedQuestions.length} จาก ${templateQuestions.length} ข้อ`);
       }
 
       const workspace = await getSurveyWorkspaceData();
@@ -256,7 +282,7 @@ export function SurveyManagementPage() {
       setSelected(completed);
       resetDraft();
       setActiveTab("builder");
-      if (completed.questions.length === 8) {
+      if (completed.questions.length === STANDARD_ACTIVITY_SURVEY_V1.sections.reduce((total, section) => total + section.questions.length, 0)) {
         toast.success("สร้างแบบประเมินจาก Template v1 สำเร็จ จำนวน 8 ข้อ (ยังปิดรับคำตอบ)");
       } else {
         toast.warning("สร้างแบบประเมินแล้ว แต่โหลดรายการคำถามกลับมาไม่ครบ กรุณารีเฟรชเพื่อตรวจสอบ");
@@ -519,6 +545,7 @@ export function SurveyManagementPage() {
               value={activityFilter}
               onChange={(event) => {
                 setActivityFilter(event.target.value);
+                setSelectedOccurrenceId("");
                 setSelected(null);
                 resetDraft();
               }}
@@ -534,12 +561,41 @@ export function SurveyManagementPage() {
                 ))}
             </select>
           </label>
+          <label className="min-w-[220px] flex-1">
+            <span className="mb-1 block text-xs font-semibold text-slate-600">รอบกิจกรรม</span>
+            <select
+              value={selectedOccurrenceId}
+              onChange={(event) => setSelectedOccurrenceId(event.target.value)}
+              disabled={!activityFilter}
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-[#002d62] focus:ring-4 focus:ring-[#002d62]/10 disabled:bg-slate-50"
+            >
+              <option value="">
+                {!activityFilter
+                  ? "เลือกกิจกรรมก่อน"
+                  : occurrences.some((item) => item.activity_id === activityFilter)
+                    ? "ไม่มีรอบที่ยังสร้างแบบประเมินได้"
+                    : "กิจกรรมนี้ยังไม่มีรอบ"}
+              </option>
+              {occurrences
+                .filter((item) => item.activity_id === activityFilter)
+                .sort((a, b) => a.occurrence_no - b.occurrence_no)
+                .map((item) => {
+                  const existingSurvey = surveys.some((survey) => survey.occurrence_id === item.id);
+                  return (
+                    <option key={item.id} value={item.id} disabled={existingSurvey}>
+                      รอบที่ {item.occurrence_no} · {new Date(item.start_at).toLocaleDateString("th-TH")}
+                      {existingSurvey ? " · มีแบบประเมินแล้ว" : ""}
+                    </option>
+                  );
+                })}
+            </select>
+          </label>
           <div className="flex flex-wrap items-center gap-2">
             <AdminButton
               variant="secondary"
               icon={<Plus className="h-4 w-4" />}
               onClick={() => void createSurvey()}
-              disabled={!activityFilter || creatingFromTemplate}
+              disabled={!activityFilter || !selectedOccurrenceId || creatingFromTemplate}
             >
               สร้างแบบประเมินเปล่า
             </AdminButton>
@@ -547,7 +603,7 @@ export function SurveyManagementPage() {
               variant="primary"
               icon={<ClipboardList className="h-4 w-4" />}
               onClick={() => void createSurveyFromTemplate()}
-              disabled={!activityFilter || creatingFromTemplate}
+              disabled={!activityFilter || !selectedOccurrenceId || creatingFromTemplate}
             >
               {creatingFromTemplate ? "กำลังสร้างจาก Template..." : "สร้างจาก Template v1"}
             </AdminButton>
