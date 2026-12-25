@@ -9,6 +9,7 @@ type NavItem = { to: string; label: string; icon: typeof Activity; permission: A
 const overviewItem: NavItem = { to: "/dashboard", label: "รายงานผลสัมฤทธิ์ & สถิติ", icon: BarChart3, permission: "overview.read" };
 const navItems: readonly NavItem[] = [
   { to: "/admin/activities", label: "บริหารกิจกรรม", icon: Activity, permission: "activities.read" },
+  { to: "/admin/activity-registrations", label: "ลงทะเบียนผู้เข้าร่วม", icon: Users, permission: "activities.read" },
   { to: "/admin/surveys", label: "แบบประเมิน", icon: FileText, permission: "survey.read" },
 ];
 const facilityItem: NavItem = { to: "/admin/facility-safety", label: "อาคารและความปลอดภัย", icon: ShieldCheck, permission: "facility.read" };
