@@ -82,8 +82,8 @@ async function getJson<T>(url: string, init?: RequestInit) {
 
 function StudioModuleTabs({ active, onSelect }: { active: Tab; onSelect: (tab: Tab) => void }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
-      <div className="flex gap-2 overflow-x-auto" role="tablist" aria-label="Admin control modules">
+    <div className="rounded-2xl border border-slate-200 bg-white p-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist" aria-label="Admin control modules">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const selected = tab.id === active;
@@ -94,7 +94,7 @@ function StudioModuleTabs({ active, onSelect }: { active: Tab; onSelect: (tab: T
               role="tab"
               aria-selected={selected}
               onClick={() => onSelect(tab.id)}
-              className={`min-w-[240px] flex-1 rounded-xl border px-3 py-3 text-left transition ${
+              className={`flex min-h-[76px] min-w-0 flex-col justify-center rounded-xl border px-4 py-3 text-left transition ${
                 selected
                   ? "border-sky-200 bg-[#002d62] text-white shadow-sm"
                   : "border-transparent text-slate-600 hover:bg-slate-50"
@@ -102,9 +102,9 @@ function StudioModuleTabs({ active, onSelect }: { active: Tab; onSelect: (tab: T
             >
               <div className="flex items-center gap-2">
                 <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate text-xs font-bold">{tab.label}</span>
+                <span className="text-xs font-bold leading-5">{tab.label}</span>
               </div>
-              <p className={`mt-1 truncate text-[10px] ${selected ? "text-blue-100" : "text-slate-400"}`}>
+              <p className={`mt-1 text-[10px] leading-4 ${selected ? "text-blue-100" : "text-slate-400"}`}>
                 {tab.description}
               </p>
             </button>
@@ -138,7 +138,7 @@ function ControlHeader({ tab, userCount, auditCount, loading, onRefresh }: { tab
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 lg:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[10px]">
               <div className="flex items-center gap-1.5 text-sky-100"><ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />การจัดการระบบ</div>
               <p className="mt-1 text-xs font-bold text-white">มีการป้องกัน</p>
@@ -166,7 +166,7 @@ function ControlHeader({ tab, userCount, auditCount, loading, onRefresh }: { tab
               รีเฟรชข้อมูล
             </button>
           </div>
-          <div className="mt-3 grid gap-2 sm:grid-cols-4">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
               ["01", "ตรวจสอบ", "ดูข้อมูลผู้สมัคร"],
               ["02", "ยืนยัน", "ตรวจสอบความถูกต้อง"],
@@ -304,11 +304,11 @@ export function GovernancePage() {
             </div>
           ) : tab === "users" ? (
             <div>
-              <div className="grid gap-3 border-b border-slate-100 bg-white p-4 sm:grid-cols-4 sm:p-5">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">ผู้ใช้งานทั้งหมด</p><p className="mt-2 text-2xl font-bold text-[#002d62]">{users.length}</p><p className="mt-1 text-[10px] text-slate-500">บัญชีในระบบ</p></div>
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-600">ใช้งานได้</p><p className="mt-2 text-2xl font-bold text-emerald-700">{users.filter((user) => user.active).length}</p><p className="mt-1 text-[10px] text-emerald-700/70">พร้อมใช้งาน</p></div>
-                <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-600">ผู้ดูแลระบบ</p><p className="mt-2 text-2xl font-bold text-violet-700">{users.filter((user) => Boolean(user.is_admin)).length}</p><p className="mt-1 text-[10px] text-violet-700/70">บัญชีผู้ดูแลระบบ</p></div>
-                <div className="rounded-2xl border border-sky-100 bg-sky-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-sky-600">สิทธิ์จัดการบัญชี</p><p className="mt-2 text-sm font-bold text-sky-700">{canManage ? "จัดการได้" : "ดูได้เท่านั้น"}</p><p className="mt-1 text-[10px] text-sky-700/70">การจัดการบัญชีผู้ดูแล</p></div>
+              <div className="grid grid-cols-2 gap-3 border-b border-slate-100 bg-white p-4 sm:grid-cols-4 sm:p-5">
+                <div className="flex min-h-[112px] flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/80 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">ผู้ใช้งานทั้งหมด</p><p className="mt-2 text-2xl font-bold text-[#002d62]">{users.length}</p><p className="mt-1 text-[10px] text-slate-500">บัญชีในระบบ</p></div>
+                <div className="flex min-h-[112px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-600">ใช้งานได้</p><p className="mt-2 text-2xl font-bold text-emerald-700">{users.filter((user) => user.active).length}</p><p className="mt-1 text-[10px] text-emerald-700/70">พร้อมใช้งาน</p></div>
+                <div className="flex min-h-[112px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-600">ผู้ดูแลระบบ</p><p className="mt-2 text-2xl font-bold text-violet-700">{users.filter((user) => Boolean(user.is_admin)).length}</p><p className="mt-1 text-[10px] text-violet-700/70">บัญชีผู้ดูแลระบบ</p></div>
+                <div className="flex min-h-[112px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-sky-600">สิทธิ์จัดการบัญชี</p><p className="mt-2 text-sm font-bold text-sky-700">{canManage ? "จัดการได้" : "ดูได้เท่านั้น"}</p><p className="mt-1 text-[10px] text-sky-700/70">การจัดการบัญชีผู้ดูแล</p></div>
               </div>
 
               <div className="border-b border-slate-100 bg-slate-50 p-4 sm:p-5">
@@ -351,10 +351,10 @@ export function GovernancePage() {
             </div>
           ) : tab === "audit" ? (
             <div>
-              <div className="grid gap-3 border-b border-slate-100 bg-white p-4 sm:grid-cols-4 sm:p-5">
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-600">Events</p><p className="mt-2 text-2xl font-bold text-emerald-700">{auditRows.length}</p><p className="mt-1 text-[10px] text-emerald-700/70">รายการ Audit Log</p></div>
-                <div className="rounded-2xl border border-sky-100 bg-sky-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-sky-600">Tables</p><p className="mt-2 text-2xl font-bold text-sky-700">{auditTables.length}</p><p className="mt-1 text-[10px] text-sky-700/70">ตารางที่มีการบันทึก</p></div>
-                <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-600">Actions</p><p className="mt-2 text-2xl font-bold text-violet-700">{auditActions.length}</p><p className="mt-1 text-[10px] text-violet-700/70">ประเภทการเปลี่ยนแปลง</p></div>
+              <div className="grid grid-cols-2 gap-3 border-b border-slate-100 bg-white p-4 sm:grid-cols-4 sm:p-5">
+                <div className="flex min-h-[112px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-600">Events</p><p className="mt-2 text-2xl font-bold text-emerald-700">{auditRows.length}</p><p className="mt-1 text-[10px] text-emerald-700/70">รายการ Audit Log</p></div>
+                <div className="flex min-h-[112px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-sky-600">Tables</p><p className="mt-2 text-2xl font-bold text-sky-700">{auditTables.length}</p><p className="mt-1 text-[10px] text-sky-700/70">ตารางที่มีการบันทึก</p></div>
+                <div className="flex min-h-[112px] flex-col justify-between rounded-xl border border-slate-200 bg-white p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-violet-600">Actions</p><p className="mt-2 text-2xl font-bold text-violet-700">{auditActions.length}</p><p className="mt-1 text-[10px] text-violet-700/70">ประเภทการเปลี่ยนแปลง</p></div>
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">Filtered</p><p className="mt-2 text-2xl font-bold text-slate-700">{filteredAuditRows.length}</p><p className="mt-1 text-[10px] text-slate-500">รายการที่แสดง</p></div>
               </div>
               <div className="border-b border-slate-100 bg-slate-50 p-4 sm:p-5">
