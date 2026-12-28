@@ -477,7 +477,7 @@ export function ActivitiesManagementPage() {
                 <th className="w-[18%] px-2 py-3 text-left">สถานที่</th>
                 <th className="w-[10%] px-2 py-3 text-center">ผู้เข้าร่วม</th>
                 <th className="w-[10%] px-2 py-3 text-center">สถานะ</th>
-                <th className="w-[132px] min-w-[132px] px-2 py-3 text-center">จัดการ</th>
+                <th className="w-[170px] min-w-[170px] px-2 py-3 text-center">จัดการ</th>
               </tr>
             </AdminTableHeader>
             <tbody className="divide-y divide-slate-100">
@@ -504,7 +504,7 @@ export function ActivitiesManagementPage() {
                   <td className="px-2 py-3 text-center"><AdminStatusBadge tone={statusTone(activity.status)}>{statusLabel[activity.status]}</AdminStatusBadge></td>
                   <td className="px-2 py-3 text-center">
                     <div className="flex flex-wrap items-center justify-center gap-1">
-                      <a href={`/admin/activity-registrations?activityId=${encodeURIComponent(activity.id)}`} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 transition-colors hover:bg-emerald-100" title="จัดการผู้ลงทะเบียน" aria-label="จัดการผู้ลงทะเบียน">
+                                            <a href={`/admin/activity-registrations?activityId=${encodeURIComponent(activity.id)}`} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 transition-colors hover:bg-emerald-100" title="จัดการผู้ลงทะเบียน" aria-label="จัดการผู้ลงทะเบียน">
                         <ClipboardList className="h-4 w-4" />
                       </a>
                       <button type="button" onClick={() => void openRegistrationSettings(activity)} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-800 transition-colors hover:bg-blue-100" title="ตั้งค่าการลงทะเบียน" aria-label="ตั้งค่าการลงทะเบียน">
