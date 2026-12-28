@@ -91,13 +91,15 @@ export function SurveyAnalyticsPage() {
     () => (data?.responses ?? []).filter((response) => !activityId || String(response.activity_id) === activityId),
     [data, activityId],
   );
-  const summary = selectedActivity
-    ? {
-        respondents: selectedActivity.respondents,
-        answeredScores: selectedActivity.answeredScores,
-        averageScore: selectedActivity.averageScore,
-        satisfactionPercent: selectedActivity.averageScore == null ? null : Number(((selectedActivity.averageScore / 5) * 100).toFixed(2)),
-      }
+  const summary = activityId
+    ? selectedActivity
+      ? {
+          respondents: selectedActivity.respondents,
+          answeredScores: selectedActivity.answeredScores,
+          averageScore: selectedActivity.averageScore,
+          satisfactionPercent: selectedActivity.averageScore == null ? null : Number(((selectedActivity.averageScore / 5) * 100).toFixed(2)),
+        }
+      : { respondents: 0, answeredScores: 0, averageScore: null, satisfactionPercent: null }
     : data?.summary;
 
   const groupScores = useMemo(
@@ -137,9 +139,9 @@ export function SurveyAnalyticsPage() {
           รีเฟรช
         </button>
       </div>
-      {selectedActivity && (
+      {activityId && (
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
-          <div><p className="text-xs font-semibold text-violet-700">ACTIVITY-SCOPED REPORT</p><p className="mt-1 font-bold text-brand-navy">{selectedActivity.title}</p><p className="mt-1 text-xs text-slate-500">แสดงข้อมูล Admin ของกิจกรรมนี้เท่านั้น</p></div>
+          <div><p className="text-xs font-semibold text-violet-700">ACTIVITY-SCOPED REPORT</p><p className="mt-1 font-bold text-brand-navy">{selectedActivity?.title ?? "ไม่พบกิจกรรมที่เลือก"}</p><p className="mt-1 text-xs text-slate-500">แสดงข้อมูล Admin ของกิจกรรมนี้เท่านั้น</p></div>
           <Link to="/admin/activities" className="inline-flex min-h-10 items-center rounded-xl border border-violet-200 bg-white px-3 text-sm font-semibold text-violet-800 hover:bg-violet-50">กลับไปจัดการกิจกรรม</Link>
         </div>
       )}
@@ -183,6 +185,17 @@ export function SurveyAnalyticsPage() {
                 </div>
               </div>
             </div>
+            {activityId && selectedActivity?.sections?.length ? (
+              <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 className="font-bold text-brand-navy">คะแนนแยกตามหัวข้อ</h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {selectedActivity.sections.map((section) => {
+                    const sectionLabels: Record<string, string> = { satisfaction_content: "เนื้อหาและวิทยากร", satisfaction_practice: "กิจกรรมและการฝึกปฏิบัติ", satisfaction_management: "การบริหารจัดการ", satisfaction_overall: "ความพึงพอใจโดยภาพรวม" };
+                    return <div key={section.sectionKey} className="rounded-xl border border-slate-100 bg-slate-50 p-3"><p className="text-xs text-slate-500">{sectionLabels[section.sectionKey] ?? section.sectionKey}</p><p className="mt-1 text-xl font-bold text-brand-navy">{section.averageScore?.toFixed(2) ?? "—"}<span className="ml-1 text-xs text-slate-400">/ 5</span></p><p className="mt-1 text-[11px] text-slate-400">{section.answeredScores.toLocaleString("th-TH")} คำตอบ · {section.questionCount} ข้อ</p></div>;
+                  })}
+                </div>
+              </section>
+            ) : null}
             {!activityId && data.activitySummaries && data.activitySummaries.length > 0 && (
               <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex flex-wrap items-end justify-between gap-3">
@@ -246,7 +259,7 @@ export function SurveyAnalyticsPage() {
                   </div>
                   <div className="mt-4 space-y-3">
                     {g.fields.map((f) => {
-                      const values = data.responses
+                      const values = responses
                         .map((r) => r[f])
                         .filter((v): v is number => typeof v === "number");
                       const avg = values.length
