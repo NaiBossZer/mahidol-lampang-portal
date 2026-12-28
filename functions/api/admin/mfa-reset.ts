@@ -74,7 +74,7 @@ export async function onRequest({ request, env }: Context) {
       factors = Array.isArray(result) ? result as Factor[] : Array.isArray((result as { factors?: Factor[] } | null)?.factors) ? (result as { factors: Factor[] }).factors : [];
     }
 
-    const totp = factors.filter((factor) => factor.factor_type === "totp" && factor.id);
+    const totp = factors.filter((factor) => factor.factor_type === "totp" && factor.status === "verified" && factor.id);
     if (!totp.length) return json({ success: false, error: "ไม่พบ Authenticator ที่ต้องรีเซ็ต" }, 409);
 
     let removedCount = 0;
