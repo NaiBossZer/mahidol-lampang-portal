@@ -1,0 +1,57 @@
+name: PR 136 GitHub Actions Development
+
+on:
+  push:
+    branches:
+      - audit/survey-standardization
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pr136-development
+  cancel-in-progress: false
+
+jobs:
+  rebase-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: audit/survey-standardization
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Rebase onto latest main
+        run: |
+          git fetch origin main
+          git rebase origin/main
+          git push --force-with-lease origin HEAD:audit/survey-standardization
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Smoke test
+        run: npm run smoke
