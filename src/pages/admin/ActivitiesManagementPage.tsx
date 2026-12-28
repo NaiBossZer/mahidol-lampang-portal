@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarDays, CheckCircle2, ClipboardList, Copy, ExternalLink, ImagePlus, Lightbulb, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardList, Copy, ExternalLink, ImagePlus, Pencil, Plus, RefreshCw, Settings2, Star, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   createActivity,
@@ -12,7 +12,6 @@ import {
   type AdminActivity,
 } from "@/services/api";
 import { getAdminLearningCenters, type LearningCenter } from "@/services/admin-learning-centers";
-import AIRecommendationsSidebar from "@/components/admin/AIRecommendationsSidebar";
 import GoogleDriveImagePicker from "@/components/admin/GoogleDriveImagePicker";
 import {
   AdminPageHeader,
@@ -172,7 +171,6 @@ export function ActivitiesManagementPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [deletingMedia, setDeletingMedia] = useState(false);
-  const [recommendationActivity, setRecommendationActivity] = useState<AdminActivity | null>(null);
   const [registrationActivity, setRegistrationActivity] = useState<AdminActivity | null>(null);
   const [registrationSettings, setRegistrationSettings] = useState<RegistrationSettings>(defaultRegistrationSettings);
   const [registrationSettingsLoading, setRegistrationSettingsLoading] = useState(false);
@@ -512,9 +510,6 @@ export function ActivitiesManagementPage() {
                       <button type="button" onClick={() => void openRegistrationSettings(activity)} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-800 transition-colors hover:bg-blue-100" title="ตั้งค่าการลงทะเบียน" aria-label="ตั้งค่าการลงทะเบียน">
                         <Settings2 className="h-4 w-4" />
                       </button>
-                      <button type="button" onClick={() => setRecommendationActivity(activity)} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-violet-200 bg-violet-50 text-violet-700 transition-colors hover:bg-violet-100" title="ดูคำแนะนำจาก AI" aria-label="ดูคำแนะนำจาก AI">
-                        <Lightbulb className="h-4 w-4 text-amber-500" />
-                      </button>
                       <button type="button" onClick={() => void openEdit(activity)} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50" title="แก้ไขกิจกรรม" aria-label="แก้ไขกิจกรรม"><Pencil className="h-4 w-4" /></button>
                       <button
                         type="button"
@@ -756,14 +751,6 @@ export function ActivitiesManagementPage() {
         </div>
       )}
 
-      {recommendationActivity && (
-        <AIRecommendationsSidebar
-          isOpen={!!recommendationActivity}
-          onClose={() => setRecommendationActivity(null)}
-          activityId={recommendationActivity.id}
-          activityTitle={recommendationActivity.title}
-        />
-      )}
     </section>
   );
 }
