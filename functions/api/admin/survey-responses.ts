@@ -149,7 +149,7 @@ export async function onRequest({ request, env }: { request: Request; env: Env }
         surveyCount: linkedSurveys.length,
         enabledSurveyCount: linkedSurveys.filter((s) => s.enabled === true).length,
       };
-    })).then((items) => items.filter((summary) => summary.respondents > 0 || summary.answeredScores > 0));
+    }));
 
     const legacyScores = responses.flatMap((r) =>
       Object.entries(r)
